@@ -1,0 +1,119 @@
+/**
+ * Blog & Interactive Notes Registry.
+ *
+ * Adding a new blog post:
+ * 1. Drop a Markdown file into `blog/posts/<slug>.md` (or `.en.md` / `.zh.md`).
+ * 2. Append an entry below with `kind: "article"` (or `"app"` / `"external"`).
+ */
+
+export const BLOG_UI = {
+  en: {
+    heading: "Blog & Notes",
+    intro:
+      "Research notes, engineering write-ups, and interactive learning tools built alongside my studies and research.",
+    allCategory: "All",
+    searchPlaceholder: "Search titles, summaries, or tags…",
+    emptySearch: "No posts match the current filter.",
+    backToBlog: "Back to Blog",
+    readMore: "Read note",
+    readAndPreview: "Note & Live Preview",
+    openApp: "Open Site",
+    openFullscreen: "Open Fullscreen",
+    hidePreview: "Hide Live Preview",
+    showPreview: "Show Live Preview",
+    livePreviewLabel: "Interactive Preview",
+    loading: "Loading post…",
+    loadError: "Could not load this post. Please try opening via a local or hosted HTTP server.",
+    notFound: "Post not found.",
+    pinnedLabel: "Featured",
+    appBanner: "This entry includes a full interactive web app hosted directly inside this site.",
+  },
+  zh: {
+    heading: "博客与笔记",
+    intro: "记录科研思考、工程实践与交互式学习工具，新文章可直接以 Markdown 形式持续扩充。",
+    allCategory: "全部",
+    searchPlaceholder: "搜索标题、摘要或标签…",
+    emptySearch: "没有符合当前筛选条件的文章。",
+    backToBlog: "返回博客列表",
+    readMore: "阅读全文",
+    readAndPreview: "介绍与在线预览",
+    openApp: "打开站点",
+    openFullscreen: "全屏打开",
+    hidePreview: "收起在线预览",
+    showPreview: "展开在线预览",
+    livePreviewLabel: "交互式预览",
+    loading: "正在加载正文…",
+    loadError: "正文加载失败，请通过 HTTP 服务访问页面。",
+    notFound: "未找到对应文章。",
+    pinnedLabel: "置顶",
+    appBanner: "本条目内置完整的可交互网页应用，可直接在线预览或全屏打开。",
+  },
+};
+
+export const BLOG_POSTS = [
+  {
+    slug: "ai-era-growth-and-connection",
+    kind: "article",
+    featured: true,
+    pinned: false,
+    date: "2026-12-06",
+    categoryKey: "essays",
+    category: {
+      en: "Essays",
+      zh: "随笔与思考",
+    },
+    title: {
+      en: "In the AI Era, Invest More Energy in Growth and Connection (中文)",
+      zh: "AI 时代，把更多精力分给成长和交流",
+    },
+    summary: {
+      en: "Reflections prompted by discussions on LLMs and aesthetic agency: when agents handle execution, how do we avoid becoming passive \"approve\" buttons — and instead redirect our freed attention toward curiosity-driven learning and sincere public writing?",
+      zh: "看到微调老师（@yzhao010）关于大模型时代审美与“点击 approve 机器”的讨论有感而发：当 Agent 接管越来越多执行工作，我们如何把省下来的精力重新分配给真正让自己眼睛发亮的学习，以及真诚的输出与交流。",
+    },
+    readingTime: {
+      en: "4 min read · ZH",
+      zh: "约 4 分钟阅读",
+    },
+    tags: {
+      en: ["AI Era", "Growth", "Writing", "Agents"],
+      zh: ["AI 时代", "个人成长", "公开表达", "Agent"],
+    },
+    markdown: "posts/ai-era-growth-and-connection.md",
+  },
+  {
+    slug: "aitube",
+    kind: "app",
+    featured: true,
+    pinned: true,
+    date: "2026-11-05",
+    categoryKey: "interactive",
+    category: {
+      en: "Interactive Site",
+      zh: "交互式站点",
+    },
+    title: {
+      en: "aitube — A Structured CS & AI Self-Study Platform",
+      zh: "aitube：面向自学者的计算机与人工智能学习站点",
+    },
+    summary: {
+      en: "A prerequisite-aware self-study hub organizing open CS/AI courses, classic papers, engineering blogs, and curated lecture videos into guided learning paths — complete with chapter playback, personalized route recommendations, local progress tracking, bookmarks, notes, and JSON export.",
+      zh: "面向计算机与 AI 自学者的公开课程、经典阅读与视频导读平台：按先修关系编排从 Python 入门到深度学习与世界模型的学习路线，打通章节播放、个性化路线推荐、学习进度、收藏笔记与本地备份导出。",
+    },
+    readingTime: {
+      en: "Interactive App · 2 min note",
+      zh: "交互站点 · 2 分钟导读",
+    },
+    tags: {
+      en: ["CS Self-Study", "AI Curriculum", "Interactive Web", "Zero-Build JS"],
+      zh: ["CS 自学路线", "AI 课程", "交互式前端", "零构建静态站"],
+    },
+    // Relative to `blog/index.html`
+    appUrl: "../aitube/",
+    // Relative to site root `index.html`
+    appUrlFromRoot: "aitube/",
+    markdown: {
+      en: "posts/aitube.en.md",
+      zh: "posts/aitube.zh.md",
+    },
+  },
+];
