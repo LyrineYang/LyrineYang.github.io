@@ -27,57 +27,36 @@ export function renderRichSegments(segments) {
     .join("");
 }
 
-export function renderSharedHeader(data, { basePath = "", activeId = "home" } = {}) {
-  const brandHref = basePath ? `${basePath}` : "#top";
-  const cvHref = `${basePath}${data.cvHref}`;
+export function renderSharedHeader(data, { basePath = "", activeId = "about" } = {}) {
+  const brandHref = basePath ? `${basePath}` : "#about";
 
-  const items = [
-    {
-      id: "home",
-      label: data.lang === "zh-CN" ? "首页" : "Home",
-      href: basePath ? `${basePath}` : "#top",
-      external: false,
-    },
-    {
-      id: "research",
-      label: data.lang === "zh-CN" ? "研究" : "Research",
-      href: `${basePath}#research`,
-      external: false,
-    },
-    {
-      id: "blog",
-      label: data.lang === "zh-CN" ? "博客" : "Blog",
-      href: basePath ? "./" : "blog/",
-      external: false,
-    },
-    {
-      id: "cv",
-      label: data.lang === "zh-CN" ? "简历" : "CV",
-      href: cvHref,
-      external: true,
-    },
-  ];
-
-  const navHtml = items
+  const navHtml = data.nav
     .map((item) => {
-      const cls = `masthead-link${item.id === activeId ? " is-active" : ""}`;
-      const attrs = item.external ? ' target="_blank" rel="noopener noreferrer"' : "";
-      return `<li><a class="${cls}" href="${escapeHtml(item.href)}"${attrs}>${escapeHtml(item.label)}</a></li>`;
+      let href;
+      if (item.page === "blog") {
+        href = basePath ? "./" : "blog/";
+      } else {
+        href = basePath ? `${basePath}#${item.id}` : `#${item.id}`;
+      }
+      const cls = `nav-pill${item.id === activeId ? " is-active" : ""}`;
+      return `<li><a class="${cls}" data-nav-id="${escapeHtml(item.id)}" href="${escapeHtml(href)}">${escapeHtml(item.label)}</a></li>`;
     })
     .join("");
 
   return `
-    <header class="masthead" id="top">
+    <header class="site-header" id="top">
       <div class="page-shell">
-        <div class="masthead-row">
-          <a class="masthead-title" href="${escapeHtml(brandHref)}">${escapeHtml(data.brand)}</a>
-          <nav aria-label="Primary navigation">
-            <ul class="masthead-nav">
+        <div class="header-row">
+          <a class="wordmark" href="${escapeHtml(brandHref)}">
+            <span class="wordmark-text">${escapeHtml(data.brand)}</span>
+          </a>
+          <nav class="header-nav-wrap" aria-label="Primary navigation">
+            <ul class="pill-nav">
               ${navHtml}
               <li>
                 <button
                   type="button"
-                  class="lang-link"
+                  class="nav-pill nav-pill--lang"
                   id="lang-toggle"
                   aria-label="${escapeHtml(data.langToggleAria)}"
                 >${escapeHtml(data.langToggleLabel)}</button>
@@ -85,7 +64,6 @@ export function renderSharedHeader(data, { basePath = "", activeId = "home" } = 
             </ul>
           </nav>
         </div>
-        <hr class="slender-rule" />
       </div>
     </header>
   `;
@@ -100,11 +78,10 @@ export function renderSharedFooter(data, { basePath = "" } = {}) {
   return `
     <footer class="site-footer">
       <div class="page-shell">
-        <hr class="slender-rule" />
         <div class="footer-row">
-          <div>
+          <div class="footer-meta">
             <span>${escapeHtml(data.footer.copyright)}</span>
-            <span> · </span>
+            <span class="sep-dot">·</span>
             <span>${escapeHtml(data.footer.updated)}</span>
           </div>
           <div class="footer-links">

@@ -1,31 +1,58 @@
 /*
- * Minimal academic monograph tokens (Tufte / yufeizhao.com inspired).
- * Single continuous warm-paper canvas, strict alignment rails, low visual noise.
+ * Warm Editorial Research System (Anthropic-inspired aesthetic).
+ * Alabaster parchment canvas, obsidian charcoal ink, muted terracotta clay & sage accents,
+ * bold geometric sans paired with literary editorial serif, disciplined alignment rails.
  */
 :root {
-  /* Paper & Ink */
-  --paper: #fcfbf8;
-  --paper-subtle: #f5f2ec;
-  --ink: #1e1a19;
-  --ink-body: #2c2726;
-  --ink-muted: #6c6461;
-  --accent: #8c2332;
-  --accent-hover: #691722;
-  --accent-soft: rgba(140, 35, 50, 0.07);
-  --accent-border: rgba(140, 35, 50, 0.25);
-  --rule: rgba(30, 26, 25, 0.14);
-  --rule-faint: rgba(30, 26, 25, 0.08);
-  --selection-bg: rgba(140, 35, 50, 0.13);
+  /* Alabaster Paper & Tinted Editorial Plates */
+  --paper: #faf9f5;
+  --paper-glass: rgba(250, 249, 245, 0.88);
+  --surface-warm: #f2f0e8;
+  --surface-card: #f5f3ec;
+  --surface-stone: #ebe7dd;
+  --surface-sage: #e6ebe2;
+  --surface-clay: #efe5dc;
+  --surface-pill: rgba(255, 255, 255, 0.68);
+  --surface-obsidian: #181715;
+  --surface-obsidian-soft: #24221f;
 
-  /* Typography */
-  --font-serif: "Crimson Pro", "Noto Serif SC", Georgia, "Songti SC", serif;
-  --font-sans: "Lato", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  /* Ink Hierarchy */
+  --ink: #141413;
+  --ink-body: #34322e;
+  --ink-muted: #6b6760;
+  --ink-faint: #958f86;
+  --ink-on-dark: #faf9f5;
+  --ink-on-dark-muted: #b8b2a8;
+
+  /* Signature Terracotta Clay & Muted Sage Accents */
+  --accent: #b85a3a;
+  --accent-bright: #d97757;
+  --accent-hover: #944428;
+  --accent-soft: rgba(184, 90, 58, 0.09);
+  --accent-border: rgba(184, 90, 58, 0.28);
+  --sage: #586954;
+  --sage-soft: rgba(88, 105, 84, 0.1);
+
+  /* Hairlines & Elevation */
+  --rule: rgba(20, 20, 19, 0.11);
+  --rule-faint: rgba(20, 20, 19, 0.07);
+  --pill-border: rgba(20, 20, 19, 0.12);
+  --selection-bg: rgba(184, 90, 58, 0.16);
+  --shadow-subtle: 0 1px 2px rgba(20, 20, 19, 0.04), 0 8px 24px -14px rgba(20, 20, 19, 0.12);
+  --shadow-portrait: 0 18px 40px -20px rgba(20, 20, 19, 0.28), 0 2px 8px -2px rgba(20, 20, 19, 0.08);
+
+  /* Typography — Signature Anthropic Sans + Editorial Serif */
+  --font-serif: "Newsreader", "Noto Serif SC", Georgia, "Songti SC", serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Geometry — one unified alignment rail */
-  --page-max: 860px;
-  --page-pad: clamp(1.35rem, 5vw, 2.75rem);
-  --radius-xs: 3px;
-  --radius-sm: 4px;
+  /* Geometry — Unified Editorial Grid Rail */
+  --page-max: 1060px;
+  --page-pad: clamp(1.35rem, 4.5vw, 2.5rem);
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }

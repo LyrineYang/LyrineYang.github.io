@@ -2,9 +2,11 @@ import { icon } from "./icons.js";
 import { escapeHtml, renderSharedFooter, renderSharedHeader } from "./layout.js";
 import { BLOG_POSTS, BLOG_UI } from "./data/posts.js";
 import { renderMarkdown } from "./markdown.js";
+import { renderPostCover } from "./visuals.js";
 
 function renderBlogList(langKey, { category = "all", query = "" }) {
   const ui = BLOG_UI[langKey] || BLOG_UI.en;
+  const isZh = langKey === "zh";
 
   const categoryMap = new Map();
   BLOG_POSTS.forEach((p) => {
@@ -42,7 +44,7 @@ function renderBlogList(langKey, { category = "all", query = "" }) {
   });
 
   const listHtml = filtered.length
-    ? filtered
+    ? `<div class="writing-grid">${filtered
         .map((post) => {
           const detailHref =
             post.kind === "external" && post.externalUrl
@@ -57,31 +59,37 @@ function renderBlogList(langKey, { category = "all", query = "" }) {
           const readLabel = post.kind === "app" ? ui.readAndPreview : ui.readMore;
 
           return `
-            <article class="post-row">
-              <div class="post-meta">
-                <span class="post-cat">${escapeHtml(post.category[langKey] || post.category.en)}</span>
-                <span>·</span>
-                <span>${escapeHtml(post.date)}</span>
-                <span>·</span>
-                <span>${escapeHtml(post.readingTime[langKey] || post.readingTime.en)}</span>
-              </div>
-              <h2 class="post-row-title">
-                <a href="${escapeHtml(detailHref)}"${extAttrs}>${escapeHtml(post.title[langKey] || post.title.en)}</a>
-              </h2>
-              <p class="post-row-summary">${escapeHtml(post.summary[langKey] || post.summary.en)}</p>
-              <div class="chip-group">
-                <a class="chip" href="${escapeHtml(detailHref)}"${extAttrs}>${escapeHtml(readLabel)}</a>
-                ${openAppBtn}
+            <article class="writing-card">
+              ${renderPostCover(post.slug)}
+              <div class="writing-card-body">
+                <div class="post-meta">
+                  <span class="post-cat">${escapeHtml(post.category[langKey] || post.category.en)}</span>
+                  <span>·</span>
+                  <span>${escapeHtml(post.date)}</span>
+                  <span>·</span>
+                  <span>${escapeHtml(post.readingTime[langKey] || post.readingTime.en)}</span>
+                </div>
+                <h2 class="writing-title">
+                  <a href="${escapeHtml(detailHref)}"${extAttrs}>${escapeHtml(post.title[langKey] || post.title.en)}</a>
+                </h2>
+                <p class="writing-summary">${escapeHtml(post.summary[langKey] || post.summary.en)}</p>
+                <div class="chip-group">
+                  <a class="chip" href="${escapeHtml(detailHref)}"${extAttrs}>${escapeHtml(readLabel)} →</a>
+                  ${openAppBtn}
+                </div>
               </div>
             </article>
           `;
         })
-        .join("")
+        .join("")}</div>`
     : `<div class="blog-empty">${escapeHtml(ui.emptySearch)}</div>`;
+
+  const kicker = isZh ? "博客与笔记" : "Essays & Notes";
 
   return `
     <div class="page-shell">
       <section class="blog-head">
+        <p class="section-kicker">${kicker}</p>
         <h1 class="blog-heading">${escapeHtml(ui.heading)}</h1>
         <p class="blog-intro">${escapeHtml(ui.intro)}</p>
       </section>
@@ -99,7 +107,7 @@ function renderBlogList(langKey, { category = "all", query = "" }) {
           />
         </div>
       </div>
-      <div class="item-list">${listHtml}</div>
+      ${listHtml}
     </div>
   `;
 }

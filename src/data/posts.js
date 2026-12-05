@@ -52,6 +52,35 @@ export const BLOG_UI = {
 
 export const BLOG_POSTS = [
   {
+    slug: "model-generation-chaser-perspective",
+    kind: "article",
+    featured: true,
+    pinned: false,
+    date: "2026-12-06",
+    categoryKey: "essays",
+    category: {
+      en: "Essays",
+      zh: "随笔与思考",
+    },
+    title: {
+      en: "Re: The Model Generation — A Chaser's Perspective (中文)",
+      zh: "Re: 模型一代 —— 追赶者的视角",
+    },
+    summary: {
+      en: "A candid response to 'The Model Generation': why most students in the AI wave feel less like standing at a new solar center and more like sprinting behind an accelerating train — stepping away to rediscover physics for its own sake, and returning with both pragmatism and wonder.",
+      zh: "回应《模型一代》：绝大多数身处 AI 浪潮里的学生从未觉得自己站在中心，而更像在飞驰列车后狂奔的追赶者——关于周期疲惫、退出半年重拾物理的纯粹乐趣，以及怀着功利与向往再度归来的真实心境。",
+    },
+    readingTime: {
+      en: "6 min read · ZH",
+      zh: "约 6 分钟阅读",
+    },
+    tags: {
+      en: ["Model Generation", "AI Era", "Physics", "Reflections"],
+      zh: ["模型一代", "追赶者", "物理与学习", "随笔"],
+    },
+    markdown: "posts/model-generation-chaser-perspective.md",
+  },
+  {
     slug: "ai-era-growth-and-connection",
     kind: "article",
     featured: true,

@@ -1,12 +1,12 @@
 /**
  * Single source of truth for Junqi Yang's personal homepage.
- * Synced with the December 2026 one-page EN/ZH CV.
+ * Synced with the December 2026 EN/ZH CV & Research CV (no GPA, email lyrineyang@gmail.com).
  */
 
 export const PROFILE = {
   en: {
     lang: "en",
-    title: "Junqi Yang — CS & Physics Researcher",
+    title: "Junqi Yang — Undergraduate Researcher in CS & Physics",
     blogPageTitle: "Blog & Notes — Junqi Yang",
     brand: "Junqi Yang",
     skipToContent: "Skip to content",
@@ -16,204 +16,173 @@ export const PROFILE = {
     cvLabel: "CV",
     cvAriaLabel: "Curriculum Vitae (PDF)",
     nav: [
-      { id: "home", label: "Home" },
+      { id: "about", label: "About" },
       { id: "publications", label: "Publications" },
       { id: "projects", label: "Projects" },
-      { id: "blog", label: "Blog", page: "blog" },
-      { id: "research", label: "Research" },
       { id: "education", label: "Education" },
       { id: "skills", label: "Skills" },
+      { id: "blog", label: "Blog", page: "blog" },
+      { id: "contact", label: "Contact" },
     ],
     hero: {
+      eyebrow: "Undergraduate Researcher · Computer Science & Physics",
       name: "Junqi Yang",
       portrait: "assets/avatar.jpg",
       portraitAlt: "Portrait of Junqi Yang",
-      role: "Undergraduate Researcher · CS & Physics",
-      affiliation: "Huazhong University of Science and Technology",
-      contacts: [
-        {
-          icon: "mail",
-          label: "lyrineyang@gmail.com",
-          href: "mailto:lyrineyang@gmail.com",
-          external: false,
-        },
-        {
-          icon: "github",
-          label: "LyrineYang",
-          href: "https://github.com/LyrineYang",
-          external: true,
-        },
-        {
-          icon: "linkedin",
-          label: "lyrineyang",
-          href: "https://www.linkedin.com/in/lyrineyang",
-          external: true,
-        },
-        {
-          icon: "fileText",
-          label: "Curriculum Vitae (PDF)",
-          href: "assets/cv/Junqi_Yang_CV_en.pdf",
-          external: true,
-        },
+      affiliation: "Huazhong University of Science and Technology (HUST)",
+      advisorLine: [
+        "Collaborating closely with ",
+        { link: "Dongping Chen", href: "https://dongping-chen.github.io/" },
+        ". Previously a summer visitor at UC Berkeley, and an undergraduate researcher at ",
+        { link: "ONE Lab", href: "https://oneslab.github.io/" },
+        " (advised by Prof. ",
+        { link: "Yao Wan", href: "http://wanyao.me/" },
+        ").",
       ],
-      interestsHeading: "Research Interests",
-      interestsLead: "I study ",
-      interestsHighlight: "Generative AI, Multimodal Learning, and Embodied Intelligence",
-      interestsTail: ".",
-      vision: [
-        "At the intersection of ",
-        { strong: "generative AI" },
-        ", ",
-        { strong: "multimodal learning" },
-        ", and ",
-        { strong: "embodied intelligence" },
-        ", I believe advances in foundation models are opening a new frontier: building agents that can perceive, reason, imagine, and act reliably in the physical world. My research aims to push the boundaries of artificial intelligence, enabling more general, adaptive, and trustworthy forms of intelligence that can meaningfully engage with the world.",
-      ],
-      bio: [
-        [
-          "I am an undergraduate student in Computer Science and Physics at ",
-          { strong: "Huazhong University of Science and Technology (HUST)" },
-          " (expected Jun. 2028) and a former summer visiting student at ",
-          { strong: "UC Berkeley" },
-          ". I am an undergraduate research assistant at ",
-          { link: "ONE Lab", href: "https://oneslab.github.io/" },
-          ", advised by Prof. ",
-          { link: "Yao Wan", href: "http://wanyao.me/" },
-          ", and collaborate closely with ",
-          { link: "Dongping Chen", href: "https://dongping-chen.github.io/" },
-          ".",
-        ],
-        [
-          "Recent research spans asynchronous sensorimotor execution for dexterous manipulation (Sys0.5), visual generative intelligence evaluation (CVPR 2026 Findings), and mechanistic analysis of LLM abstention (EMNLP 2026 Oral). On the systems side, I contribute to ",
-          { link: "vLLM-Omni", href: "https://github.com/vllm-project/vllm-omni" },
-          " and build open research tooling (",
-          { link: "AutoPipeline", href: "https://github.com/LyrineYang/Autopipeline" },
-          ", ",
-          { link: "EgoWorld", href: "https://github.com/LyrineYang/egoworld" },
-          ", ",
-          { link: "HumanMimic", href: "https://github.com/LyrineYang/humanmimic" },
-          "). I also share essays and interactive tools in my ",
-          { link: "Blog", href: "blog/" },
-          ".",
-        ],
+      visionLead:
+        "At the intersection of generative AI, multimodal learning, and embodied intelligence, I believe advances in foundation models are opening a new frontier: building agents that can perceive, reason, imagine, and act reliably in the physical world.",
+      visionBody:
+        "My research aims to advance more general and adaptive intelligent systems that create meaningful impact for humanity.",
+      pillarsHeading: "Research Focus",
+      pillars: [
+        {
+          index: "01",
+          title: "Physical AI & Embodied Control",
+          description:
+            "Bridging high-level reasoning with high-rate physical execution for dexterous manipulation and humanoid control.",
+          image: "assets/visuals/pillar-embodied.jpg",
+          imageAlt: "Abstract editorial artwork evoking embodied intelligence and physical equilibrium",
+        },
+        {
+          index: "02",
+          title: "Visual Generation & World Modeling",
+          description:
+            "Understanding and advancing how generative models capture physical structure, dynamics, and visual reasoning.",
+          image: "assets/visuals/pillar-multimodal.jpg",
+          imageAlt: "Abstract editorial artwork evoking multimodal synthesis and optical perception",
+        },
+        {
+          index: "03",
+          title: "Agentic Systems & AI Infrastructure",
+          description:
+            "Building verifiable coding-agent runtimes and multimodal serving infrastructure that accelerate research itself.",
+          image: "assets/visuals/pillar-trustworthy.jpg",
+          imageAlt: "Abstract editorial artwork evoking calibrated analysis and agentic convergence",
+        },
       ],
     },
     publications: {
+      kicker: "01 / Research",
       heading: "Publications & Manuscripts",
       aside: "* Equal contribution · † Corresponding author",
-      groups: [
+      preprintsHeading: "Preprints",
+      featured: [
         {
-          label: "Conference Proceedings",
-          items: [
+          visualKey: "sys05",
+          venue: "Manuscript",
+          badge: { text: "Targeting RSS 2027", kind: "status" },
+          title:
+            "Sys0.5: Decoupling Action Generation from Physical Execution for Dexterous Manipulation",
+          authors: [{ self: "Junqi Yang" }, ", Dongping Chen†"],
+          summary: [
+            "Introduced a 319k-parameter model-external executor trained via Asymmetric PPO with 20 Hz proprioception and effort feedback in 16-DoF LEAP Hand simulation; lifts 250 ms success by ",
+            { strong: "+17.6 pp" },
+            " with ",
+            { strong: "45% fewer" },
+            " queries, leads on ",
+            { strong: "15/16" },
+            " measured policy/cloud-API latency traces, and scales frozen 1 s success from 2.6% to 36.3% with stronger upstream policies.",
+          ],
+          links: [],
+        },
+        {
+          visualKey: "abstention",
+          venue: "EMNLP 2026 · Main Conference",
+          badge: { text: "Oral", kind: "oral" },
+          title:
+            "LLM Abstention Can Be a Prompt Artifact, in Addition to Genuine Uncertainty",
+          authors: [
+            "Zipeng Ling*, Shuliang Liu*, Yuehao Tang*, ",
+            { self: "Junqi Yang*" },
+            ", et al.",
+          ],
+          summary: [
+            "Applied logit-lens analysis across pretrained, SFT, and RL variants of OLMo 3 to isolate how \"unknown\" prompt options induce artificial abstention distinct from genuine epistemic uncertainty.",
+          ],
+          links: [
             {
-              featured: true,
-              venue: "EMNLP 2026, Main Conference",
-              badge: { text: "Oral", kind: "oral" },
-              title:
-                "LLM Abstention Can Be a Prompt Artifact, in Addition to Genuine Uncertainty",
-              authors: [
-                "Zipeng Ling*, Shuliang Liu*, Yuehao Tang*, ",
-                { self: "Junqi Yang*" },
-                ", et al.",
-              ],
-              summary: [
-                "Applied logit-lens analysis across pretrained, SFT, and RL variants of OLMo 3 to isolate how \"unknown\" prompt options induce artificial abstention distinct from genuine epistemic uncertainty.",
-              ],
-              links: [
-                {
-                  label: "Paper",
-                  href: "https://aclanthology.org/2026.emnlp-main.549/",
-                  icon: "fileText",
-                },
-                {
-                  label: "Code",
-                  href: "https://github.com/v-zipengling/Abstention-Inflation",
-                  icon: "code",
-                },
-                {
-                  label: "arXiv",
-                  href: "https://arxiv.org/pdf/2507.16199v6",
-                  icon: "externalLink",
-                },
-              ],
+              label: "Paper",
+              href: "https://aclanthology.org/2026.emnlp-main.549/",
             },
             {
-              featured: true,
-              venue: "CVPR 2026 Findings",
-              badge: null,
-              title:
-                "On Path to Visual Intelligence: Measuring Visual Generative Intelligence with VGI-bench",
-              authors: [
-                "Dongping Chen*, ",
-                { self: "Junqi Yang*" },
-                ", Ruoxi Chen*, et al.",
-              ],
-              summary: [
-                "Built a video-generation visual reasoning benchmark that decomposes tasks into fine-grained rubrics, scores outputs via multimodal judges, and validates alignment with human ratings.",
-              ],
-              links: [],
+              label: "Code",
+              href: "https://github.com/v-zipengling/Abstention-Inflation",
+            },
+            {
+              label: "arXiv",
+              href: "https://arxiv.org/pdf/2507.16199v6",
+            },
+            {
+              label: "WakenLLM",
+              href: "https://github.com/LyrineYang/WakenLLM-toolkit",
             },
           ],
         },
         {
-          label: "Manuscripts & Preprints",
-          items: [
+          visualKey: "vgibench",
+          venue: "CVPR 2026 Findings",
+          badge: null,
+          title:
+            "On Path to Visual Intelligence: Measuring Visual Generative Intelligence with VGI-bench",
+          authors: [
+            "Dongping Chen*, ",
+            { self: "Junqi Yang*" },
+            ", Ruoxi Chen*, et al.",
+          ],
+          summary: [
+            "Built a video-generation visual reasoning benchmark that decomposes tasks into fine-grained rubrics, scores outputs via multimodal judges, and validates alignment with human ratings.",
+          ],
+          links: [],
+        },
+      ],
+      preprints: [
+        {
+          venue: "Preprint",
+          title:
+            "Quantifying LLM Biases Across Instruction Boundary in Mixed Question Forms",
+          authors: [
+            "Zipeng Ling, Shuliang Liu, Yuehao Tang, …, ",
+            { self: "Junqi Yang" },
+            ", et al.",
+          ],
+          summary: [
+            "Constructed the BiasDetector benchmark by mixing single-answer, multi-answer, and unanswerable questions in controlled ratios to quantify how instruction boundaries bias LLM annotations.",
+          ],
+          links: [
             {
-              featured: true,
-              venue: "Manuscript",
-              badge: { text: "Targeting RSS 2027", kind: "status" },
-              title:
-                "Sys0.5: Decoupling Action Generation from Physical Execution for Dexterous Manipulation",
-              authors: [{ self: "Junqi Yang" }, ", Dongping Chen†"],
-              summary: [
-                "Introduced a 319k-parameter model-external executor trained via Asymmetric PPO with 20 Hz proprioception and effort feedback in 16-DoF LEAP Hand simulation; lifts 250 ms success by ",
-                { strong: "+17.6 pp" },
-                " with ",
-                { strong: "45% fewer" },
-                " queries, leads on ",
-                { strong: "15/16" },
-                " measured policy/cloud-API latency traces, and scales frozen 1 s success from 2.6% to 36.3% with stronger upstream policies.",
-              ],
-              links: [],
-            },
-            {
-              featured: false,
-              venue: "Preprint",
-              badge: null,
-              title:
-                "Quantifying LLM Biases Across Instruction Boundary in Mixed Question Forms",
-              authors: [
-                "Zipeng Ling, Shuliang Liu, Yuehao Tang, …, ",
-                { self: "Junqi Yang" },
-                ", et al.",
-              ],
-              summary: [
-                "Constructed the BiasDetector benchmark by mixing single-answer, multi-answer, and unanswerable questions in controlled ratios to quantify how instruction boundaries bias LLM annotations.",
-              ],
-              links: [
-                {
-                  label: "arXiv",
-                  href: "https://arxiv.org/abs/2509.20278",
-                  icon: "externalLink",
-                },
-              ],
+              label: "arXiv",
+              href: "https://arxiv.org/abs/2509.20278",
             },
           ],
         },
       ],
     },
     projects: {
-      heading: "Selected Projects",
-      aside: "Open-source contributions & research systems",
+      kicker: "02 / Engineering",
+      heading: "Selected Projects & Open Source",
+      aside: "Open-source inference, coding-agent runtimes & embodied systems",
+      moreHeading: "More Projects",
       items: [
         {
           title: "vLLM-Omni",
           subtitle: "Open-Source Multimodal Inference Framework Contributor",
           date: "Nov 2026",
           description: [
-            "Navigated the official vLLM multimodal serving codebase to trace diffusion inference execution paths and isolate a core bug; implemented the fix with reproducible verification and landed a PR into main after community code review.",
+            "Navigated the official vLLM multimodal serving codebase to trace diffusion inference execution paths and isolate a core bug; implemented the fix with reproducible verification and landed a PR into ",
+            { strong: "main" },
+            " after community code review.",
           ],
-          tags: ["vLLM", "Diffusion Serving", "Python", "Open Source"],
+          tags: ["vLLM", "Diffusion Serving", "Open Source"],
           href: "https://github.com/vllm-project/vllm-omni",
           linkLabel: "GitHub",
         },
@@ -224,7 +193,7 @@ export const PROFILE = {
           description: [
             "Integrated Codex into a task-agnostic tree-search runtime that explores and refines PyTorch/GPU implementations across isolated branches with call-budget control and resumable runs; verifies numerical accuracy and forward latency against a fixed reference before export.",
           ],
-          tags: ["Coding Agents", "Tree Search", "PyTorch", "GPU Perf"],
+          tags: ["Coding Agents", "Tree Search", "PyTorch"],
           href: "https://github.com/LyrineYang/Autopipeline",
           linkLabel: "GitHub",
         },
@@ -237,7 +206,7 @@ export const PROFILE = {
             { strong: "4 of 5 paired runs" },
             " (12 clips per run) under identical models and output targets.",
           ],
-          tags: ["Egocentric Video", "Pose & Retargeting", "Data Pipeline"],
+          tags: ["Egocentric Video", "Pose Retargeting", "Pipeline"],
           href: "https://github.com/LyrineYang/egoworld",
           linkLabel: "GitHub",
         },
@@ -248,48 +217,57 @@ export const PROFILE = {
           description: [
             "Built an end-to-end video-to-humanoid simulation workflow combining motion estimation, target pose retargeting, and a frozen simulation controller to reproduce diverse human motions with frame-synchronized source playback.",
           ],
-          tags: ["Humanoid Control", "MuJoCo", "Motion Retargeting"],
+          tags: ["Humanoid Control", "MuJoCo", "Imitation"],
           href: "https://github.com/LyrineYang/humanmimic",
           linkLabel: "GitHub",
         },
       ],
-    },
-    writing: {
-      heading: "Blog & Interactive Notes",
-      viewAll: "View all posts",
-    },
-    research: {
-      heading: "Research Experience",
-      items: [
+      more: [
         {
-          org: "ONE Lab, Huazhong University of Science and Technology",
-          period: "Apr 2025 – Present",
-          location: "Wuhan, China",
-          role: [
-            "Undergraduate Research Assistant · Advisor: ",
-            { link: "Prof. Yao Wan", href: "http://wanyao.me/" },
+          title: "UnionMimic",
+          subtitle: "Integrated SuperMimic policy training to explore WM-Craftnet visuotactile representations for dexterous manipulation.",
+          date: "2026",
+          links: [
+            { label: "GitHub", href: "https://github.com/LyrineYang/unionmimic", external: true },
           ],
-          body: [
-            "Researched LLM abstention and epistemic uncertainty. Built ",
-            { link: "WakenLLM", href: "https://github.com/LyrineYang/WakenLLM-toolkit" },
-            ", the early experimental codebase for our ",
-            { strong: "EMNLP 2026 Oral" },
-            " paper, automating prompt construction, batch inference, and abstention metric aggregation.",
+        },
+        {
+          title: "aitube",
+          subtitle: "Structured CS & AI self-study platform with prerequisite routes, search, progress tracking, and notes.",
+          date: "2026",
+          links: [
+            { label: "Open Site", href: "aitube/", external: false, accent: true },
+            { label: "Read Note", href: "blog/#post/aitube", external: false },
+          ],
+        },
+        {
+          title: "GitLet",
+          subtitle: "Content-addressed version control system in Java implementing branching, merging, checkout, and remote ops.",
+          date: "2025",
+          links: [
+            { label: "GitHub", href: "https://github.com/LyrineYang/gitLet", external: true },
           ],
         },
       ],
     },
     education: {
+      kicker: "03 / Education",
       heading: "Education",
       items: [
         {
+          logo: "assets/logos/hust.svg",
+          logoAlt: "Huazhong University of Science and Technology emblem",
+          logoClass: "edu-logo--wide",
           org: "Huazhong University of Science and Technology (HUST)",
           period: "Sep 2024 – Jun 2028 (expected)",
           location: "Wuhan, China",
-          degree: "B.S. Candidate in Computer Science and Physics",
+          degree: "Undergraduate in Computer Science and Physics",
           details: null,
         },
         {
+          logo: "assets/logos/berkeley.svg",
+          logoAlt: "University of California, Berkeley seal",
+          logoClass: "edu-logo--seal",
           org: "University of California, Berkeley",
           period: "Jun 2025 – Aug 2025",
           location: "Berkeley, CA",
@@ -297,29 +275,37 @@ export const PROFILE = {
           details:
             "Coursework: CS 188 Introduction to Artificial Intelligence, CS 61BL Data Structures & Programming Methodology.",
         },
+        {
+          logo: "assets/logos/sms.png",
+          logoAlt: "Shenzhen Middle School emblem",
+          logoClass: "edu-logo--seal",
+          org: "Shenzhen Middle School",
+          period: "Sep 2021 – Jun 2024",
+          location: "Shenzhen, China",
+          degree: "High School (深圳中学)",
+          details: null,
+        },
       ],
     },
     skills: {
-      heading: "Core Capabilities & Coursework",
-      aside: "Selected self-study & university curriculum",
+      kicker: "04 / Foundations",
+      heading: "Capabilities & Coursework",
+      aside: "Selected university curriculum & engineering foundations",
       groups: [
         {
-          icon: "cpu",
+          index: "01",
           title: "Agentic Engineering",
           description:
-            "Coding Agent systems and harness engineering: multi-agent orchestration, context management, Tool/MCP/Skill workflow automation, and closed-loop verifiable evaluation (see AutoPipeline).",
-          courseLabel: "Coursework",
+            "Coding Agent systems and harness engineering: multi-agent orchestration, context management, Tool/MCP/Skill workflow automation, and closed-loop verifiable evaluation.",
           courses: [
             { label: "Berkeley CS294/194-196", href: "https://rdi.berkeley.edu/llm-agents/f24" },
           ],
-          tags: [],
         },
         {
-          icon: "sparkles",
+          index: "02",
           title: "LLM & Generative AI",
           description:
             "Transformers, pre/mid-training, data mixtures, scaling laws, visual representations, and Diffusion / Flow Matching generative modeling.",
-          courseLabel: "Coursework",
           courses: [
             { label: "Stanford CS336", href: "https://cs336.stanford.edu/" },
             { label: "CS224N", href: "https://cs224n.stanford.edu/" },
@@ -327,45 +313,45 @@ export const PROFILE = {
             { label: "CS236", href: "https://deepgenerativemodels.github.io/" },
             { label: "MIT 6.S184", href: "https://diffusion.csail.mit.edu/" },
           ],
-          tags: [],
         },
         {
-          icon: "layers",
+          index: "03",
           title: "RL & Post-Training",
           description:
             "Policy gradients, actor–critic methods, supervised learning foundations, and LLM post-training paradigms including SFT, PPO, and GRPO.",
-          courseLabel: "Coursework",
           courses: [
             { label: "Berkeley CS285", href: "https://www2.eecs.berkeley.edu/Courses/CS285/" },
             { label: "Berkeley CS189", href: "https://www2.eecs.berkeley.edu/Courses/CS189/" },
           ],
-          tags: [],
         },
         {
-          icon: "wrench",
-          title: "Systems & Engineering Stack",
+          index: "04",
+          title: "Systems & Engineering",
           description:
-            "Operating systems and database internals alongside end-to-end ML training, distributed compute, and reproducible testing infrastructure.",
-          courseLabel: "Systems & Tools",
+            "OS and database internals alongside distributed ML infrastructure and reproducible experimentation (Python, C/C++, PyTorch, Ray, Linux & Docker).",
           courses: [
             { label: "MIT 6.S081", href: null },
             { label: "Berkeley CS162", href: null },
             { label: "CMU 15-445", href: null },
           ],
-          tags: [
-            "Python",
-            "C/C++",
-            "PyTorch",
-            "Hugging Face",
-            "Ray",
-            "Linux",
-            "Slurm",
-            "Docker",
-            "Git",
-            "pytest",
-          ],
         },
       ],
+    },
+    writing: {
+      kicker: "05 / Writing",
+      heading: "Blog & Interactive Notes",
+      viewAll: "View all posts",
+    },
+    contact: {
+      kicker: "06 / Contact",
+      heading: "Always open to thoughtful research conversations.",
+      body:
+        "If you are working on generative AI, multimodal learning, embodied intelligence, or real-world agentic systems — feel free to reach out.",
+      email: "lyrineyang@gmail.com",
+      copyLabel: "Copy email",
+      copiedLabel: "Copied",
+      cvEnLabel: "CV (EN PDF)",
+      cvZhLabel: "CV (ZH PDF)",
     },
     footer: {
       copyright: "© 2026 Junqi Yang. All rights reserved.",
@@ -385,204 +371,173 @@ export const PROFILE = {
     cvLabel: "简历 PDF",
     cvAriaLabel: "个人简历（中文 PDF）",
     nav: [
-      { id: "home", label: "首页" },
+      { id: "about", label: "简介" },
       { id: "publications", label: "论文" },
       { id: "projects", label: "项目" },
-      { id: "blog", label: "博客", page: "blog" },
-      { id: "research", label: "科研" },
       { id: "education", label: "教育" },
       { id: "skills", label: "能力" },
+      { id: "blog", label: "博客", page: "blog" },
+      { id: "contact", label: "联系" },
     ],
     hero: {
+      eyebrow: "本科生研究者 · 计算机科学与物理学",
       name: "杨竣淇",
       portrait: "assets/avatar.jpg",
       portraitAlt: "杨竣淇头像",
-      role: "本科研究助理 · 计算机科学与物理学",
       affiliation: "华中科技大学（HUST）",
-      contacts: [
-        {
-          icon: "mail",
-          label: "lyrineyang@gmail.com",
-          href: "mailto:lyrineyang@gmail.com",
-          external: false,
-        },
-        {
-          icon: "github",
-          label: "LyrineYang",
-          href: "https://github.com/LyrineYang",
-          external: true,
-        },
-        {
-          icon: "linkedin",
-          label: "lyrineyang",
-          href: "https://www.linkedin.com/in/lyrineyang",
-          external: true,
-        },
-        {
-          icon: "fileText",
-          label: "个人简历（中文 PDF）",
-          href: "assets/cv/Junqi_Yang_CV_zh.pdf",
-          external: true,
-        },
+      advisorLine: [
+        "目前与",
+        { link: "陈东平", href: "https://dongping-chen.github.io/" },
+        "保持密切合作；曾赴加州大学伯克利分校暑期访学，并曾在 ",
+        { link: "ONE Lab", href: "https://oneslab.github.io/" },
+        " 参与科研（导师：",
+        { link: "万瑶教授", href: "http://wanyao.me/" },
+        "）。",
       ],
-      interestsHeading: "研究方向",
-      interestsLead: "关注 ",
-      interestsHighlight: "生成式 AI、多模态学习与具身智能",
-      interestsTail: "。",
-      vision: [
-        "在",
-        { strong: "生成式 AI" },
-        "、",
-        { strong: "多模态学习" },
-        "与",
-        { strong: "具身智能" },
-        "的交汇处，我相信基础模型的演进正在开启一片新的前沿：构建能够在物理世界中可靠地感知、推理、想象并行动的智能体。我的研究旨在拓展人工智能的边界，推动更通用、更具适应性且值得信赖的智能形态，使其能够真正有意义地与现实世界交互。",
-      ],
-      bio: [
-        [
-          "我是",
-          { strong: "华中科技大学" },
-          "计算机科学与物理学本科生（预计 2028 年 6 月毕业），曾赴",
-          { strong: "加州大学伯克利分校" },
-          "暑期访学。目前在华中科技大学 ",
-          { link: "ONE Lab", href: "https://oneslab.github.io/" },
-          " 担任本科研究助理，导师为",
-          { link: "万瑶教授", href: "http://wanyao.me/" },
-          "，并与",
-          { link: "陈东平", href: "https://dongping-chen.github.io/" },
-          "保持密切科研合作。",
-        ],
-        [
-          "近期研究涵盖面向灵巧操作的异步感知运动执行器（Sys0.5）、视频生成视觉推理评测（CVPR 2026 Findings）以及大模型拒答机理分析（EMNLP 2026 主会 Oral）；工程上参与 ",
-          { link: "vLLM-Omni", href: "https://github.com/vllm-project/vllm-omni" },
-          " 开源贡献并构建科研工具链（",
-          { link: "AutoPipeline", href: "https://github.com/LyrineYang/Autopipeline" },
-          "、",
-          { link: "EgoWorld", href: "https://github.com/LyrineYang/egoworld" },
-          "、",
-          { link: "HumanMimic", href: "https://github.com/LyrineYang/humanmimic" },
-          "）。我也在 ",
-          { link: "博客", href: "blog/" },
-          " 持续分享思考与交互式学习站点。",
-        ],
+      visionLead:
+        "在生成式 AI、多模态学习与具身智能的交汇处，我相信基础模型的演进正在开启一片新的前沿：构建能够在物理世界中可靠地感知、推理、想象并行动的智能体。",
+      visionBody:
+        "我的研究致力于推进更通用、更具适应性的智能系统，为人类创造真正有意义的影响。",
+      pillarsHeading: "研究方向",
+      pillars: [
+        {
+          index: "01",
+          title: "具身智能与物理控制",
+          description:
+            "打通高层推理与高频物理执行，推进灵巧操作与人形控制。",
+          image: "assets/visuals/pillar-embodied.jpg",
+          imageAlt: "具身智能与物理平衡主题的极简抽象视觉插画",
+        },
+        {
+          index: "02",
+          title: "视觉生成与世界建模",
+          description:
+            "探索并度量生成模型如何刻画物理结构、动力学规律与视觉推理。",
+          image: "assets/visuals/pillar-multimodal.jpg",
+          imageAlt: "多模态合成与光学感知主题的极简抽象视觉插画",
+        },
+        {
+          index: "03",
+          title: "智能体系统与 AI 基础设施",
+          description:
+            "构建可验证的 Coding Agent 运行时与多模态推理基础设施，反向加速科研迭代。",
+          image: "assets/visuals/pillar-trustworthy.jpg",
+          imageAlt: "校准分析与智能体收敛主题的极简抽象视觉插画",
+        },
       ],
     },
     publications: {
+      kicker: "01 / 研究成果",
       heading: "论文与研究稿",
       aside: "* 共同一作 · † 通讯作者",
-      groups: [
+      preprintsHeading: "预印本",
+      featured: [
         {
-          label: "会议论文",
-          items: [
+          visualKey: "sys05",
+          venue: "研究稿",
+          badge: { text: "拟投 RSS 2027", kind: "status" },
+          title:
+            "Sys0.5: Decoupling Action Generation from Physical Execution for Dexterous Manipulation",
+          authors: [{ self: "Junqi Yang" }, ", Dongping Chen†"],
+          summary: [
+            "提出 319k 模型外部执行器，在 16-DoF LEAP Hand 仿真中以 Asymmetric PPO 结合 20 Hz 本体/力矩反馈弥合远程延迟；250 ms 下成功率提升 ",
+            { strong: "+17.6 pp" },
+            " 且请求减少 ",
+            { strong: "45%" },
+            "，领先 ",
+            { strong: "15/16" },
+            " 条真实模型/API 轨迹，冻结后 1 s 成功率随上游增强由 2.6% 升至 36.3%。",
+          ],
+          links: [],
+        },
+        {
+          visualKey: "abstention",
+          venue: "EMNLP 2026 · 主会",
+          badge: { text: "Oral", kind: "oral" },
+          title:
+            "LLM Abstention Can Be a Prompt Artifact, in Addition to Genuine Uncertainty",
+          authors: [
+            "Zipeng Ling*, Shuliang Liu*, Yuehao Tang*, ",
+            { self: "Junqi Yang*" },
+            ", et al.",
+          ],
+          summary: [
+            "用 Logit Lens 逐层比较 OLMo 3 的预训练、SFT 与 RL 版本，分析“未知”选项如何诱发模型拒答并与真实不确定性区分。",
+          ],
+          links: [
             {
-              featured: true,
-              venue: "EMNLP 2026 主会",
-              badge: { text: "Oral", kind: "oral" },
-              title:
-                "LLM Abstention Can Be a Prompt Artifact, in Addition to Genuine Uncertainty",
-              authors: [
-                "Zipeng Ling*, Shuliang Liu*, Yuehao Tang*, ",
-                { self: "Junqi Yang*" },
-                ", et al.",
-              ],
-              summary: [
-                "用 Logit Lens 逐层比较 OLMo 3 的预训练、SFT 与 RL 版本，分析“未知”选项如何诱发模型拒答并与真实不确定性区分。",
-              ],
-              links: [
-                {
-                  label: "论文",
-                  href: "https://aclanthology.org/2026.emnlp-main.549/",
-                  icon: "fileText",
-                },
-                {
-                  label: "代码",
-                  href: "https://github.com/v-zipengling/Abstention-Inflation",
-                  icon: "code",
-                },
-                {
-                  label: "arXiv",
-                  href: "https://arxiv.org/pdf/2507.16199v6",
-                  icon: "externalLink",
-                },
-              ],
+              label: "论文",
+              href: "https://aclanthology.org/2026.emnlp-main.549/",
             },
             {
-              featured: true,
-              venue: "CVPR 2026 Findings",
-              badge: null,
-              title:
-                "On Path to Visual Intelligence: Measuring Visual Generative Intelligence with VGI-bench",
-              authors: [
-                "Dongping Chen*, ",
-                { self: "Junqi Yang*" },
-                ", Ruoxi Chen*, et al.",
-              ],
-              summary: [
-                "构建视频生成视觉推理评测集，将任务拆解为细粒度评分项，用多模态模型逐项打分并验证与人工评分的一致性。",
-              ],
-              links: [],
+              label: "代码",
+              href: "https://github.com/v-zipengling/Abstention-Inflation",
+            },
+            {
+              label: "arXiv",
+              href: "https://arxiv.org/pdf/2507.16199v6",
+            },
+            {
+              label: "WakenLLM",
+              href: "https://github.com/LyrineYang/WakenLLM-toolkit",
             },
           ],
         },
         {
-          label: "研究稿与预印本",
-          items: [
+          visualKey: "vgibench",
+          venue: "CVPR 2026 Findings",
+          badge: null,
+          title:
+            "On Path to Visual Intelligence: Measuring Visual Generative Intelligence with VGI-bench",
+          authors: [
+            "Dongping Chen*, ",
+            { self: "Junqi Yang*" },
+            ", Ruoxi Chen*, et al.",
+          ],
+          summary: [
+            "构建视频生成视觉推理评测集，将任务拆解为细粒度评分项，用多模态模型逐项打分并验证与人工评分的一致性。",
+          ],
+          links: [],
+        },
+      ],
+      preprints: [
+        {
+          venue: "预印本",
+          title:
+            "Quantifying LLM Biases Across Instruction Boundary in Mixed Question Forms",
+          authors: [
+            "Zipeng Ling, Shuliang Liu, Yuehao Tang, …, ",
+            { self: "Junqi Yang" },
+            ", et al.",
+          ],
+          summary: [
+            "按比例混合单解、多解与无解题构建 BiasDetector 评测集，量化不同指令边界对大模型标注结果的影响。",
+          ],
+          links: [
             {
-              featured: true,
-              venue: "研究稿",
-              badge: { text: "拟投 RSS 2027", kind: "status" },
-              title:
-                "Sys0.5: Decoupling Action Generation from Physical Execution for Dexterous Manipulation",
-              authors: [{ self: "Junqi Yang" }, ", Dongping Chen†"],
-              summary: [
-                "提出 319k 模型外部执行器，在 16-DoF LEAP Hand 仿真中以 Asymmetric PPO 结合 20 Hz 本体/力矩反馈弥合远程延迟；250 ms 下成功率提升 ",
-                { strong: "17.6 pp" },
-                " 且请求减少 ",
-                { strong: "45%" },
-                "，领先 ",
-                { strong: "15/16" },
-                " 条真实模型/API 轨迹，冻结后 1 s 成功率随上游增强由 2.6% 升至 36.3%。",
-              ],
-              links: [],
-            },
-            {
-              featured: false,
-              venue: "预印本",
-              badge: null,
-              title:
-                "Quantifying LLM Biases Across Instruction Boundary in Mixed Question Forms",
-              authors: [
-                "Zipeng Ling, Shuliang Liu, Yuehao Tang, …, ",
-                { self: "Junqi Yang" },
-                ", et al.",
-              ],
-              summary: [
-                "按比例混合单解、多解与无解题构建 BiasDetector 评测集，量化不同指令边界对大模型标注结果的影响。",
-              ],
-              links: [
-                {
-                  label: "arXiv",
-                  href: "https://arxiv.org/abs/2509.20278",
-                  icon: "externalLink",
-                },
-              ],
+              label: "arXiv",
+              href: "https://arxiv.org/abs/2509.20278",
             },
           ],
         },
       ],
     },
     projects: {
-      heading: "核心项目",
-      aside: "开源贡献与科研工程系统",
+      kicker: "02 / 工程与开源",
+      heading: "核心项目与开源贡献",
+      aside: "多模态开源推理、Coding Agent 运行时与具身系统",
+      moreHeading: "更多项目",
       items: [
         {
           title: "vLLM-Omni",
           subtitle: "开源多模态推理框架 Contributor",
           date: "2026.11",
           description: [
-            "深入剖析 vLLM 官方多模态推理引擎源码架构，跟踪扩散模型推理执行链路并精准定位核心缺陷；独立完成代码修复、回归验证与规范化 PR 提交，经社区 Code Review 迭代后合入主分支。",
+            "深入剖析 vLLM 官方多模态推理引擎源码架构，跟踪扩散模型推理执行链路并精准定位核心缺陷；独立完成代码修复、回归验证与规范化 PR 提交，经社区 Code Review 后合入 ",
+            { strong: "main" },
+            " 主分支。",
           ],
-          tags: ["vLLM", "扩散推理", "Python", "开源贡献"],
+          tags: ["vLLM", "扩散推理", "开源贡献"],
           href: "https://github.com/vllm-project/vllm-omni",
           linkLabel: "GitHub",
         },
@@ -593,7 +548,7 @@ export const PROFILE = {
           description: [
             "将 Codex 接入任务无关的树搜索运行时，在隔离分支中自动探索与迭代优化候选实现，支持调用预算控制与断点恢复；对照固定 PyTorch 参考实现自动验证数值精度并测量前向耗时，导出前复验最优代码。",
           ],
-          tags: ["Coding Agent", "树搜索", "PyTorch", "GPU 优化"],
+          tags: ["Coding Agent", "树搜索", "PyTorch"],
           href: "https://github.com/LyrineYang/Autopipeline",
           linkLabel: "GitHub",
         },
@@ -622,72 +577,89 @@ export const PROFILE = {
           linkLabel: "GitHub",
         },
       ],
-    },
-    writing: {
-      heading: "博客与交互式笔记",
-      viewAll: "查看全部博客",
-    },
-    research: {
-      heading: "科研经历",
-      items: [
+      more: [
         {
-          org: "One Lab，华中科技大学",
-          period: "2025.04 – 至今",
-          location: "中国武汉",
-          role: [
-            "本科研究助理 · 导师：",
-            { link: "万瑶", href: "http://wanyao.me/" },
+          title: "UnionMimic",
+          subtitle: "接入 SuperMimic 策略训练流程，探索 WM-Craftnet 视触觉表征在灵巧操作策略学习中的应用。",
+          date: "2026",
+          links: [
+            { label: "GitHub", href: "https://github.com/LyrineYang/unionmimic", external: true },
           ],
-          body: [
-            "参与大模型拒答与不确定性研究，为上述 ",
-            { strong: "EMNLP 2026 Oral" },
-            " 论文开发早期实验代码 ",
-            { link: "WakenLLM", href: "https://github.com/LyrineYang/WakenLLM-toolkit" },
-            "，实现提示构造、批量推理与拒答指标自动化统计。",
+        },
+        {
+          title: "aitube",
+          subtitle: "按先修关系编排的计算机与 AI 自学平台，支持检索、进度追踪与学习笔记。",
+          date: "2026",
+          links: [
+            { label: "打开站点", href: "aitube/", external: false, accent: true },
+            { label: "查看介绍", href: "blog/#post/aitube", external: false },
+          ],
+        },
+        {
+          title: "GitLet",
+          subtitle: "基于内容哈希与提交图实现的 Java 版本控制系统，支持分支、合并、检出与远程操作。",
+          date: "2025",
+          links: [
+            { label: "GitHub", href: "https://github.com/LyrineYang/gitLet", external: true },
           ],
         },
       ],
     },
     education: {
+      kicker: "03 / 教育背景",
       heading: "教育经历",
       items: [
         {
-          org: "华中科技大学",
+          logo: "assets/logos/hust.svg",
+          logoAlt: "华中科技大学校徽",
+          logoClass: "edu-logo--wide",
+          org: "华中科技大学（HUST）",
           period: "2024.09 – 2028.06（预计）",
           location: "中国武汉",
-          degree: "计算机科学与物理学，本科",
+          degree: "计算机科学与物理学 · 本科在读",
           details: null,
         },
         {
-          org: "加州大学伯克利分校",
+          logo: "assets/logos/berkeley.svg",
+          logoAlt: "加州大学伯克利分校校徽",
+          logoClass: "edu-logo--seal",
+          org: "加州大学伯克利分校（UC Berkeley）",
           period: "2025.06 – 2025.08",
           location: "美国伯克利",
           degree: "暑期访学",
-          details: "修读课程：CS 188 人工智能、CS 61BL 数据结构与编程。",
+          details: "修读课程：CS 188 人工智能、CS 61BL 数据结构与编程方法。",
+        },
+        {
+          logo: "assets/logos/sms.png",
+          logoAlt: "深圳中学校徽",
+          logoClass: "edu-logo--seal",
+          org: "深圳中学",
+          period: "2021.09 – 2024.06",
+          location: "中国深圳",
+          degree: "高中 · Shenzhen Middle School",
+          details: null,
         },
       ],
     },
     skills: {
+      kicker: "04 / 知识体系",
       heading: "核心能力与课程背景",
-      aside: "代表性体系课程与技术栈",
+      aside: "代表性体系课程与工程基础",
       groups: [
         {
-          icon: "cpu",
+          index: "01",
           title: "Agent 工程",
           description:
-            "Coding Agent 系统与 Harness 工程：多 Agent 任务编排、上下文管理、Tool/MCP/Skill 自动化工作流与可验证闭环评测（见 AutoPipeline）。",
-          courseLabel: "相关课程",
+            "Coding Agent 系统与 Harness 工程：多 Agent 任务编排、上下文管理、Tool/MCP/Skill 自动化工作流与可验证闭环评测。",
           courses: [
             { label: "Berkeley CS294/194-196", href: "https://rdi.berkeley.edu/llm-agents/f24" },
           ],
-          tags: [],
         },
         {
-          icon: "sparkles",
+          index: "02",
           title: "大模型与生成",
           description:
             "熟悉 Transformer、预训练/中期训练、数据配比与 Scaling Laws，掌握视觉表征、Diffusion 与 Flow Matching 生成建模。",
-          courseLabel: "相关课程",
           courses: [
             { label: "Stanford CS336", href: "https://cs336.stanford.edu/" },
             { label: "CS224N", href: "https://cs224n.stanford.edu/" },
@@ -695,45 +667,45 @@ export const PROFILE = {
             { label: "CS236", href: "https://deepgenerativemodels.github.io/" },
             { label: "MIT 6.S184", href: "https://diffusion.csail.mit.edu/" },
           ],
-          tags: [],
         },
         {
-          icon: "layers",
+          index: "03",
           title: "强化学习与后训练",
           description:
             "掌握策略梯度、Actor–Critic 与机器学习基础，熟悉 LLM 后训练 SFT、PPO 与 GRPO 范式。",
-          courseLabel: "相关课程",
           courses: [
             { label: "Berkeley CS285", href: "https://www2.eecs.berkeley.edu/Courses/CS285/" },
             { label: "Berkeley CS189", href: "https://www2.eecs.berkeley.edu/Courses/CS189/" },
           ],
-          tags: [],
         },
         {
-          icon: "wrench",
-          title: "系统与工程栈",
+          index: "04",
+          title: "系统与工程基础",
           description:
-            "具备操作系统与数据库系统底层基础，熟练使用分布式训练、评测与工程协作工具链。",
-          courseLabel: "课程与技术栈",
+            "具备操作系统与数据库底层基础，熟悉分布式训练与可复现实验工程栈（Python、C/C++、PyTorch、Ray、Linux 与 Docker）。",
           courses: [
             { label: "MIT 6.S081", href: null },
             { label: "Berkeley CS162", href: null },
             { label: "CMU 15-445", href: null },
           ],
-          tags: [
-            "Python",
-            "C/C++",
-            "PyTorch",
-            "Hugging Face",
-            "Ray",
-            "Linux",
-            "Slurm",
-            "Docker",
-            "Git",
-            "pytest",
-          ],
         },
       ],
+    },
+    writing: {
+      kicker: "05 / 写作与站点",
+      heading: "博客与交互式笔记",
+      viewAll: "查看全部博客",
+    },
+    contact: {
+      kicker: "06 / 联系交流",
+      heading: "欢迎科研交流与合作探讨。",
+      body:
+        "如果你同样关注生成式 AI、多模态学习、具身智能或面向现实世界的 Agent 系统，随时欢迎发邮件联系交流。",
+      email: "lyrineyang@gmail.com",
+      copyLabel: "复制邮箱",
+      copiedLabel: "已复制",
+      cvEnLabel: "英文简历 (PDF)",
+      cvZhLabel: "中文简历 (PDF)",
     },
     footer: {
       copyright: "© 2026 杨竣淇（Junqi Yang）",
