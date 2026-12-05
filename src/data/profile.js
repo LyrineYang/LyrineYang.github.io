@@ -21,7 +21,7 @@ export const PROFILE = {
       { id: "projects", label: "Projects" },
       { id: "education", label: "Education" },
       { id: "skills", label: "Skills" },
-      { id: "blog", label: "Blog", page: "blog" },
+      { id: "writing", label: "Blog", page: "blog" },
       { id: "contact", label: "Contact" },
     ],
     hero: {
@@ -39,10 +39,18 @@ export const PROFILE = {
         { link: "Yao Wan", href: "http://wanyao.me/" },
         ").",
       ],
-      visionLead:
-        "At the intersection of generative AI, multimodal learning, and embodied intelligence, I believe advances in foundation models are opening a new frontier: building agents that can perceive, reason, imagine, and act reliably in the physical world.",
-      visionBody:
-        "My research aims to advance more general and adaptive intelligent systems that create meaningful impact for humanity.",
+      visionLabel: "Research Vision",
+      visionAnchor: "From foundation models to physical-world intelligence.",
+      visionSegments: [
+        "At the intersection of generative AI, multimodal learning, and embodied intelligence, I believe advances in foundation models are opening a new frontier: ",
+        {
+          hi: "building agents that can perceive, reason, imagine, and act reliably in the physical world.",
+        },
+        " My research aims to advance more general and adaptive intelligent systems that ",
+        {
+          hiItalic: "create meaningful impact for humanity.",
+        },
+      ],
       pillarsHeading: "Research Focus",
       pillars: [
         {
@@ -376,7 +384,7 @@ export const PROFILE = {
       { id: "projects", label: "项目" },
       { id: "education", label: "教育" },
       { id: "skills", label: "能力" },
-      { id: "blog", label: "博客", page: "blog" },
+      { id: "writing", label: "博客", page: "blog" },
       { id: "contact", label: "联系" },
     ],
     hero: {
@@ -394,10 +402,18 @@ export const PROFILE = {
         { link: "万瑶教授", href: "http://wanyao.me/" },
         "）。",
       ],
-      visionLead:
-        "在生成式 AI、多模态学习与具身智能的交汇处，我相信基础模型的演进正在开启一片新的前沿：构建能够在物理世界中可靠地感知、推理、想象并行动的智能体。",
-      visionBody:
-        "我的研究致力于推进更通用、更具适应性的智能系统，为人类创造真正有意义的影响。",
+      visionLabel: "研究愿景",
+      visionAnchor: "从基础模型迈向物理世界智能。",
+      visionSegments: [
+        "在生成式 AI、多模态学习与具身智能的交汇处，我相信基础模型的演进正在开启一片新的前沿：",
+        {
+          hi: "构建能够在物理世界中可靠地感知、推理、想象并行动的智能体。",
+        },
+        "我的研究致力于推进更通用、更具适应性的智能系统，",
+        {
+          hi: "为人类创造真正有意义的影响。",
+        },
+      ],
       pillarsHeading: "研究方向",
       pillars: [
         {

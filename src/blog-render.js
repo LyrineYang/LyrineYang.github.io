@@ -213,7 +213,7 @@ export function renderBlogPage(
 
   return `
     <a class="skip-link" href="#main-content">${escapeHtml(profileData.skipToContent)}</a>
-    ${renderSharedHeader(profileData, { basePath: "../", activeId: "blog" })}
+    ${renderSharedHeader(profileData, { basePath: "../", activeId: "writing" })}
     <main id="main-content">${content}</main>
     ${renderSharedFooter(profileData, { basePath: "../" })}
   `;

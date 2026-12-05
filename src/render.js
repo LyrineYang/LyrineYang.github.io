@@ -43,26 +43,34 @@ function renderHero(data, isZh) {
   return `
     <section id="about" class="hero-section">
       <div class="page-shell">
-        <div class="hero-identity-grid">
-          <div class="hero-identity">
-            <p class="hero-eyebrow">${escapeHtml(hero.eyebrow)}</p>
-            <h1 class="hero-name">${escapeHtml(hero.name)}</h1>
-            <p class="hero-affiliation">${escapeHtml(hero.affiliation)}</p>
-            <p class="hero-advisor">${renderRichSegments(hero.advisorLine)}</p>
-            <div class="hero-actions">
-              <a class="action-pill action-pill--dark" href="mailto:lyrineyang@gmail.com">lyrineyang@gmail.com</a>
-              <a class="action-pill" href="https://github.com/LyrineYang" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-              <a class="action-pill" href="https://www.linkedin.com/in/lyrineyang" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
-              <a class="action-pill action-pill--clay" href="${escapeHtml(cvHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(cvText)} ↗</a>
+        <div class="hero-folio">
+          <div class="hero-folio-top">
+            <div class="hero-identity-grid">
+              <div class="hero-identity">
+                <p class="hero-eyebrow">${escapeHtml(hero.eyebrow)}</p>
+                <h1 class="hero-name">${escapeHtml(hero.name)}</h1>
+                <p class="hero-affiliation">${escapeHtml(hero.affiliation)}</p>
+                <p class="hero-advisor">${renderRichSegments(hero.advisorLine)}</p>
+                <div class="hero-actions">
+                  <a class="action-pill action-pill--dark" href="mailto:lyrineyang@gmail.com">lyrineyang@gmail.com</a>
+                  <a class="action-pill" href="https://github.com/LyrineYang" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                  <a class="action-pill" href="https://www.linkedin.com/in/lyrineyang" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+                  <a class="action-pill action-pill--clay" href="${escapeHtml(cvHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(cvText)} ↗</a>
+                </div>
+              </div>
+              ${portraitHtml}
             </div>
           </div>
-          ${portraitHtml}
-        </div>
 
-        <div class="vision-statement">
-          <p class="vision-editorial">
-            <span class="vision-lead">${escapeHtml(hero.visionLead)}</span>${isZh ? "" : " "}<span class="vision-body">${escapeHtml(hero.visionBody)}</span>
-          </p>
+          <div class="hero-folio-bottom">
+            <div class="vision-folio-grid">
+              <div class="vision-aside">
+                <span class="vision-label">${escapeHtml(hero.visionLabel)}</span>
+                <p class="vision-anchor">${escapeHtml(hero.visionAnchor)}</p>
+              </div>
+              <p class="vision-prose">${renderRichSegments(hero.visionSegments)}</p>
+            </div>
+          </div>
         </div>
 
         <div class="pillars-block">

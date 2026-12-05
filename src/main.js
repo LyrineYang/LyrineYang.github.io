@@ -23,7 +23,7 @@ function resolveInitialLang() {
 }
 
 function setActiveNav(sectionId) {
-  const links = document.querySelectorAll(".pill-nav a[data-nav-id]");
+  const links = document.querySelectorAll(".header-nav a[data-nav-id]");
   links.forEach((a) => {
     a.classList.toggle("is-active", a.dataset.navId === sectionId);
   });
@@ -41,6 +41,7 @@ function setupScrollSpy() {
     "projects",
     "education",
     "skills",
+    "writing",
     "contact",
   ];
   const sections = sectionIds

@@ -14,6 +14,12 @@ export function renderRichSegments(segments) {
       if (seg.strong) {
         return `<strong class="metric-strong">${escapeHtml(seg.strong)}</strong>`;
       }
+      if (seg.hi) {
+        return `<span class="vision-hi">${escapeHtml(seg.hi)}</span>`;
+      }
+      if (seg.hiItalic) {
+        return `<span class="vision-hi vision-hi--italic">${escapeHtml(seg.hiItalic)}</span>`;
+      }
       if (seg.self) {
         return `<span class="author-self">${escapeHtml(seg.self)}</span>`;
       }
@@ -29,16 +35,17 @@ export function renderRichSegments(segments) {
 
 export function renderSharedHeader(data, { basePath = "", activeId = "about" } = {}) {
   const brandHref = basePath ? `${basePath}` : "#about";
+  const isZh = data.lang === "zh-CN";
 
   const navHtml = data.nav
     .map((item) => {
       let href;
-      if (item.page === "blog") {
-        href = basePath ? "./" : "blog/";
+      if (basePath) {
+        href = item.page === "blog" ? "./" : `${basePath}#${item.id}`;
       } else {
-        href = basePath ? `${basePath}#${item.id}` : `#${item.id}`;
+        href = `#${item.id}`;
       }
-      const cls = `nav-pill${item.id === activeId ? " is-active" : ""}`;
+      const cls = `nav-link${item.id === activeId ? " is-active" : ""}`;
       return `<li><a class="${cls}" data-nav-id="${escapeHtml(item.id)}" href="${escapeHtml(href)}">${escapeHtml(item.label)}</a></li>`;
     })
     .join("");
@@ -51,18 +58,19 @@ export function renderSharedHeader(data, { basePath = "", activeId = "about" } =
             <span class="wordmark-text">${escapeHtml(data.brand)}</span>
           </a>
           <nav class="header-nav-wrap" aria-label="Primary navigation">
-            <ul class="pill-nav">
+            <ul class="header-nav">
               ${navHtml}
-              <li>
-                <button
-                  type="button"
-                  class="nav-pill nav-pill--lang"
-                  id="lang-toggle"
-                  aria-label="${escapeHtml(data.langToggleAria)}"
-                >${escapeHtml(data.langToggleLabel)}</button>
-              </li>
             </ul>
           </nav>
+          <div class="header-tools">
+            <button
+              type="button"
+              class="lang-switch"
+              id="lang-toggle"
+              aria-label="${escapeHtml(data.langToggleAria)}"
+              title="${escapeHtml(data.langToggleAria)}"
+            ><span class="lang-opt${!isZh ? " is-current" : ""}">E</span><span class="lang-slash">/</span><span class="lang-opt${isZh ? " is-current" : ""}">中</span></button>
+          </div>
         </div>
       </div>
     </header>
