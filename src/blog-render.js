@@ -6,7 +6,6 @@ import { renderMarkdown } from "./markdown.js";
 function renderBlogList(langKey, { category = "all", query = "" }) {
   const ui = BLOG_UI[langKey] || BLOG_UI.en;
 
-  // Build dynamic category pills from all posts
   const categoryMap = new Map();
   BLOG_POSTS.forEach((p) => {
     const label = p.category[langKey] || p.category.en;
@@ -51,42 +50,28 @@ function renderBlogList(langKey, { category = "all", query = "" }) {
               : `#post/${encodeURIComponent(post.slug)}`;
           const extAttrs =
             post.kind === "external" ? ' target="_blank" rel="noopener noreferrer"' : "";
-          const tags = (post.tags[langKey] || post.tags.en)
-            .map((t) => `<span class="tag-pill">${escapeHtml(t)}</span>`)
-            .join("");
-          const pinnedBadge = post.pinned
-            ? `<span class="pub-badge pub-badge--oral">${escapeHtml(ui.pinnedLabel)}</span>`
-            : "";
           const openAppBtn =
             post.kind === "app" && post.appUrl
-              ? `<a class="action-chip action-chip--primary" href="${escapeHtml(post.appUrl)}">${icon("externalLink", 13)}<span>${escapeHtml(ui.openApp)}</span></a>`
+              ? `<a class="chip chip--accent" href="${escapeHtml(post.appUrl)}">${escapeHtml(ui.openApp)} ↗</a>`
               : "";
           const readLabel = post.kind === "app" ? ui.readAndPreview : ui.readMore;
 
           return `
-            <article class="post-card${post.pinned ? " post-card--pinned" : ""}">
-              <div class="post-meta-row">
-                <div class="post-meta-left">
-                  ${pinnedBadge}
-                  <span class="pub-badge pub-badge--status">${escapeHtml(post.category[langKey] || post.category.en)}</span>
-                  <span>${icon("calendar", 13)} ${escapeHtml(post.date)}</span>
-                  <span>·</span>
-                  <span>${icon("clock", 13)} ${escapeHtml(post.readingTime[langKey] || post.readingTime.en)}</span>
-                </div>
+            <article class="post-row">
+              <div class="post-meta">
+                <span class="post-cat">${escapeHtml(post.category[langKey] || post.category.en)}</span>
+                <span>·</span>
+                <span>${escapeHtml(post.date)}</span>
+                <span>·</span>
+                <span>${escapeHtml(post.readingTime[langKey] || post.readingTime.en)}</span>
               </div>
-              <h2 class="post-title">
+              <h2 class="post-row-title">
                 <a href="${escapeHtml(detailHref)}"${extAttrs}>${escapeHtml(post.title[langKey] || post.title.en)}</a>
               </h2>
-              <p class="post-summary">${escapeHtml(post.summary[langKey] || post.summary.en)}</p>
-              <div class="post-footer">
-                <div class="tag-row">${tags}</div>
-                <div class="post-actions">
-                  <a class="action-chip" href="${escapeHtml(detailHref)}"${extAttrs}>
-                    ${icon("bookOpen", 13)}
-                    <span>${escapeHtml(readLabel)}</span>
-                  </a>
-                  ${openAppBtn}
-                </div>
+              <p class="post-row-summary">${escapeHtml(post.summary[langKey] || post.summary.en)}</p>
+              <div class="chip-group">
+                <a class="chip" href="${escapeHtml(detailHref)}"${extAttrs}>${escapeHtml(readLabel)}</a>
+                ${openAppBtn}
               </div>
             </article>
           `;
@@ -95,31 +80,27 @@ function renderBlogList(langKey, { category = "all", query = "" }) {
     : `<div class="blog-empty">${escapeHtml(ui.emptySearch)}</div>`;
 
   return `
-    <section class="section blog-header-section">
-      <div class="container">
-        <h1 class="section-title">${escapeHtml(ui.heading)}</h1>
+    <div class="page-shell">
+      <section class="blog-head">
+        <h1 class="blog-heading">${escapeHtml(ui.heading)}</h1>
         <p class="blog-intro">${escapeHtml(ui.intro)}</p>
-      </div>
-    </section>
-    <section class="section section--alt">
-      <div class="container">
-        <div class="blog-controls">
-          <div class="filter-pills" role="group" aria-label="Post categories">${pills}</div>
-          <div class="blog-search-wrap">
-            ${icon("search", 15)}
-            <input
-              type="search"
-              id="blog-search"
-              class="blog-search"
-              value="${escapeHtml(query)}"
-              placeholder="${escapeHtml(ui.searchPlaceholder)}"
-              aria-label="${escapeHtml(ui.searchPlaceholder)}"
-            />
-          </div>
+      </section>
+      <div class="blog-controls">
+        <div class="filter-pills" role="group" aria-label="Post categories">${pills}</div>
+        <div class="blog-search-wrap">
+          ${icon("search", 14)}
+          <input
+            type="search"
+            id="blog-search"
+            class="blog-search"
+            value="${escapeHtml(query)}"
+            placeholder="${escapeHtml(ui.searchPlaceholder)}"
+            aria-label="${escapeHtml(ui.searchPlaceholder)}"
+          />
         </div>
-        <div class="blog-list">${listHtml}</div>
       </div>
-    </section>
+      <div class="item-list">${listHtml}</div>
+    </div>
   `;
 }
 
@@ -128,34 +109,25 @@ function renderBlogReader(langKey, post, { markdownBody, loading, error, showPre
 
   if (!post) {
     return `
-      <section class="section">
-        <div class="container reader-article">
-          <div class="reader-nav">
-            <a class="action-chip" href="#">${icon("arrowLeft", 14)}<span>${escapeHtml(ui.backToBlog)}</span></a>
-          </div>
-          <div class="blog-empty">${escapeHtml(ui.notFound)}</div>
-        </div>
-      </section>
+      <div class="page-shell reader-section">
+        <a class="reader-back" href="#">← ${escapeHtml(ui.backToBlog)}</a>
+        <div class="blog-empty">${escapeHtml(ui.notFound)}</div>
+      </div>
     `;
   }
-
-  const tags = (post.tags[langKey] || post.tags.en)
-    .map((t) => `<span class="tag-pill">${escapeHtml(t)}</span>`)
-    .join("");
 
   const isApp = post.kind === "app" && post.appUrl;
 
   const appSection = isApp
     ? `
       <div class="reader-app-bar">
-        <p class="reader-app-bar-copy">${escapeHtml(ui.appBanner)}</p>
-        <div class="post-actions">
-          <button type="button" class="action-chip" id="toggle-preview">
+        <p class="reader-app-copy">${escapeHtml(ui.appBanner)}</p>
+        <div class="chip-group">
+          <button type="button" class="chip" id="toggle-preview">
             ${escapeHtml(showPreview ? ui.hidePreview : ui.showPreview)}
           </button>
-          <a class="action-chip action-chip--primary" href="${escapeHtml(post.appUrl)}">
-            ${icon("externalLink", 13)}
-            <span>${escapeHtml(ui.openFullscreen)}</span>
+          <a class="chip chip--accent" href="${escapeHtml(post.appUrl)}">
+            ${escapeHtml(ui.openFullscreen)} ↗
           </a>
         </div>
       </div>
@@ -184,7 +156,7 @@ function renderBlogReader(langKey, post, { markdownBody, loading, error, showPre
 
   let bodyHtml = "";
   if (loading) {
-    bodyHtml = `<p class="section-aside">${escapeHtml(ui.loading)}</p>`;
+    bodyHtml = `<p class="section-note">${escapeHtml(ui.loading)}</p>`;
   } else if (error) {
     bodyHtml = `<div class="blog-empty">${escapeHtml(ui.loadError)}</div>`;
   } else if (markdownBody) {
@@ -192,28 +164,21 @@ function renderBlogReader(langKey, post, { markdownBody, loading, error, showPre
   }
 
   return `
-    <section class="section">
-      <div class="container reader-article${isApp ? " reader-article--wide" : ""}">
-        <div class="reader-nav">
-          <a class="action-chip" href="#">
-            ${icon("arrowLeft", 14)}
-            <span>${escapeHtml(ui.backToBlog)}</span>
-          </a>
+    <div class="page-shell reader-section">
+      <a class="reader-back" href="#">← ${escapeHtml(ui.backToBlog)}</a>
+      <header class="reader-header">
+        <div class="post-meta">
+          <span class="post-cat">${escapeHtml(post.category[langKey] || post.category.en)}</span>
+          <span>·</span>
+          <span>${escapeHtml(post.date)}</span>
+          <span>·</span>
+          <span>${escapeHtml(post.readingTime[langKey] || post.readingTime.en)}</span>
         </div>
-        <header class="reader-header">
-          <div class="post-meta-left">
-            <span class="pub-badge pub-badge--status">${escapeHtml(post.category[langKey] || post.category.en)}</span>
-            <span>${icon("calendar", 13)} ${escapeHtml(post.date)}</span>
-            <span>·</span>
-            <span>${icon("clock", 13)} ${escapeHtml(post.readingTime[langKey] || post.readingTime.en)}</span>
-          </div>
-          <h1 class="reader-title">${escapeHtml(post.title[langKey] || post.title.en)}</h1>
-          <div class="tag-row">${tags}</div>
-        </header>
-        ${appSection}
-        ${bodyHtml}
-      </div>
-    </section>
+        <h1 class="reader-title">${escapeHtml(post.title[langKey] || post.title.en)}</h1>
+      </header>
+      ${appSection}
+      ${bodyHtml}
+    </div>
   `;
 }
 
@@ -221,7 +186,6 @@ export function renderBlogPage(
   profileData,
   {
     langKey = "en",
-    menuOpen = false,
     activePostSlug = null,
     category = "all",
     query = "",
@@ -241,7 +205,7 @@ export function renderBlogPage(
 
   return `
     <a class="skip-link" href="#main-content">${escapeHtml(profileData.skipToContent)}</a>
-    ${renderSharedHeader(profileData, { basePath: "../", activeId: "blog", menuOpen })}
+    ${renderSharedHeader(profileData, { basePath: "../", activeId: "blog" })}
     <main id="main-content">${content}</main>
     ${renderSharedFooter(profileData, { basePath: "../" })}
   `;

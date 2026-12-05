@@ -1,5 +1,3 @@
-import { icon } from "./icons.js";
-
 export function escapeHtml(text) {
   return String(text)
     .replace(/&/g, "&amp;")
@@ -29,78 +27,67 @@ export function renderRichSegments(segments) {
     .join("");
 }
 
-export function renderSharedHeader(
-  data,
-  { basePath = "", activeId = "home", menuOpen = false } = {}
-) {
-  const resolveHref = (item) => {
-    if (item.page === "blog") {
-      return basePath ? "./" : "blog/";
-    }
-    return `${basePath}#${item.id}`;
-  };
-
-  const navItems = data.nav
-    .map((item) => {
-      const isActive = item.id === activeId;
-      const sectionAttr = item.page ? "" : ` data-section="${escapeHtml(item.id)}"`;
-      return `<li><a class="nav-link${isActive ? " is-active" : ""}" href="${escapeHtml(resolveHref(item))}"${sectionAttr}>${escapeHtml(item.label)}</a></li>`;
-    })
-    .join("");
-
-  const mobileItems = data.nav
-    .map((item) => {
-      const isActive = item.id === activeId;
-      const sectionAttr = item.page ? "" : ` data-section="${escapeHtml(item.id)}"`;
-      return `<li><a class="mobile-nav-link${isActive ? " is-active" : ""}" href="${escapeHtml(resolveHref(item))}"${sectionAttr}>${escapeHtml(item.label)}</a></li>`;
-    })
-    .join("");
-
-  const brandHref = basePath ? `${basePath}#home` : "#home";
+export function renderSharedHeader(data, { basePath = "", activeId = "home" } = {}) {
+  const brandHref = basePath ? `${basePath}` : "#top";
   const cvHref = `${basePath}${data.cvHref}`;
 
+  const items = [
+    {
+      id: "home",
+      label: data.lang === "zh-CN" ? "首页" : "Home",
+      href: basePath ? `${basePath}` : "#top",
+      external: false,
+    },
+    {
+      id: "research",
+      label: data.lang === "zh-CN" ? "研究" : "Research",
+      href: `${basePath}#research`,
+      external: false,
+    },
+    {
+      id: "blog",
+      label: data.lang === "zh-CN" ? "博客" : "Blog",
+      href: basePath ? "./" : "blog/",
+      external: false,
+    },
+    {
+      id: "cv",
+      label: data.lang === "zh-CN" ? "简历" : "CV",
+      href: cvHref,
+      external: true,
+    },
+  ];
+
+  const navHtml = items
+    .map((item) => {
+      const cls = `masthead-link${item.id === activeId ? " is-active" : ""}`;
+      const attrs = item.external ? ' target="_blank" rel="noopener noreferrer"' : "";
+      return `<li><a class="${cls}" href="${escapeHtml(item.href)}"${attrs}>${escapeHtml(item.label)}</a></li>`;
+    })
+    .join("");
+
   return `
-    <header class="site-header">
-      <div class="container nav-inner">
-        <a class="brand" href="${escapeHtml(brandHref)}">${escapeHtml(data.brand)}</a>
-        <div class="nav-right">
+    <header class="masthead" id="top">
+      <div class="page-shell">
+        <div class="masthead-row">
+          <a class="masthead-title" href="${escapeHtml(brandHref)}">${escapeHtml(data.brand)}</a>
           <nav aria-label="Primary navigation">
-            <ul class="nav-links">${navItems}</ul>
+            <ul class="masthead-nav">
+              ${navHtml}
+              <li>
+                <button
+                  type="button"
+                  class="lang-link"
+                  id="lang-toggle"
+                  aria-label="${escapeHtml(data.langToggleAria)}"
+                >${escapeHtml(data.langToggleLabel)}</button>
+              </li>
+            </ul>
           </nav>
-          <div class="nav-actions">
-            <a
-              class="nav-cv-link"
-              href="${escapeHtml(cvHref)}"
-              aria-label="${escapeHtml(data.cvAriaLabel || data.cvLabel)}"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              ${icon("fileText", 14)}
-              <span>${escapeHtml(data.cvLabel)}</span>
-            </a>
-            <button
-              type="button"
-              class="lang-toggle"
-              id="lang-toggle"
-              aria-label="${escapeHtml(data.langToggleAria)}"
-            >${escapeHtml(data.langToggleLabel)}</button>
-            <button
-              type="button"
-              class="menu-toggle"
-              id="menu-toggle"
-              aria-label="Toggle navigation menu"
-              aria-expanded="${menuOpen ? "true" : "false"}"
-              aria-controls="mobile-drawer"
-            >${icon(menuOpen ? "x" : "menu", 18)}</button>
-          </div>
         </div>
+        <hr class="slender-rule" />
       </div>
     </header>
-    <div class="mobile-drawer${menuOpen ? " is-open" : ""}" id="mobile-drawer">
-      <div class="container">
-        <ul class="mobile-nav-list">${mobileItems}</ul>
-      </div>
-    </div>
   `;
 }
 
@@ -108,21 +95,25 @@ export function renderSharedFooter(data, { basePath = "" } = {}) {
   const cvHref = `${basePath}${data.cvHref}`;
   const blogHref = basePath ? "./" : "blog/";
   const blogLabel = data.lang === "zh-CN" ? "博客" : "Blog";
+  const cvLabel = data.lang === "zh-CN" ? "简历" : "CV";
 
   return `
     <footer class="site-footer">
-      <div class="container footer-inner">
-        <div>
-          <span>${escapeHtml(data.footer.copyright)}</span>
-          <span> · </span>
-          <span>${escapeHtml(data.footer.updated)}</span>
-        </div>
-        <div class="footer-links">
-          <a href="${escapeHtml(blogHref)}">${escapeHtml(blogLabel)}</a>
-          <a href="mailto:yangjq@hust.edu.cn">Email</a>
-          <a href="https://github.com/LyrineYang" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a href="https://www.linkedin.com/in/lyrineyang" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-          <a href="${escapeHtml(cvHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(data.cvLabel)}</a>
+      <div class="page-shell">
+        <hr class="slender-rule" />
+        <div class="footer-row">
+          <div>
+            <span>${escapeHtml(data.footer.copyright)}</span>
+            <span> · </span>
+            <span>${escapeHtml(data.footer.updated)}</span>
+          </div>
+          <div class="footer-links">
+            <a href="${escapeHtml(blogHref)}">${escapeHtml(blogLabel)}</a>
+            <a href="mailto:lyrineyang@gmail.com">Email</a>
+            <a href="https://github.com/LyrineYang" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://www.linkedin.com/in/lyrineyang" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a href="${escapeHtml(cvHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(cvLabel)}</a>
+          </div>
         </div>
       </div>
     </footer>
