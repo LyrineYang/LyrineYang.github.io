@@ -40,6 +40,10 @@ function renderHero(data, isZh) {
     )
     .join("");
 
+  const statusHtml = hero.statusLine
+    ? `<p class="hero-status"><span class="status-dot" aria-hidden="true"></span><span>${renderRichSegments(hero.statusLine)}</span></p>`
+    : "";
+
   return `
     <section id="about" class="hero-section">
       <div class="page-shell">
@@ -51,6 +55,7 @@ function renderHero(data, isZh) {
                 <h1 class="hero-name">${escapeHtml(hero.name)}</h1>
                 <p class="hero-affiliation">${escapeHtml(hero.affiliation)}</p>
                 <p class="hero-advisor">${renderRichSegments(hero.advisorLine)}</p>
+                ${statusHtml}
                 <div class="hero-actions">
                   <a class="action-pill action-pill--dark" href="mailto:lyrineyang@gmail.com">lyrineyang@gmail.com</a>
                   <a class="action-pill" href="https://github.com/LyrineYang" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
@@ -94,7 +99,7 @@ function renderPublications(pub, isZh) {
         ? `<div class="chip-group">${item.links
             .map(
               (l) =>
-                `<a class="chip" href="${escapeHtml(l.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(l.label)} ↗</a>`
+                `<a class="chip${l.accent ? " chip--accent" : ""}" href="${escapeHtml(l.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(l.label)} ↗</a>`
             )
             .join("")}</div>`
         : "";
@@ -125,7 +130,7 @@ function renderPublications(pub, isZh) {
         ? `<div class="chip-group">${item.links
             .map(
               (l) =>
-                `<a class="chip" href="${escapeHtml(l.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(l.label)} ↗</a>`
+                `<a class="chip${l.accent ? " chip--accent" : ""}" href="${escapeHtml(l.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(l.label)} ↗</a>`
             )
             .join("")}</div>`
         : "";

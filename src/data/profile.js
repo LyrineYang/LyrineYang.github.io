@@ -39,6 +39,11 @@ export const PROFILE = {
         { link: "Yao Wan", href: "http://wanyao.me/" },
         ").",
       ],
+      statusLine: [
+        "Actively seeking ",
+        { strong: "research & algorithm internships" },
+        " in foundation models and embodied AI.",
+      ],
       visionLabel: "Research Vision",
       visionAnchor: "From foundation models to physical-world intelligence.",
       visionSegments: [
@@ -101,7 +106,13 @@ export const PROFILE = {
             { strong: "15/16" },
             " measured policy/cloud-API latency traces, and scales frozen 1 s success from 2.6% to 36.3% with stronger upstream policies.",
           ],
-          links: [],
+          links: [
+            {
+              label: "Paper (PDF)",
+              href: "assets/papers/Sys0.5.pdf",
+              accent: true,
+            },
+          ],
         },
         {
           visualKey: "abstention",
@@ -354,7 +365,7 @@ export const PROFILE = {
       kicker: "06 / Contact",
       heading: "Always open to thoughtful research conversations.",
       body:
-        "If you are working on generative AI, multimodal learning, embodied intelligence, or real-world agentic systems — feel free to reach out.",
+        "Actively seeking research & algorithm internships in foundation models and embodied AI — always glad to connect on generative AI, multimodal learning, or physical-world agents.",
       email: "lyrineyang@gmail.com",
       copyLabel: "Copy email",
       copiedLabel: "Copied",
@@ -401,6 +412,11 @@ export const PROFILE = {
         " 参与科研（导师：",
         { link: "万瑶教授", href: "http://wanyao.me/" },
         "）。",
+      ],
+      statusLine: [
+        "正在积极寻找大模型与具身智能方向的",
+        { strong: "研究型及算法实习" },
+        "机会，欢迎联系交流。",
       ],
       visionLabel: "研究愿景",
       visionAnchor: "从基础模型迈向物理世界智能。",
@@ -464,7 +480,13 @@ export const PROFILE = {
             { strong: "15/16" },
             " 条真实模型/API 轨迹，冻结后 1 s 成功率随上游增强由 2.6% 升至 36.3%。",
           ],
-          links: [],
+          links: [
+            {
+              label: "论文 PDF",
+              href: "assets/papers/Sys0.5.pdf",
+              accent: true,
+            },
+          ],
         },
         {
           visualKey: "abstention",
@@ -716,7 +738,7 @@ export const PROFILE = {
       kicker: "06 / 联系交流",
       heading: "欢迎科研交流与合作探讨。",
       body:
-        "如果你同样关注生成式 AI、多模态学习、具身智能或面向现实世界的 Agent 系统，随时欢迎发邮件联系交流。",
+        "目前正在积极寻找大模型与具身智能方向的研究型及算法实习机会；也随时欢迎就生成式 AI、多模态学习与具身智能展开交流。",
       email: "lyrineyang@gmail.com",
       copyLabel: "复制邮箱",
       copiedLabel: "已复制",
