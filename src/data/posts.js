@@ -52,33 +52,33 @@ export const BLOG_UI = {
 
 export const BLOG_POSTS = [
   {
-    slug: "model-generation-chaser-perspective",
+    slug: "intelligence-mapping-and-last-question",
     kind: "article",
     featured: true,
     pinned: false,
-    date: "2026-12-06",
+    date: "2026-12-09",
     categoryKey: "essays",
     category: {
       en: "Essays",
       zh: "随笔与思考",
     },
     title: {
-      en: "Re: The Model Generation — A Chaser's Perspective (中文)",
-      zh: "Re: 模型一代 —— 追赶者的视角",
+      en: "Beyond the Peak of Intelligence: Mapping, the Edge of Control, and the Last Question (中文)",
+      zh: "当智能越过山峰：关于 Mapping、失控的边缘，与最后一个问题",
     },
     summary: {
-      en: "A candid response to 'The Model Generation': why most students in the AI wave feel less like standing at a new solar center and more like sprinting behind an accelerating train — stepping away to rediscover physics for its own sake, and returning with both pragmatism and wonder.",
-      zh: "回应《模型一代》：绝大多数身处 AI 浪潮里的学生从未觉得自己站在中心，而更像在飞驰列车后狂奔的追赶者——关于周期疲惫、退出半年重拾物理的纯粹乐趣，以及怀着功利与向往再度归来的真实心境。",
+      en: "Frontier models now assist in formally proving the Riemann Hypothesis and expose mathematical weaknesses in classical cryptography, yet companies still hesitate to let agents run payroll and general robotics remains unsolved. Beyond staring at intelligence as a 1D score, this essay explores the intelligence-to-task mapping — and what the last question humans and AI think about together might be.",
+      zh: "前沿模型已经协助证明了黎曼猜想、触碰经典密码学的底盘，现实里的公司却连发工资都不敢放心交给 AI，通用机器人也仍未解决。比起继续盯着 intelligence 还能涨多高，这篇文章把视角转向 intelligence 到 task 的 mapping，沿着它去想象机器人、AGI、自迭代改进，以及人类和 AI 共同思考的最后一个问题。",
     },
     readingTime: {
-      en: "6 min read · ZH",
-      zh: "约 6 分钟阅读",
+      en: "7 min read · ZH",
+      zh: "约 7 分钟阅读",
     },
     tags: {
-      en: ["Model Generation", "AI Era", "Physics", "Reflections"],
-      zh: ["模型一代", "追赶者", "物理与学习", "随笔"],
+      en: ["Intelligence & Mapping", "AGI", "RSI", "Robotics", "Reflections"],
+      zh: ["Intelligence 与 Mapping", "AGI", "自迭代改进", "通用机器人", "随笔"],
     },
-    markdown: "posts/model-generation-chaser-perspective.md",
+    markdown: "posts/intelligence-mapping-and-last-question.md",
   },
   {
     slug: "ai-era-growth-and-connection",
@@ -108,6 +108,35 @@ export const BLOG_POSTS = [
       zh: ["AI 时代", "个人成长", "公开表达", "Agent"],
     },
     markdown: "posts/ai-era-growth-and-connection.md",
+  },
+  {
+    slug: "model-generation-chaser-perspective",
+    kind: "article",
+    featured: true,
+    pinned: false,
+    date: "2026-11-30",
+    categoryKey: "essays",
+    category: {
+      en: "Essays",
+      zh: "随笔与思考",
+    },
+    title: {
+      en: "Re: The Model Generation — A Chaser's Perspective (中文)",
+      zh: "Re: 模型一代 —— 追赶者的视角",
+    },
+    summary: {
+      en: "A candid response to 'The Model Generation': why most students in the AI wave feel less like standing at a new solar center and more like sprinting behind an accelerating train — stepping away to rediscover physics for its own sake, and returning with both pragmatism and wonder.",
+      zh: "回应《模型一代》：绝大多数身处 AI 浪潮里的学生从未觉得自己站在中心，而更像在飞驰列车后狂奔的追赶者——关于周期疲惫、退出半年重拾物理的纯粹乐趣，以及怀着功利与向往再度归来的真实心境。",
+    },
+    readingTime: {
+      en: "6 min read · ZH",
+      zh: "约 6 分钟阅读",
+    },
+    tags: {
+      en: ["Model Generation", "AI Era", "Physics", "Reflections"],
+      zh: ["模型一代", "追赶者", "物理与学习", "随笔"],
+    },
+    markdown: "posts/model-generation-chaser-perspective.md",
   },
   {
     slug: "aitube",

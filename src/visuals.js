@@ -154,6 +154,33 @@ export function renderPaperVisual(key, isZh = false) {
 }
 
 export function renderPostCover(slug) {
+  if (slug === "intelligence-mapping-and-last-question") {
+    return `
+      <div class="writing-cover writing-cover--sage" aria-hidden="true">
+        <svg viewBox="0 0 420 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="writing-cover-svg">
+          <!-- Cognitive horizon line -->
+          <line x1="20" y1="36" x2="400" y2="36" stroke="#141413" stroke-opacity="0.14" stroke-dasharray="3 4" stroke-width="1"/>
+          <!-- Ascending intelligence curve crossing the horizon -->
+          <path d="M24 102 C74 96 106 72 134 36 C148 18 164 12 184 12" stroke="#b85a3a" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="134" cy="36" r="18" fill="#b85a3a" fill-opacity="0.11" stroke="#b85a3a" stroke-opacity="0.38"/>
+          <circle cx="134" cy="36" r="4" fill="#b85a3a"/>
+          <!-- Mapping bridges: solid to symbolic task, dashed to physical/open tasks -->
+          <path d="M138 36 C192 34 226 36 276 36" stroke="#141413" stroke-opacity="0.52" stroke-width="1.4"/>
+          <path d="M138 38 C196 48 232 62 288 68" stroke="#4f5f4c" stroke-opacity="0.55" stroke-width="1.3" stroke-dasharray="4 3"/>
+          <path d="M136 40 C184 64 222 86 272 94" stroke="#141413" stroke-opacity="0.24" stroke-width="1.1" stroke-dasharray="2 4"/>
+          <!-- Task world nodes -->
+          <circle cx="276" cy="36" r="5" fill="#141413"/>
+          <rect x="284" y="61" width="14" height="14" rx="3" fill="#faf9f5" fill-opacity="0.82" stroke="#4f5f4c" stroke-width="1.3"/>
+          <circle cx="272" cy="94" r="6" fill="#faf9f5" fill-opacity="0.65" stroke="#141413" stroke-opacity="0.28" stroke-dasharray="2 2"/>
+          <!-- Distant event-horizon arcs (the last question) -->
+          <path d="M342 18 A44 44 0 0 1 342 102" stroke="#4f5f4c" stroke-opacity="0.3" stroke-width="1.2"/>
+          <path d="M364 28 A34 34 0 0 1 364 92" stroke="#b85a3a" stroke-opacity="0.35" stroke-width="1.2"/>
+          <circle cx="358" cy="60" r="3.5" fill="#4f5f4c"/>
+        </svg>
+      </div>
+    `;
+  }
+
   if (slug === "model-generation-chaser-perspective") {
     return `
       <div class="writing-cover writing-cover--stone" aria-hidden="true">
