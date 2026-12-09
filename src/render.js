@@ -97,9 +97,10 @@ function renderPublications(pub, isZh) {
         : "";
       const linksHtml = item.links.length
         ? `<div class="chip-group">${item.links
-            .map(
-              (l) =>
-                `<a class="chip${l.accent ? " chip--accent" : ""}" href="${escapeHtml(l.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(l.label)} ↗</a>`
+            .map((l) =>
+              l.internal
+                ? `<a class="chip${l.accent ? " chip--accent" : ""}" href="${escapeHtml(l.href)}">${escapeHtml(l.label)} →</a>`
+                : `<a class="chip${l.accent ? " chip--accent" : ""}" href="${escapeHtml(l.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(l.label)} ↗</a>`
             )
             .join("")}</div>`
         : "";
@@ -128,9 +129,10 @@ function renderPublications(pub, isZh) {
     .map((item) => {
       const linksHtml = item.links.length
         ? `<div class="chip-group">${item.links
-            .map(
-              (l) =>
-                `<a class="chip${l.accent ? " chip--accent" : ""}" href="${escapeHtml(l.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(l.label)} ↗</a>`
+            .map((l) =>
+              l.internal
+                ? `<a class="chip${l.accent ? " chip--accent" : ""}" href="${escapeHtml(l.href)}">${escapeHtml(l.label)} →</a>`
+                : `<a class="chip${l.accent ? " chip--accent" : ""}" href="${escapeHtml(l.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(l.label)} ↗</a>`
             )
             .join("")}</div>`
         : "";
@@ -346,12 +348,20 @@ function renderWriting(writing, langKey) {
 
   const cardsHtml = posts
     .map((post) => {
-      const detailHref = `blog/#post/${encodeURIComponent(post.slug)}`;
+      const detailHref =
+        post.kind === "essay" && post.essayUrlFromRoot
+          ? post.essayUrlFromRoot
+          : `blog/#post/${encodeURIComponent(post.slug)}`;
       const openBtn =
         post.kind === "app" && post.appUrlFromRoot
           ? `<a class="chip chip--accent" href="${escapeHtml(post.appUrlFromRoot)}">${escapeHtml(ui.openApp)} ↗</a>`
           : "";
-      const readLabel = post.kind === "app" ? ui.readAndPreview : ui.readMore;
+      const readLabel =
+        post.kind === "app"
+          ? ui.readAndPreview
+          : post.kind === "essay"
+            ? ui.readInteractive || ui.readMore
+            : ui.readMore;
 
       return `
         <article class="writing-card">

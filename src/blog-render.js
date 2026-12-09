@@ -49,14 +49,21 @@ function renderBlogList(langKey, { category = "all", query = "" }) {
           const detailHref =
             post.kind === "external" && post.externalUrl
               ? post.externalUrl
-              : `#post/${encodeURIComponent(post.slug)}`;
+              : post.kind === "essay" && post.essayUrl
+                ? post.essayUrl
+                : `#post/${encodeURIComponent(post.slug)}`;
           const extAttrs =
             post.kind === "external" ? ' target="_blank" rel="noopener noreferrer"' : "";
           const openAppBtn =
             post.kind === "app" && post.appUrl
               ? `<a class="chip chip--accent" href="${escapeHtml(post.appUrl)}">${escapeHtml(ui.openApp)} ↗</a>`
               : "";
-          const readLabel = post.kind === "app" ? ui.readAndPreview : ui.readMore;
+          const readLabel =
+            post.kind === "app"
+              ? ui.readAndPreview
+              : post.kind === "essay"
+                ? ui.readInteractive || ui.readMore
+                : ui.readMore;
 
           return `
             <article class="writing-card">

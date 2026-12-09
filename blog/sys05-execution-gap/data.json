@@ -1,0 +1,206 @@
+{
+  "model_specs": {
+    "executor_name": "Sys0.5",
+    "params": 319152,
+    "params_short": "319k",
+    "control_hz": 20,
+    "control_dt_ms": 50,
+    "history_frames": 16,
+    "history_seconds": 0.8,
+    "lookahead_steps": 12,
+    "inputs": "Proprioception (joint pos, joint vel, prev action) + unclamped servo effort + 12-step chunk lookahead + remaining steps + age. Zero images, zero goal_quat, zero upstream latents.",
+    "training_algorithm": "Asymmetric PPO (8,192 parallel MJX envs, native LeapCubeReorient task reward, zero imitation loss, randomized delays <=1000 ms & holdoffs 6-36 ticks, cube only)",
+    "primary_budget_steps": "120.1M (single seed)",
+    "multiseed_budget_steps": "3 x 30M",
+    "latency_a100_ms": { "p50": 0.283, "p95": 0.311, "note": "batch=1, warmup=50, 0.57% of 50 ms tick" },
+    "latency_m3_cpu_ms": { "p50": 0.070, "p95": 0.075, "p99": 0.083, "note": "batch=1, warmup=50, 0.14% of 50 ms tick (30M ckpt; paired 120M benchmark: 0.095 / 0.118 ms)" },
+    "latency_l4_gpu_ms": { "p50": 0.271, "p95": 0.297, "note": "paired benchmark (range across runs: 0.250-0.303 ms)" }
+  },
+  "contact_physics_motivation": {
+    "open_loop_steps_millions": 4.31,
+    "regrip_time_share_pct": 32.53,
+    "regrip_drop_share_pct": 99.83,
+    "regrip_drop_counts": "1,193 / 1,195",
+    "current_clamp_ma": 600,
+    "saturated_steps_pct_range": [69.8, 72.8],
+    "pre_drop_auroc_unclamped_effort": 0.629,
+    "pre_drop_auroc_clamped_torque": 0.551,
+    "did_paired_snapshots": 500,
+    "did_contact_replay_match_pct": 98.5,
+    "did_pulse_stable_pp": { "val": 23.18, "ci95": [21.48, 24.85] },
+    "did_pulse_regrip_pp": { "val": 36.90, "ci95": [34.98, 38.90] },
+    "did_pulse_diff_pp": { "val": 13.73, "ci95": [11.30, 16.23] },
+    "did_stale_500ms_diff_pp": { "val": 0.75, "ci95": [0.20, 1.48] },
+    "did_stale_500ms_convergence_drop_regrip_pct": 82.5,
+    "did_stale_500ms_convergence_drop_stable_pct": 56.5
+  },
+  "fig1_latency_landscape": {
+    "note": "Open-weight GPU models ran standard optimizations (bf16 + DDIM-16 + SDPA/static KV + torch.compile reduce-overhead). Live cloud APIs were vendor-hosted production endpoints (n=25, warmup=3, 0 timeouts).",
+    "local_floor_m3": [
+      { "label": "Sys0.5 (319k, M3 CPU)", "category": "edge_executor", "p50_ms": 0.070, "p95_ms": 0.075, "detail": "0.14% of 50 ms tick; 1.0x reference" },
+      { "label": "3-cam 480x640 JPEG + WS loopback", "category": "protocol_floor", "p50_ms": 21.8, "p95_ms": 22.8, "detail": "Zero-model encoding + local loopback (313x Sys0.5)" },
+      { "label": "3-cam 480x640 JPEG + HTTP/JSON", "category": "protocol_floor", "p50_ms": 24.1, "p95_ms": 25.2, "detail": "Zero-model HTTP floor (346x Sys0.5)" }
+    ],
+    "gpu_models_optimized": [
+      { "model": "ACT (100x14)", "a100_stock_ms": 10.42, "a100_opt_p50_ms": 3.76, "a100_opt_p95_ms": 3.86, "l4_stock_ms": 11.97, "l4_opt_p50_ms": 4.26, "l4_opt_p95_ms": 4.48 },
+      { "model": "SmolVLA (50x6)", "a100_stock_ms": 342.80, "a100_opt_p50_ms": 29.28, "a100_opt_p95_ms": 30.19, "l4_stock_ms": 350.61, "l4_opt_p50_ms": 34.11, "l4_opt_p95_ms": 35.35 },
+      { "model": "Diffusion (DDIM-16)", "a100_stock_ms": 805.25, "a100_opt_p50_ms": 94.87, "a100_opt_p95_ms": 95.09, "l4_stock_ms": 1369.18, "l4_opt_p50_ms": 219.67, "l4_opt_p95_ms": 220.48 },
+      { "model": "OpenVLA-7B (1x7)", "a100_stock_ms": 292.87, "a100_opt_p50_ms": 146.79, "a100_opt_p95_ms": 150.64, "l4_stock_ms": 509.87, "l4_opt_p50_ms": 494.43, "l4_opt_p95_ms": 497.01, "bw_bound_l4": true },
+      { "model": "Qwen2.5-VL-3B (16 tok)", "a100_stock_ms": 660.60, "a100_opt_p50_ms": 209.13, "a100_opt_p95_ms": 219.19, "l4_stock_ms": 672.17, "l4_opt_p50_ms": 506.89, "l4_opt_p95_ms": 514.12, "bw_bound_l4": true }
+    ],
+    "live_cloud_apis": [
+      { "endpoint": "PokeBot poke-aurora-mono", "p50_ms": 611.9, "p95_ms": 729.0, "server_p50_ms": 430.0, "net_enc_p50_ms": 178.8, "payload": "1 cam 240x320 JPEG -> 40x8 WAM chunk" },
+      { "endpoint": "PokeBot poke-aurora-dual", "p50_ms": 844.8, "p95_ms": 1029.4, "server_p50_ms": 461.0, "net_enc_p50_ms": 341.3, "payload": "3 cam 240x320 JPEG -> 50x20 dual-arm chunk" },
+      { "endpoint": "Gemini 3.5 Flash-Lite (min)", "p50_ms": 1152.3, "p95_ms": 1521.7, "payload": "2 cam 224x224 JPEG -> 1x16 JSON" },
+      { "endpoint": "Gemini 3.1 Flash-Lite (min)", "p50_ms": 1838.6, "p95_ms": 3299.6, "payload": "2 cam 224x224 JPEG -> 1x16 JSON" },
+      { "endpoint": "Gemini Robotics ER 2 (min)", "p50_ms": 2604.8, "p95_ms": 3312.3, "payload": "2 cam 224x224 JPEG -> 1x16 JSON" },
+      { "endpoint": "Gemini Robotics ER 2 (low)", "p50_ms": 3589.2, "p95_ms": 4686.4, "payload": "2 cam 224x224 JPEG -> 1x16 JSON (with thinking)" }
+    ],
+    "bandwidth_context": "A100-SXM4-40GB: 1,555 GB/s HBM2 vs NVIDIA L4: 300 GB/s GDDR6 (Orin AGX / RTX 4060 memory-bandwidth class)."
+  },
+  "fig2_trace_replay_and_shifts": {
+    "trace_replay_summary": {
+      "sys05_beats_both_ow_and_a2c2": "15 / 16",
+      "sys05_stride12_beats_overwrite": "16 / 16",
+      "checkpoint_scope": "30M single-seed checkpoint, 3 core scenes (Nominal, Low Friction, Pulse), 48 eps/scene",
+      "traces": [
+        { "name": "ACT (L4 Opt)", "source": "L4_OPT", "p50_ms": 4.3, "p95_ms": 4.5, "overwrite_sr": 72.9, "overwrite_surv": 84.7, "a2c2_sr": 73.6, "a2c2_surv": 89.6, "sys05_on_arr_sr": 38.9, "sys05_s12_sr": 75.7, "sys05_s12_surv": 88.2, "calls_ow": 50.0, "calls_s12": 8.4 },
+        { "name": "SmolVLA (L4 Opt)", "source": "L4_OPT", "p50_ms": 34.1, "p95_ms": 35.3, "overwrite_sr": 66.7, "overwrite_surv": 86.1, "a2c2_sr": 69.4, "a2c2_surv": 87.5, "sys05_on_arr_sr": 38.9, "sys05_s12_sr": 74.3, "sys05_s12_surv": 87.5, "calls_ow": 50.0, "calls_s12": 8.4 },
+        { "name": "Local Compiled (120 ms)", "source": "CALIB", "p50_ms": 119.1, "p95_ms": 163.2, "overwrite_sr": 60.4, "overwrite_surv": 86.1, "a2c2_sr": 63.9, "a2c2_surv": 85.4, "sys05_on_arr_sr": 55.6, "sys05_s12_sr": 72.2, "sys05_s12_surv": 86.1, "calls_ow": 25.2, "calls_s12": 8.4 },
+        { "name": "Diffusion DDIM-16 (L4 Opt)", "source": "L4_OPT", "p50_ms": 219.7, "p95_ms": 220.5, "overwrite_sr": 51.4, "overwrite_surv": 77.1, "a2c2_sr": 60.4, "a2c2_surv": 86.1, "sys05_on_arr_sr": 61.8, "sys05_s12_sr": 70.1, "sys05_s12_surv": 84.0, "calls_ow": 16.8, "calls_s12": 8.4 },
+        { "name": "Cloud Wi-Fi Tail Blackout", "source": "CALIB", "p50_ms": 285.0, "p95_ms": 1485.4, "overwrite_sr": 35.4, "overwrite_surv": 71.5, "a2c2_sr": 31.2, "a2c2_surv": 66.7, "sys05_on_arr_sr": 36.8, "sys05_s12_sr": 55.6, "sys05_s12_surv": 81.2, "calls_ow": 9.0, "calls_s12": 7.2 },
+        { "name": "Edge Orin Jitter (444 ms)", "source": "CALIB", "p50_ms": 443.7, "p95_ms": 909.1, "overwrite_sr": 42.4, "overwrite_surv": 77.8, "a2c2_sr": 43.1, "a2c2_surv": 72.9, "sys05_on_arr_sr": 53.5, "sys05_s12_sr": 60.4, "sys05_s12_surv": 84.0, "calls_ow": 8.8, "calls_s12": 7.6 },
+        { "name": "OpenVLA-7B (L4 Opt)", "source": "L4_OPT", "p50_ms": 494.4, "p95_ms": 497.0, "overwrite_sr": 47.9, "overwrite_surv": 76.4, "a2c2_sr": 43.8, "a2c2_surv": 71.5, "sys05_on_arr_sr": 55.6, "sys05_s12_sr": 50.7, "sys05_s12_surv": 79.9, "calls_ow": 9.2, "calls_s12": 8.4 },
+        { "name": "Qwen2.5-VL-3B (L4 Opt)", "source": "L4_OPT", "p50_ms": 506.9, "p95_ms": 514.1, "overwrite_sr": 47.2, "overwrite_surv": 74.3, "a2c2_sr": 42.4, "a2c2_surv": 66.7, "sys05_on_arr_sr": 56.2, "sys05_s12_sr": 58.3, "sys05_s12_surv": 84.7, "calls_ow": 8.4, "calls_s12": 8.4 },
+        { "name": "PokeBot Mono (Live API)", "source": "LIVE_API", "p50_ms": 611.9, "p95_ms": 729.0, "overwrite_sr": 36.8, "overwrite_surv": 71.5, "a2c2_sr": 41.7, "a2c2_surv": 73.6, "sys05_on_arr_sr": 50.7, "sys05_s12_sr": 47.9, "sys05_s12_surv": 81.2, "calls_ow": 7.8, "calls_s12": 7.2 },
+        { "name": "PokeBot Dual (Live API)", "source": "LIVE_API", "p50_ms": 844.8, "p95_ms": 1029.4, "overwrite_sr": 13.9, "overwrite_surv": 63.9, "a2c2_sr": 21.5, "a2c2_surv": 61.8, "sys05_on_arr_sr": 27.8, "sys05_s12_sr": 30.6, "sys05_s12_surv": 83.3, "calls_ow": 5.0, "calls_s12": 5.0 },
+        { "name": "Gemini 3.5 Flash-Lite", "source": "LIVE_API", "p50_ms": 1152.3, "p95_ms": 1521.7, "overwrite_sr": 9.7, "overwrite_surv": 54.2, "a2c2_sr": 8.3, "a2c2_surv": 55.6, "sys05_on_arr_sr": 16.0, "sys05_s12_sr": 13.2, "sys05_s12_surv": 81.9, "calls_ow": 4.2, "calls_s12": 4.2 },
+        { "name": "Gemini Robotics ER 2 (min)", "source": "LIVE_API", "p50_ms": 2604.8, "p95_ms": 3312.3, "overwrite_sr": 1.4, "overwrite_surv": 61.1, "a2c2_sr": 0.7, "a2c2_surv": 54.9, "sys05_on_arr_sr": 5.6, "sys05_s12_sr": 6.9, "sys05_s12_surv": 87.5, "calls_ow": 2.1, "calls_s12": 2.0 },
+        { "name": "Gemini Robotics ER 2 (low)", "source": "LIVE_API", "p50_ms": 3589.2, "p95_ms": 4686.4, "overwrite_sr": 1.4, "overwrite_surv": 56.2, "a2c2_sr": 2.8, "a2c2_surv": 56.2, "sys05_on_arr_sr": 2.1, "sys05_s12_sr": 2.1, "sys05_s12_surv": 82.6, "calls_ow": 1.6, "calls_s12": 1.6 }
+      ]
+    },
+    "zero_shot_transfer_120m": {
+      "unseen_4_objects_mean": {
+        "note": "Tall prism, flat slab, heavy eccentric cube, held-out octagonal prism (Nominal + Low Friction mean)",
+        "delays_ms": [0, 250, 500, 1000],
+        "overwrite_sr": [60.1, 38.5, 27.5, 7.1],
+        "vlash_sr": [62.6, 32.1, 22.4, 7.5],
+        "a2c2_style_sr": [61.8, 38.2, 29.0, 9.6],
+        "sys05_zeroshot_sr": [57.6, 50.0, 40.8, 19.0],
+        "sys05_zeroshot_surv": [95.3, 96.8, 93.3, 91.4],
+        "sys05_generalist_sr": [44.6, 31.5, 30.0, 8.3],
+        "sys05_generalist_surv": [98.3, 98.1, 95.3, 96.0],
+        "ttac_replan_ref_sr": [61.8, 55.8, 48.9, 28.2]
+      },
+      "hardware_drift": {
+        "note": "Unmodeled hardware drift: -35% torque on 8 index/thumb joints, 2x damping, encoder bias. Nominal-model rollouts collapse while zero-shot Sys0.5 leads at 250-1000 ms (98.9% survival).",
+        "delays_ms": [0, 250, 500, 1000],
+        "overwrite_sr": [26.7, 40.0, 37.8, 15.6],
+        "a2c2_style_sr": [16.7, 36.7, 38.9, 21.1],
+        "vlash_sr": [25.6, 15.6, 3.3, 3.3],
+        "ttac_replan_ref_sr": [34.4, 14.4, 8.9, 7.8],
+        "sys05_zeroshot_sr": [15.6, 43.3, 38.9, 23.3],
+        "sys05_zeroshot_surv": [97.8, 98.9, 98.9, 98.9],
+        "sys05_generalist_sr": [10.0, 13.3, 11.1, 6.7]
+      }
+    }
+  },
+  "fig3_external_controllers": {
+    "note": "Paired evaluation (34,410 episodes total; 90 eps/scene for fast controllers, 30 shared seeds/scene for online MPC).",
+    "controllers": [
+      { "name": "Sys0.5 (120M paired)", "sr_0ms": 77.8, "sr_250ms": 61.3, "sr_500ms": 51.1, "sr_1000ms": 22.6, "async_mean_sr": 45.0, "async_mean_surv": 91.7, "async_mean_gpm": 1.50, "sr_250ms_s12": 65.2, "roughness": 0.543, "tick_m3_ms": 0.095, "tick_l4_ms": 0.271 },
+      { "name": "Overwrite (open-loop)", "sr_0ms": 76.1, "sr_250ms": 55.4, "sr_500ms": 40.4, "sr_1000ms": 8.5, "async_mean_sr": 34.8, "async_mean_surv": 76.0, "async_mean_gpm": 1.16, "sr_250ms_s12": 52.0, "roughness": 0.238, "tick_m3_ms": 0.008, "tick_l4_ms": 0.085 },
+      { "name": "VLA-RAIL (20 Hz spline)", "sr_0ms": 75.7, "sr_250ms": 59.8, "sr_500ms": 33.3, "sr_1000ms": 7.4, "async_mean_sr": 33.5, "async_mean_surv": 67.5, "async_mean_gpm": 1.21, "sr_250ms_s12": 57.2, "roughness": 0.065, "tick_m3_ms": 0.014, "tick_l4_ms": 0.107 },
+      { "name": "VLA-RAIL (100 Hz substeps)", "sr_0ms": 74.6, "sr_250ms": 58.3, "sr_500ms": 37.6, "sr_1000ms": 8.3, "async_mean_sr": 34.8, "async_mean_surv": 71.0, "async_mean_gpm": 1.22, "sr_250ms_s12": 57.6, "roughness": 0.087, "tick_m3_ms": 2.558, "tick_l4_ms": 15.963 },
+      { "name": "Compliant Impedance", "sr_0ms": 74.4, "sr_250ms": 62.6, "sr_500ms": 37.0, "sr_1000ms": 5.6, "async_mean_sr": 35.1, "async_mean_surv": 69.4, "async_mean_gpm": 1.26, "sr_250ms_s12": 58.7, "roughness": 0.063, "tick_m3_ms": 0.015, "tick_l4_ms": 0.096 },
+      { "name": "A2C2-BC bounded (±0.35)", "sr_0ms": 74.6, "sr_250ms": 52.2, "sr_500ms": 39.4, "sr_1000ms": 12.2, "async_mean_sr": 34.6, "async_mean_surv": 78.3, "async_mean_gpm": 1.17, "sr_250ms_s12": 49.4, "roughness": 0.114, "tick_m3_ms": 0.084, "tick_l4_ms": 0.298 },
+      { "name": "A2C2 faithful (unclipped offline)", "sr_0ms": 32.0, "sr_250ms": 25.6, "sr_500ms": 24.3, "sr_1000ms": 11.3, "async_mean_sr": 20.4, "async_mean_surv": 76.1, "async_mean_gpm": 0.62, "sr_250ms_s12": 25.7, "roughness": 0.065, "tick_m3_ms": 0.084, "tick_l4_ms": 0.298 },
+      { "name": "Impedance-MPC (online MJX)", "sr_0ms": 76.7, "sr_250ms": 55.0, "sr_500ms": 40.6, "sr_1000ms": 8.3, "async_mean_sr": 34.6, "async_mean_surv": 72.4, "async_mean_gpm": 1.23, "sr_250ms_s12": 53.3, "roughness": 0.399, "tick_m3_ms": 60.700, "tick_l4_ms": 97.764, "note": "30 paired seeds/scene; K=16,H=3 exceeds 50 ms budget (1.21x M3 / 1.96x L4)" }
+    ]
+  },
+  "fig4_frequency_capability_decoupling": {
+    "panel_a_matched_stride12_250ms": {
+      "request_reduction_pct": -45.4,
+      "calls_per_100_ticks": { "on_arrival": 15.14, "stride_12": 8.27 },
+      "six_scene_mean": [
+        { "method": "Overwrite", "on_arrival_sr": 51.9, "stride_12_sr": 48.7, "delta_pp": -3.1, "surv_delta_pp": -8.0 },
+        { "method": "A2C2-style PPO", "on_arrival_sr": 55.0, "stride_12_sr": 48.7, "delta_pp": -6.3, "surv_delta_pp": -8.7 },
+        { "method": "Sys0.5 (frozen 319k)", "on_arrival_sr": 61.7, "stride_12_sr": 66.3, "delta_pp": 4.6, "surv_s12": 92.4, "lead_vs_both_pp": 17.6, "lead_ci95": [12.4, 23.1] }
+      ],
+      "low_latency_highlights": {
+        "delay_0ms_6scene": { "request_cut_pct": -91.6, "sys05_on_arr": 57.6, "sys05_s12": 77.6, "delta_pp": 20.0, "delta_ci95": [14.3, 25.6] },
+        "delay_100ms_3core": { "request_cut_pct": -70.5, "sys05_on_arr": 58.9, "sys05_s12": 72.2, "delta_pp": 13.3, "delta_ci95": [6.7, 20.4], "calls_per_goal": "146.0 -> 32.4 (-78%)" }
+      }
+    },
+    "panel_b_coscale_1000ms_h24": {
+      "note": "Same frozen 319k Sys0.5 paired with 4 progressively stronger upstream PPO checkpoints (3-scene mean, 1000 ms, H=24). Same policy family; cross-VLA transfer remains open.",
+      "tiers": [
+        { "checkpoint": "Tier 1 (54M)", "upstream_0ms_sr": 6.3, "overwrite_sr": 2.6, "ttac_align_sr": 2.2, "sys05_h12_sr": 2.2, "sys05_h24_sr": 2.6 },
+        { "checkpoint": "Tier 2 (97M)", "upstream_0ms_sr": 32.6, "overwrite_sr": 8.5, "ttac_align_sr": 3.3, "sys05_h12_sr": 7.0, "sys05_h24_sr": 20.7 },
+        { "checkpoint": "Tier 3 (141M)", "upstream_0ms_sr": 65.9, "overwrite_sr": 18.5, "ttac_align_sr": 7.4, "sys05_h12_sr": 18.1, "sys05_h24_sr": 25.2 },
+        { "checkpoint": "Tier 4 (201M)", "upstream_0ms_sr": 82.6, "overwrite_sr": 28.1, "ttac_align_sr": 12.2, "sys05_h12_sr": 31.1, "sys05_h24_sr": 36.3 }
+      ]
+    }
+  },
+  "fig5_interface_cracks_and_authority": {
+    "chunk_perturbation_500ms_3scene": {
+      "note": "Shuffling all 12 chunk slots preserves 63.3% (vs 61.1% original), whereas locking frame 0 drops to 34.1%. Time-shift slope is 5.8x flatter than Overwrite (-2.2 vs -12.8 pp/100ms).",
+      "conditions": ["shift -200ms", "shift -100ms", "original", "shift +100ms", "shift +200ms", "shuffled", "static last", "static first"],
+      "overwrite_sr": [34.8, 41.9, 52.6, 53.7, 58.5, 56.7, 33.3, 17.4],
+      "a2c2_ppo_sr": [40.4, 45.9, 53.7, 58.1, 62.2, 55.6, 36.3, 16.7],
+      "sys05_sr": [54.1, 56.3, 61.1, 64.1, 61.5, 63.3, 53.0, 34.1]
+    },
+    "selective_wakeup_equal_budget": {
+      "note": "1,520 configurations: offline drop-risk AUROC does not translate to closed-loop replanning value under matched budgets.",
+      "v_phys_offline_auroc": 0.687,
+      "v_phys_vs_fixed_stride_pp": -4.3,
+      "mse48_offline_auroc": 0.620,
+      "mse48_vs_fixed_stride_pp": -2.5,
+      "mse48_blackout_gain_pp": 3.9,
+      "action_div_vs_fixed_stride_pp": -0.5
+    },
+    "authority_diagnostic_cube_vs_octagon": {
+      "note": "Diagnostic linear rule mapping transit staleness max(age - cursor, 0) to active-slot authority alpha in [0.25, 0.75] (exhausted slots remain alpha=1.0). Lifts Cube 0 ms (57.6% -> 81.1%; stride-12 + age rule 78.9%, +21.3 pp) and cuts roughness 15%-55%, yet trails full alpha=1.0 on held-out octagonal prism at 500-1000 ms (95% CIs cross zero).",
+      "cube_6scene_on_arrival": {
+        "delays_ms": [0, 100, 250, 500, 1000],
+        "full_alpha1_sr": [57.6, 59.1, 65.2, 54.4, 22.2],
+        "age_rule_sr": [81.1, 70.6, 61.7, 52.0, 23.1],
+        "s12_plus_age_rule_sr": [78.9, 75.4, 64.1, 51.9, null],
+        "roughness_full": [1.85, 3.35, 3.10, 2.82, 1.82],
+        "roughness_age_rule": [1.27, 2.06, 2.06, 2.17, 1.55]
+      },
+      "octagonal_prism_heldout": {
+        "delays_ms": [0, 500, 1000],
+        "follow_sr": [80.0, 34.4, 12.2],
+        "full_alpha1_sr": [24.4, 43.3, 25.6],
+        "age_rule_on_arr_sr": [70.0, 35.6, 18.9]
+      }
+    }
+  },
+  "appendix_main_table_and_ablations": {
+    "main_async_table_h12": [
+      { "method": "20 Hz Delayed Ref. (unchunked)", "sr_250": 64.1, "sr_500": 42.8, "sr_1000": 21.3, "async_sr": 42.7, "async_surv": 86.2, "async_gpm": 1.51, "noisy_500": null, "noisy_1000": null, "h24_1000": null },
+      { "method": "Overwrite (open-loop)", "sr_250": 53.5, "sr_500": 40.9, "sr_1000": 9.6, "async_sr": 34.7, "async_surv": 76.0, "async_gpm": 1.16, "noisy_500": 36.1, "noisy_1000": 7.6, "h24_1000": 21.1 },
+      { "method": "A2C2-style PPO", "sr_250": 49.8, "sr_500": 40.2, "sr_1000": 8.5, "async_sr": 32.8, "async_surv": 75.1, "async_gpm": 1.10, "noisy_500": 40.6, "noisy_1000": 8.9, "h24_1000": 22.4 },
+      { "method": "VLASH-style (kinem.)", "sr_250": 43.1, "sr_500": 26.9, "sr_1000": 10.0, "async_sr": 26.7, "async_surv": 83.6, "async_gpm": 0.85, "noisy_500": 29.1, "noisy_1000": 10.2, "h24_1000": 14.1 },
+      { "method": "SPO-style (brake)", "sr_250": 49.4, "sr_500": 36.3, "sr_1000": 7.0, "async_sr": 30.9, "async_surv": 74.7, "async_gpm": 1.05, "noisy_500": null, "noisy_1000": null, "h24_1000": 20.9 },
+      { "method": "TTAC-style (nom.-MJX align.)", "sr_250": 75.4, "sr_500": 16.1, "sr_1000": 0.0, "async_sr": 30.5, "async_surv": 87.0, "async_gpm": 1.30, "noisy_500": 13.7, "noisy_1000": 0.0, "h24_1000": 11.1 },
+      { "method": "Sys0.5 (Ours, frozen 319k)", "sr_250": 65.0, "sr_500": 52.8, "sr_1000": 24.4, "async_sr": 47.4, "async_surv": 90.7, "async_gpm": 1.56, "noisy_500": 55.7, "noisy_1000": 25.2, "h24_1000": 34.4 }
+    ],
+    "multiseed_3x30m": {
+      "delay_100ms_s12_3core": "74.8 ± 1.3%",
+      "delay_250ms_6scene": "60.2 ± 3.4%",
+      "delay_500ms_6scene": "49.2 ± 3.5%",
+      "delay_1000ms_6scene": "16.2 ± 3.1%",
+      "budget_tradeoff_120m_vs_30m": "+7.8 to +9.6 pp at 250-1000 ms, while 30M is ~35% smoother (lower action roughness)"
+    },
+    "single_factor_ablations_30m": {
+      "no_force_0ms_delta_pp": { "val": 6.5, "ci95": [0.7, 12.0], "note": "5/6 disturbed scenes positive; 1000 ms pulse survival +10.0 pp; mid/high-lag macro CIs cross zero because 16-frame history implicitly encodes PD tracking effort" },
+      "no_lookahead_0ms_delta_pp": { "val": 11.1, "ci95": [5.0, 16.7], "note": "6/6 scenes positive; reduces roughness -0.07 to -0.17 across 100-1000 ms; saturates in long gaps when final-target anchor is retained" }
+    },
+    "bandwidth_2x2_1000ms": {
+      "low_friction_20_20_vs_5_5_pp": { "val": 21.1, "ci95": [7.8, 34.4] },
+      "pulse_20_20_vs_5_5_pp": { "val": 12.2, "ci95": [1.1, 23.3] }
+    }
+  }
+}

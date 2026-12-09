@@ -112,6 +112,11 @@ export const PROFILE = {
               href: "assets/papers/Sys0.5.pdf",
               accent: true,
             },
+            {
+              label: "Interactive Blog",
+              href: "blog/sys05-execution-gap/",
+              internal: true,
+            },
           ],
         },
         {
@@ -485,6 +490,11 @@ export const PROFILE = {
               label: "论文 PDF",
               href: "assets/papers/Sys0.5.pdf",
               accent: true,
+            },
+            {
+              label: "交互研究随笔",
+              href: "blog/sys05-execution-gap/",
+              internal: true,
             },
           ],
         },

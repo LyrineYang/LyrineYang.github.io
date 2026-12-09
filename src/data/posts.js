@@ -16,6 +16,7 @@ export const BLOG_UI = {
     emptySearch: "No posts match the current filter.",
     backToBlog: "Back to Blog",
     readMore: "Read note",
+    readInteractive: "Read interactive essay",
     readAndPreview: "Note & Live Preview",
     openApp: "Open Site",
     openFullscreen: "Open Fullscreen",
@@ -36,6 +37,7 @@ export const BLOG_UI = {
     emptySearch: "没有符合当前筛选条件的文章。",
     backToBlog: "返回博客列表",
     readMore: "阅读全文",
+    readInteractive: "阅读交互全文",
     readAndPreview: "介绍与在线预览",
     openApp: "打开站点",
     openFullscreen: "全屏打开",
@@ -51,6 +53,36 @@ export const BLOG_UI = {
 };
 
 export const BLOG_POSTS = [
+  {
+    slug: "sys05-execution-gap",
+    kind: "essay",
+    featured: true,
+    pinned: false,
+    date: "2026-12-09",
+    categoryKey: "research",
+    category: {
+      en: "Research Essay",
+      zh: "研究随笔",
+    },
+    title: {
+      en: "As Foundation Models Swallow the Upper Stack, What's Missing Below System 1?",
+      zh: "当大模型开始吞噬机器人上层，System 1 下面还缺什么？",
+    },
+    summary: {
+      en: "As Agentic Robotics and System 2–System 1 fusion accelerate, gravity still doesn't pause for the next forward pass. Using a minimal 319k proprioceptive executor (Sys0.5) with interactive charts, this essay explores why physical execution deserves its own scaling axis—and why pure joint action chunks may not be the final interface.",
+      zh: "Agentic Robotics 与 System 2 吸收 System 1 正在加速，但重力从不会停下来等你思考完再下落。借一个 319k 参数的小实验（Sys0.5）与交互式数据图，聊聊为什么底层物理执行值得独立生长，以及为什么纯关节动作块大概率不是最终接口。",
+    },
+    readingTime: {
+      en: "7 min · Interactive EN/ZH",
+      zh: "约 7 分钟 · 交互双语",
+    },
+    tags: {
+      en: ["Sys0.5", "Physical Alignment", "Action Chunks", "Dexterous Manipulation", "Interactive Essay"],
+      zh: ["Sys0.5", "物理对齐", "动作块接口", "灵巧操作", "交互随笔"],
+    },
+    essayUrl: "sys05-execution-gap/",
+    essayUrlFromRoot: "blog/sys05-execution-gap/",
+  },
   {
     slug: "intelligence-mapping-and-last-question",
     kind: "article",

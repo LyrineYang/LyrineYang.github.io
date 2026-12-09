@@ -154,6 +154,32 @@ export function renderPaperVisual(key, isZh = false) {
 }
 
 export function renderPostCover(slug) {
+  if (slug === "sys05-execution-gap") {
+    return `
+      <div class="writing-cover writing-cover--clay" aria-hidden="true">
+        <svg viewBox="0 0 420 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="writing-cover-svg">
+          <!-- Shaded low-support regrip bands -->
+          <rect x="116" y="14" width="54" height="92" rx="4" fill="#b85a3a" fill-opacity="0.09"/>
+          <rect x="266" y="14" width="56" height="92" rx="4" fill="#b85a3a" fill-opacity="0.09"/>
+          <!-- Slow async upstream chunk blocks + empty gap -->
+          <rect x="24" y="24" width="76" height="22" rx="4" fill="#faf9f5" stroke="#141413" stroke-opacity="0.52" stroke-width="1.2"/>
+          <line x1="100" y1="35" x2="178" y2="35" stroke="#b85a3a" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="4 3"/>
+          <rect x="178" y="24" width="76" height="22" rx="4" fill="#faf9f5" stroke="#141413" stroke-opacity="0.52" stroke-width="1.2"/>
+          <line x1="254" y1="35" x2="332" y2="35" stroke="#b85a3a" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="4 3"/>
+          <rect x="332" y="24" width="64" height="22" rx="4" fill="#faf9f5" stroke="#141413" stroke-opacity="0.52" stroke-width="1.2"/>
+          <!-- Arrival pins -->
+          <line x1="178" y1="46" x2="178" y2="66" stroke="#141413" stroke-opacity="0.35" stroke-dasharray="2 2"/>
+          <line x1="332" y1="46" x2="332" y2="66" stroke="#141413" stroke-opacity="0.35" stroke-dasharray="2 2"/>
+          <!-- Continuous 20 Hz Sys0.5 closed-loop wave underneath -->
+          <rect x="24" y="68" width="372" height="28" rx="6" fill="#faf9f5" fill-opacity="0.78" stroke="#b85a3a" stroke-width="1.3"/>
+          <path d="M32 82 Q44 74 56 82 T80 82 T104 82 T128 75 T152 89 T176 82 T200 82 T224 82 T248 82 T274 74 T300 90 T326 82 T352 82 T388 82" stroke="#b85a3a" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="143" cy="82" r="3.2" fill="#b85a3a"/>
+          <circle cx="294" cy="82" r="3.2" fill="#b85a3a"/>
+        </svg>
+      </div>
+    `;
+  }
+
   if (slug === "intelligence-mapping-and-last-question") {
     return `
       <div class="writing-cover writing-cover--sage" aria-hidden="true">

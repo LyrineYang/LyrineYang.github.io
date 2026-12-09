@@ -33,7 +33,10 @@ export function renderRichSegments(segments) {
     .join("");
 }
 
-export function renderSharedHeader(data, { basePath = "", activeId = "about" } = {}) {
+export function renderSharedHeader(
+  data,
+  { basePath = "", activeId = "about", blogHref = basePath ? "./" : "blog/" } = {}
+) {
   const brandHref = basePath ? `${basePath}` : "#about";
   const isZh = data.lang === "zh-CN";
 
@@ -41,7 +44,7 @@ export function renderSharedHeader(data, { basePath = "", activeId = "about" } =
     .map((item) => {
       let href;
       if (basePath) {
-        href = item.page === "blog" ? "./" : `${basePath}#${item.id}`;
+        href = item.page === "blog" ? blogHref : `${basePath}#${item.id}`;
       } else {
         href = `#${item.id}`;
       }
@@ -77,9 +80,11 @@ export function renderSharedHeader(data, { basePath = "", activeId = "about" } =
   `;
 }
 
-export function renderSharedFooter(data, { basePath = "" } = {}) {
+export function renderSharedFooter(
+  data,
+  { basePath = "", blogHref = basePath ? "./" : "blog/" } = {}
+) {
   const cvHref = `${basePath}${data.cvHref}`;
-  const blogHref = basePath ? "./" : "blog/";
   const blogLabel = data.lang === "zh-CN" ? "博客" : "Blog";
   const cvLabel = data.lang === "zh-CN" ? "简历" : "CV";
 
