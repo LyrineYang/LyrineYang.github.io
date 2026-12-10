@@ -65,12 +65,12 @@ export const BLOG_POSTS = [
       zh: "研究随笔",
     },
     title: {
-      en: "As Foundation Models Swallow the Upper Stack, What's Missing Below System 1?",
-      zh: "当大模型开始吞噬机器人上层，System 1 下面还缺什么？",
+      en: "Sys0.5: The Physical Execution Gap Below System 1 and the Limits of Action Chunks",
+      zh: "Sys0.5：System 1 之下的物理执行缺口与动作块接口观察",
     },
     summary: {
-      en: "As Agentic Robotics and System 2–System 1 fusion accelerate, gravity still doesn't pause for the next forward pass. Using a minimal 319k proprioceptive executor (Sys0.5) with interactive charts, this essay explores why physical execution deserves its own scaling axis—and why pure joint action chunks may not be the final interface.",
-      zh: "Agentic Robotics 与 System 2 吸收 System 1 正在加速，但重力从不会停下来等你思考完再下落。借一个 319k 参数的小实验（Sys0.5）与交互式数据图，聊聊为什么底层物理执行值得独立生长，以及为什么纯关节动作块大概率不是最终接口。",
+      en: "As Agentic Robotics and System 2–System 1 fusion advance, high-rate physical contact execution remains an open gap. Using a controlled 319k proprioceptive experiment (Sys0.5) with interactive charts, this note explains why local execution scales independently and examines four structural limits of pure joint action chunks.",
+      zh: "在 Agentic Robotics 与 System 2–System 1 融合加速的背景下，高频接触物理的执行缺口依然存在。本文基于 319k 受控实验（Sys0.5）与交互数据图，讨论底层物理执行的独立扩展价值，以及纯关节动作块作为接口的四个结构局限。",
     },
     readingTime: {
       en: "7 min · Interactive EN/ZH",
