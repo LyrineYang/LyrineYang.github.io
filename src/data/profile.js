@@ -146,10 +146,6 @@ export const PROFILE = {
               label: "arXiv",
               href: "https://arxiv.org/pdf/2507.16199v6",
             },
-            {
-              label: "WakenLLM",
-              href: "https://github.com/LyrineYang/WakenLLM-toolkit",
-            },
           ],
         },
         {
@@ -166,7 +162,13 @@ export const PROFILE = {
           summary: [
             "Built a video-generation visual reasoning benchmark that decomposes tasks into fine-grained rubrics, scores outputs via multimodal judges, and validates alignment with human ratings.",
           ],
-          links: [],
+          links: [
+            {
+              label: "Paper (PDF)",
+              href: "assets/papers/VGI-Bench.pdf",
+              accent: true,
+            },
+          ],
         },
       ],
       preprints: [
@@ -249,7 +251,7 @@ export const PROFILE = {
       more: [
         {
           title: "UnionMimic",
-          subtitle: "Integrated SuperMimic policy training to explore WM-Craftnet visuotactile representations for dexterous manipulation.",
+          subtitle: "SuperMimic policy training with WM-Craftnet visuotactile representations for dexterous manipulation.",
           date: "2026",
           links: [
             { label: "GitHub", href: "https://github.com/LyrineYang/unionmimic", external: true },
@@ -296,17 +298,16 @@ export const PROFILE = {
           period: "Jun 2025 – Aug 2025",
           location: "Berkeley, CA",
           degree: "Summer Visiting Student",
-          details:
-            "Coursework: CS 188 Introduction to Artificial Intelligence, CS 61BL Data Structures & Programming Methodology.",
+          details: null,
         },
         {
           logo: "assets/logos/sms.png",
           logoAlt: "Shenzhen Middle School emblem",
-          logoClass: "edu-logo--seal",
+          logoClass: "edu-logo--diamond",
           org: "Shenzhen Middle School",
           period: "Sep 2021 – Jun 2024",
           location: "Shenzhen, China",
-          degree: "High School (深圳中学)",
+          degree: "High School",
           details: null,
         },
       ],
@@ -525,10 +526,6 @@ export const PROFILE = {
               label: "arXiv",
               href: "https://arxiv.org/pdf/2507.16199v6",
             },
-            {
-              label: "WakenLLM",
-              href: "https://github.com/LyrineYang/WakenLLM-toolkit",
-            },
           ],
         },
         {
@@ -545,7 +542,13 @@ export const PROFILE = {
           summary: [
             "构建视频生成视觉推理评测集，将任务拆解为细粒度评分项，用多模态模型逐项打分并验证与人工评分的一致性。",
           ],
-          links: [],
+          links: [
+            {
+              label: "论文 PDF",
+              href: "assets/papers/VGI-Bench.pdf",
+              accent: true,
+            },
+          ],
         },
       ],
       preprints: [
@@ -661,7 +664,7 @@ export const PROFILE = {
           logo: "assets/logos/hust.svg",
           logoAlt: "华中科技大学校徽",
           logoClass: "edu-logo--wide",
-          org: "华中科技大学（HUST）",
+          org: "华中科技大学",
           period: "2024.09 – 2028.06（预计）",
           location: "中国武汉",
           degree: "计算机科学与物理学 · 本科在读",
@@ -671,20 +674,20 @@ export const PROFILE = {
           logo: "assets/logos/berkeley.svg",
           logoAlt: "加州大学伯克利分校校徽",
           logoClass: "edu-logo--seal",
-          org: "加州大学伯克利分校（UC Berkeley）",
+          org: "加州大学伯克利分校",
           period: "2025.06 – 2025.08",
           location: "美国伯克利",
           degree: "暑期访学",
-          details: "修读课程：CS 188 人工智能、CS 61BL 数据结构与编程方法。",
+          details: null,
         },
         {
           logo: "assets/logos/sms.png",
           logoAlt: "深圳中学校徽",
-          logoClass: "edu-logo--seal",
+          logoClass: "edu-logo--diamond",
           org: "深圳中学",
           period: "2021.09 – 2024.06",
           location: "中国深圳",
-          degree: "高中 · Shenzhen Middle School",
+          degree: "高中",
           details: null,
         },
       ],
