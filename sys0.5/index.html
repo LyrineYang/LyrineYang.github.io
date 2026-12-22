@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sys0.5 — Decoupling Action Generation from Physical Execution</title>
+  <meta name="description" content="Sys0.5: a 319k-parameter, model-external sensorimotor executor bridging slow black-box action generators (System 1) and low-level motor control (System 0) in asynchronous dexterous manipulation." />
+
+  <!-- Open Graph / Social Card -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://lyrineyang.github.io/sys0.5/" />
+  <meta property="og:title" content="Sys0.5: Decoupling Action Generation from Physical Execution for Dexterous Manipulation" />
+  <meta property="og:description" content="A 319k-parameter, model-external sensorimotor executor (0.07 ms on M3 CPU) sustaining contact-rich dexterous manipulation across 250–1000 ms latency and live cloud API traces." />
+  <meta property="og:image" content="https://lyrineyang.github.io/sys0.5/assets/fig1_sys05_overview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Sys0.5: Decoupling Action Generation from Physical Execution" />
+  <meta name="twitter:description" content="319k-param model-external sensorimotor executor (0.07 ms M3 CPU): −45% upstream queries, +17.6 pp at 250 ms, 15/16 real latency traces won." />
+  <meta name="twitter:image" content="https://lyrineyang.github.io/sys0.5/assets/fig1_sys05_overview.png" />
+
+  <!-- Editorial Typography matching lyrineyang.github.io -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Sticky Frosted Editorial Header -->
+  <header class="site-header">
+    <div class="page-shell header-inner">
+      <a href="#top" class="brand-mark" aria-label="Sys0.5 Home">
+        <span class="brand-squares" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="wordmark-text">Sys0.5</span>
+        <span class="wordmark-sub">arXiv:2612.19876</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Page sections">
+        <a class="nav-link is-active" href="#overview">Overview</a>
+        <a class="nav-link" href="#simulator">Timeline</a>
+        <a class="nav-link" href="#architecture">Method</a>
+        <a class="nav-link" href="#results">Results</a>
+        <a class="nav-link" href="#decoupling">Decoupling</a>
+        <a class="nav-link" href="#boundaries">Boundaries</a>
+        <a class="nav-link" href="#faq">FAQ</a>
+        <a class="nav-link" href="#citation">Cite</a>
+      </nav>
+
+      <div class="nav-cta-group">
+        <a class="nav-pill" href="https://huggingface.co/papers/2612.19876" target="_blank" rel="noopener">HF Paper ↗</a>
+        <a class="nav-pill nav-pill--primary" href="https://arxiv.org/abs/2612.19876" target="_blank" rel="noopener">arXiv ↗</a>
+      </div>
+    </div>
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+  </header>
+
+  <main id="top">
+
+    <!-- ====================================================================
+         HERO FOLIO (Two-part alabaster + warm stone card echoing personal site)
+         ==================================================================== -->
+    <section class="hero-section">
+      <div class="page-shell">
+        <div class="hero-folio">
+          <div class="hero-folio-top">
+            <div class="hero-meta-row">
+              <div class="eyebrow-group">
+                <span class="kicker">Sensorimotor Execution · Stage 1 Release</span>
+                <span class="status-chip"><span class="status-dot"></span>Open-Source JAX / MJX</span>
+              </div>
+              <span class="arxiv-tag">arXiv:2612.19876 · Dec 2026</span>
+            </div>
+
+            <h1 class="hero-title">
+              Sys0.5: Decoupling <em>Action Generation</em> from Physical Execution
+            </h1>
+            <p class="hero-subtitle">
+              A 319k-parameter, model-external sensorimotor executor that sits behind a pure joint-target chunk interface—turning delayed, jittery, or depleted upstream guidance into continuous 20 Hz closed-loop dexterous manipulation.
+            </p>
+
+            <div class="author-block">
+              <div class="authors-list">
+                <a href="https://lyrineyang.github.io/" target="_blank" rel="noopener">Junqi Yang<sup>1</sup></a>
+                <span>Dongping Chen<sup>*</sup></span>
+              </div>
+              <div class="affiliation-line">
+                <sup>1</sup>Huazhong University of Science and Technology (HUST) · <sup>*</sup>Corresponding author
+              </div>
+            </div>
+
+            <div class="hero-actions">
+              <a class="btn btn--dark" href="https://arxiv.org/abs/2612.19876" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                Paper (arXiv)
+              </a>
+              <a class="btn btn--accent" href="https://huggingface.co/papers/2612.19876" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                HF Daily Papers
+              </a>
+              <!-- Uncomment once LyrineYang/Sys0.5 is made public:
+              <a class="btn" href="https://github.com/LyrineYang/Sys0.5" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+                Code (MIT)
+              </a> -->
+              <span class="btn btn--disabled" aria-disabled="true" title="Public code release in preparation">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+                Code <span class="coming-tag">Soon</span>
+              </span>
+              <a class="btn" href="https://lyrineyang.github.io/blog/sys05-execution-gap/" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                Interactive Essay ↗
+              </a>
+              <a class="btn" href="#citation">
+                BibTeX ↓
+              </a>
+            </div>
+          </div>
+
+          <!-- Lower Warm Stone Band: Verified Headline KPIs -->
+          <div class="hero-folio-bottom">
+            <div class="kpi-strip">
+              <div class="kpi-item">
+                <div class="kpi-value">319<span>k</span></div>
+                <div class="kpi-label">Parameters · 0.070 ms</div>
+                <div class="kpi-note">Actor-only p50 on Apple M3 CPU (0.283 ms on A100); zero images, zero goal pose, zero latents.</div>
+              </div>
+              <div class="kpi-item">
+                <div class="kpi-value">15<span> / 16</span></div>
+                <div class="kpi-label">Real Latency Traces Won</div>
+                <div class="kpi-note">Beats Overwrite &amp; A2C2-style across optimized L4 VLAs &amp; live cloud APIs (16/16 vs. Overwrite).</div>
+              </div>
+              <div class="kpi-item">
+                <div class="kpi-value">−45<span>%</span></div>
+                <div class="kpi-label">Upstream Queries (+17.6 pp)</div>
+                <div class="kpi-note">Fixed stride-12 at 250 ms across 6/6 scenes (at 100 ms: −70.5% requests, +13.3 pp success).</div>
+              </div>
+              <div class="kpi-item">
+                <div class="kpi-value">2.6→36.3<span>%</span></div>
+                <div class="kpi-label">Frozen Upstream Scaling</div>
+                <div class="kpi-note">1000 ms success scales monotonically as upstream checkpoints strengthen (54M → 201M).</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         01 / OVERVIEW & TEASER FIGURE
+         ==================================================================== -->
+    <section class="section" id="overview">
+      <div class="page-shell">
+        <div class="section-header">
+          <div class="section-header-text">
+            <span class="section-kicker">01 / The Execution Gap</span>
+            <h2 class="section-heading">Contact shifts in milliseconds. Remote robot APIs answer in hundreds.</h2>
+            <p class="section-lead">
+              In our live production measurements, remote robot action APIs reach <strong>845 ms</strong> median latency—while fingertip support and friction shift within tens of milliseconds. In contact-rich manipulation, delay does not merely slow a robot down; it drops the object before the next action chunk arrives.
+            </p>
+          </div>
+        </div>
+
+        <div class="poster-card" style="margin-bottom: 1.8rem;">
+          <div class="figure-frame" data-zoom-src="assets/fig1_sys05_overview.png" data-zoom-title="Figure 1 — Sys0.5 Pure-Chunk Decoupled Architecture &amp; Gap Stability">
+            <span class="zoom-hint">Click to expand</span>
+            <img src="assets/fig1_sys05_overview.png" alt="Sys0.5 pure-chunk decoupled architecture and physical stability across reference gaps" />
+          </div>
+          <div class="figure-caption">
+            <strong>Figure 1 — Pure-chunk decoupled architecture.</strong> <strong>(a)</strong> A frozen black-box upstream generator emits joint-target chunks (<em>A</em><sub>slow</sub> ∈ ℝ<sup><em>H</em><sub>c</sub>×16</sup>) through a single-in-flight queue with no vision, goal pose, or latent sharing; Sys0.5 (319k params) fuses a 12-step lookahead with 20 Hz proprioception and unclamped servo effort at full motor authority [−1, 1]<sup>16</sup>. <strong>(b)</strong> Continuous 20 Hz local feedback catches fingertip slips across latency or stride gaps (<em>r<sub>t</sub></em> ≤ 0).
+          </div>
+        </div>
+
+        <div class="abstract-grid">
+          <div class="prose-card">
+            <span class="section-kicker" style="margin-bottom:0.55rem;">Research Question</span>
+            <p>
+              Most asynchronous VLA methods align action chunks in time or inject tactile signals directly inside a specific upstream model. We ask a structural question:
+            </p>
+            <blockquote class="pull-quote">
+              Can a separately trained, model-external sensorimotor executor sustain contact-rich physical control while preserving—and amplifying—gains from increasingly capable upstream policies?
+            </blockquote>
+            <p>
+              As a Stage 1 study isolating contact timing and interface mechanics from visual perception errors, we evaluate <strong>Sys0.5</strong> on simulated 16-DoF LEAP Hand SO(3) cube reorientation (<code>LeapCubeReorient</code> in JAX / MuJoCo Playground) with a frozen 200M-step PPO chunk surrogate and 16 replayed real model/API latency traces.
+            </p>
+          </div>
+
+          <div class="hypothesis-stack">
+            <div class="hypothesis-card">
+              <div class="hypothesis-head">
+                <span class="h-badge">H1</span>
+                <h3>Independent Execution</h3>
+              </div>
+              <p>Separately trained sensorimotor execution sustains contact-rich control across delayed, noisy, depleted, and shifted physical conditions through live 20 Hz proprioceptive feedback.</p>
+            </div>
+            <div class="hypothesis-card">
+              <div class="hypothesis-head">
+                <span class="h-badge h-badge--sage">H2</span>
+                <h3>Frequency–Capability Decoupling</h3>
+              </div>
+              <p>Local execution cuts reliance on frequent upstream queries (−45% to −70.5%) without decoupling from upstream intelligence: stronger upstream policies still yield monotonic gains.</p>
+            </div>
+            <div class="hypothesis-card">
+              <div class="hypothesis-head">
+                <span class="h-badge h-badge--stone">H3</span>
+                <h3>Coordinated Autonomy</h3>
+              </div>
+              <p>Always-on full takeover is not universally optimal; authority trade-offs depend on reference freshness and object geometry, exposing clear boundaries for local autonomy.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         02 / INTERACTIVE WALL-CLOCK ASYNC EXECUTION TIMELINE (Ora + SuperMimic)
+         ==================================================================== -->
+    <section class="section section--tinted" id="simulator">
+      <div class="page-shell">
+        <div class="section-header">
+          <div class="section-header-text">
+            <span class="section-kicker">02 / Interactive Timing Explorer</span>
+            <h2 class="section-heading">Watch what happens inside an asynchronous manipulation gap</h2>
+            <p class="section-lead">
+              Select a measured latency regime—from compiled local SmolVLA (34 ms) to live PokeBot Dual Cloud API (845 ms)—and switch between open-loop playback and Sys0.5 to inspect chunk arrival, buffer depletion (<code>r_t ≤ 0</code>), and regrip vulnerability windows.
+            </p>
+          </div>
+        </div>
+
+        <div class="poster-card">
+          <div class="control-bar">
+            <div class="control-group">
+              <span class="control-label">Latency Trace</span>
+              <div class="control-group" id="timeline-presets"></div>
+            </div>
+            <div class="control-group" id="timeline-modes">
+              <span class="control-label">Executor</span>
+              <button type="button" class="seg-btn" data-mode="overwrite">Overwrite (open-loop)</button>
+              <button type="button" class="seg-btn" data-mode="sys05_arr">Sys0.5 · on_arrival</button>
+              <button type="button" class="seg-btn seg-btn--accent is-active" data-mode="sys05_s12">Sys0.5 · stride-12</button>
+            </div>
+          </div>
+
+          <div class="timeline-stage">
+            <div class="timeline-svg-wrap">
+              <svg id="timeline-svg" class="timeline-svg" role="img" aria-label="Interactive wall-clock asynchronous execution timeline"></svg>
+            </div>
+
+            <div class="timeline-scrubber-row">
+              <button type="button" class="play-btn" id="timeline-play">Play 0.5×</button>
+              <input id="timeline-scrubber" class="scrubber-input" type="range" min="0" max="59" value="22" aria-label="Scrub simulation tick" />
+              <span class="tick-readout" id="tick-readout">t = 1.10 s · tick 22/59</span>
+            </div>
+          </div>
+
+          <div class="timeline-telemetry">
+            <div class="telemetry-cell">
+              <div class="telemetry-k">Measured RTT (p50)</div>
+              <div class="telemetry-v" id="tel-rtt">844.8 ms</div>
+              <div class="telemetry-sub" id="tel-rtt-sub">Live Cloud WAM API</div>
+            </div>
+            <div class="telemetry-cell">
+              <div class="telemetry-k">Primary Success</div>
+              <div class="telemetry-v telemetry-v--accent" id="tel-succ">30.6%</div>
+              <div class="telemetry-sub" id="tel-succ-sub">Survival 83.3%</div>
+            </div>
+            <div class="telemetry-cell">
+              <div class="telemetry-k">Upstream Queries</div>
+              <div class="telemetry-v" id="tel-calls">5.0 / 100</div>
+              <div class="telemetry-sub" id="tel-calls-sub">Overdue ticks</div>
+            </div>
+            <div class="telemetry-cell">
+              <div class="telemetry-k">Delta vs. Overwrite</div>
+              <div class="telemetry-v telemetry-v--sage" id="tel-delta">+16.7 pp</div>
+              <div class="telemetry-sub" id="tel-delta-sub">Paired 3-scene replay</div>
+            </div>
+          </div>
+
+          <div class="timeline-narrative">
+            <span id="timeline-note"></span>
+            <div class="legend-inline">
+              <span class="legend-dot"><span class="legend-swatch" style="background:#4a6375"></span>In-flight RTT</span>
+              <span class="legend-dot"><span class="legend-swatch" style="background:#586954"></span>Active chunk</span>
+              <span class="legend-dot"><span class="legend-swatch" style="background:#b85a3a"></span>Overdue / Slip-catch</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         03 / SYSTEM ARCHITECTURE & WHY IT WORKS
+         ==================================================================== -->
+    <section class="section" id="architecture">
+      <div class="page-shell">
+        <div class="section-header">
+          <div class="section-header-text">
+            <span class="section-kicker">03 / Architecture &amp; Contract</span>
+            <h2 class="section-heading">Minimal actor, strict isolation, outcome-driven learning</h2>
+            <p class="section-lead">
+              Rather than imitating nominal trajectories—which fails the instant contacts slip—Sys0.5 is trained end-to-end via vectorized Asymmetric PPO across 8,192 MJX environments (120.1M steps, cube-only) with zero imitation loss to upstream chunks.
+            </p>
+          </div>
+        </div>
+
+        <div class="arch-layers">
+          <article class="layer-card">
+            <div class="layer-top">
+              <span class="layer-tag">System 1 · Upstream</span>
+              <span class="layer-freq">0.5–3 Hz async</span>
+            </div>
+            <h3>Black-Box Chunk Generator</h3>
+            <p>
+              Any remote VLA, cloud robotics API, or local planner emitting joint-position chunks <em>A</em><sub>slow</sub> ∈ ℝ<sup><em>H</em><sub>c</sub>×16</sup> (<em>H</em><sub>c</sub> ∈ {12, 24}) over a single-in-flight queue with arbitrary jitter.
+            </p>
+            <div class="contract-pills">
+              <span class="contract-pill">Pure joint targets</span>
+              <span class="contract-pill">Replaceable</span>
+            </div>
+          </article>
+
+          <article class="layer-card layer-card--featured">
+            <div class="layer-top">
+              <span class="layer-tag">Sys0.5 · Sensorimotor Executor</span>
+              <span class="layer-freq">20 Hz · 0.07 ms</span>
+            </div>
+            <h3>319k Model-External Policy</h3>
+            <p>
+              2-layer dilated causal Conv1D (k=4, dilations 1, 4) over 16 frames (0.8 s) of proprioception + unclamped <code>actuator_force</code>, fused with a 12-step lookahead, remaining steps <em>r<sub>t</sub></em>, and snapshot age in a 2-layer MLP with full motor authority [−1, 1]<sup>16</sup>.
+            </p>
+            <div class="contract-pills">
+              <span class="contract-pill contract-pill--blocked">No Vision</span>
+              <span class="contract-pill contract-pill--blocked">No goal_quat</span>
+              <span class="contract-pill contract-pill--blocked">No Latents</span>
+              <span class="contract-pill">NaN-verified</span>
+            </div>
+          </article>
+
+          <article class="layer-card">
+            <div class="layer-top">
+              <span class="layer-tag">System 0 · Actuation</span>
+              <span class="layer-freq">100 Hz physics</span>
+            </div>
+            <h3>16-DoF LEAP Hand Servo</h3>
+            <p>
+              Native PD position servo law converts normalized commands into joint torques. Unclamped servo effort preserves pre-drop force cues even when clamped torque saturates on ~70% of steps.
+            </p>
+            <div class="contract-pills">
+              <span class="contract-pill">actuator_force</span>
+              <span class="contract-pill">Full [−1, 1] authority</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- SuperMimic-style 3 Mechanistic Pillars -->
+        <div class="insight-grid">
+          <div class="insight-card">
+            <div class="insight-stat">99.8%</div>
+            <h3>Drops concentrate in regrip windows</h3>
+            <p>Across 4.31M open-loop steps, low-support regrip windows occupy ~32.5% of rollout time yet account for 1,193 / 1,195 drops. On 500 matched snapshot pairs, identical impulses cause <strong>+13.73 pp</strong> more drops during regrip than during stable holds (<code>H0</code>).</p>
+          </div>
+          <div class="insight-card">
+            <div class="insight-stat">5.8×</div>
+            <h3>Chunks act as spatial envelopes</h3>
+            <p>Under chunk time-shifts at 500 ms, Sys0.5 degrades 5.8× more flatly than Overwrite (−2.2 vs. −12.8 pp / 100 ms) and survives shuffling all 12 chunk steps (63.3%), yet drops under frame-0 locking—confirming it reads directional envelopes, not rigid clocks.</p>
+          </div>
+          <div class="insight-card">
+            <div class="insight-stat">+21.1 pp</div>
+            <h3>20 Hz closed-loop bandwidth matters</h3>
+            <p>At 1000 ms latency, throttling both sensing and control from 20 Hz to 5 Hz drops Low Friction recovery by −21.1 pp and Strong Pulse by −12.2 pp. Both high-rate proprioception and high-rate control are required when lag meets slip.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         04 / INTERACTIVE EMPIRICAL RESULTS EXPLORER (4 TABS)
+         ==================================================================== -->
+    <section class="section section--tinted" id="results">
+      <div class="page-shell">
+        <div class="section-header">
+          <div class="section-header-text">
+            <span class="section-kicker">04 / Empirical Validation (H1)</span>
+            <h2 class="section-heading">Controlled sweeps, 16 real traces, external controls &amp; zero-shot shift</h2>
+            <p class="section-lead">
+              Explore archived results across 3,665 A100 controlled arms (<code>E001C–H</code>), 192 L4 real-trace replay arms + 150 live cloud API calls (<code>E001I</code>), and 34,410 paired L4 external-controller episodes (<code>E001J</code>).
+            </p>
+          </div>
+        </div>
+
+        <div class="tab-strip" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab="sweep">Main Delay Sweep (E001D)</button>
+          <button type="button" class="tab-btn" data-tab="traces">16 Real VLA &amp; Cloud Traces (E001I)</button>
+          <button type="button" class="tab-btn" data-tab="external">External Controls &amp; MPC (E001J)</button>
+          <button type="button" class="tab-btn" data-tab="transfer">Zero-Shot Shift &amp; Drift (E001F)</button>
+        </div>
+
+        <!-- TAB 1: Main Delay Sweep -->
+        <div class="tab-panel is-active" data-panel="sweep">
+          <div class="poster-card">
+            <div class="control-bar">
+              <div class="control-group" id="sweep-controls">
+                <span class="control-label">View</span>
+                <button type="button" class="seg-btn is-active" data-sweep="clean">Clean 250–1000 ms</button>
+                <button type="button" class="seg-btn" data-sweep="noisy">Noisy Snapshots</button>
+                <button type="button" class="seg-btn" data-sweep="depletion">1000 ms Depletion &amp; Hc=24</button>
+              </div>
+              <span class="arxiv-tag">6 scenes × 90 paired trials · SE ≤ 5.3 pp</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead id="sweep-thead"></thead>
+                <tbody id="sweep-tbody"></tbody>
+              </table>
+            </div>
+            <div class="table-footnote">
+              <strong>Note:</strong> 0 ms synchronous reference (<em>s</em>=12): 74.3% (Sys0.5) vs. 77.2 / 76.9 / 76.7 / 72.8 / 78.0% (Overwrite / A2C2-style / SPO-style / VLASH-style / TTAC-style*). *TTAC-style runs nominal-MJX alignment truncated to max(<em>H</em><sub>c</sub> − ⌈<em>d</em>/Δ<em>t</em>⌉, 0): strong under accurate physics before depletion (0–250 ms), but drops −20.0 pp under noisy low friction and collapses as jitter approaches <em>H</em><sub>c</sub>Δ<em>t</em>. Sys0.5 leads every rollout-free baseline across 250–1000 ms (+144.4% rel. at 1000 ms).
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: 16 Real VLA & Live Cloud API Traces -->
+        <div class="tab-panel" data-panel="traces">
+          <div class="poster-card">
+            <div class="control-bar">
+              <div class="control-group" id="trace-regimes">
+                <span class="control-label">Regime</span>
+                <button type="button" class="seg-btn is-active" data-regime="all">All 16</button>
+                <button type="button" class="seg-btn" data-regime="fast">Fast Local (&lt;220 ms)</button>
+                <button type="button" class="seg-btn" data-regime="core">Edge / Cloud (250–1000 ms)</button>
+                <button type="button" class="seg-btn" data-regime="beyond">&gt;1 s Horizon</button>
+              </div>
+              <div class="control-group" id="trace-metric-toggle">
+                <span class="control-label">Metric</span>
+                <button type="button" class="seg-btn seg-btn--accent is-active" data-metric="succ">Primary Success</button>
+                <button type="button" class="seg-btn" data-metric="surv">Survival Floor</button>
+              </div>
+            </div>
+
+            <div class="split-explorer">
+              <div class="chart-pane">
+                <div class="legend-inline" style="margin-bottom:0.65rem;">
+                  <span class="legend-dot"><span class="legend-swatch" style="background:#b85a3a"></span>Sys0.5 (stride-12)</span>
+                  <span class="legend-dot"><span class="legend-swatch" style="background:#586954"></span>A2C2-style</span>
+                  <span class="legend-dot"><span class="legend-swatch" style="background:#958f86"></span>Overwrite</span>
+                </div>
+                <div id="trace-list"></div>
+              </div>
+              <aside class="inspector-pane" id="trace-inspector" aria-live="polite"></aside>
+            </div>
+
+            <div class="table-footnote">
+              <strong>Replayed on NVIDIA L4</strong> (48 episodes × 3 core scenes, 30M seed <code>2203</code> Sys0.5). Local GPU baselines run full standard single-pass optimizations (<code>bf16 + SDPA + static KV + DDIM-16 + torch.compile(reduce-overhead)</code>): 3B–7B models hit L4's 300 GB/s memory-bandwidth floor near ~500 ms, while vendor-hosted Cloud APIs span 612–845 ms (PokeBot) to 1.15–3.59 s (Gemini). Click any row to inspect details.
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: External Controls (E001J) -->
+        <div class="tab-panel" data-panel="external">
+          <div class="poster-card">
+            <div class="control-bar">
+              <span class="control-label">34,410 Paired L4 Episodes · 6 Scenes · Same Frozen 120M Seed 1107 Sys0.5</span>
+              <span class="arxiv-tag">50 ms control tick budget</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Controller</th>
+                    <th class="num">250 ms</th>
+                    <th class="num">500 ms</th>
+                    <th class="num">1000 ms</th>
+                    <th class="num">Async Succ.</th>
+                    <th class="num">Surv.</th>
+                    <th class="num">250ms s=12</th>
+                    <th class="num">Rough Δa</th>
+                    <th class="num">Tick p50 (M3 / L4)</th>
+                  </tr>
+                </thead>
+                <tbody id="e001j-tbody"></tbody>
+              </table>
+            </div>
+            <div class="table-footnote">
+              <code>VLA-RAIL</code> and torque-admittance <code>Compliant Impedance</code> slash action roughness 64%–75% and match Sys0.5 at 250 ms arrival-triggered execution, yet drop 13.5–17.8 pp at 500 ms and trail by +6.5 to +8.0 pp under <code>stride-12</code>. Online <code>Impedance-MPC</code> (<em>K</em>=16, <em>H</em>=3 timing) exceeds the 50 ms tick budget by 1.21× (M3) and 1.96× (L4). Unclipped offline A2C2 collapses to 20.4% under 16-DoF regrip covariate shift.
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: Zero-Shot Transfer & Hardware Drift (E001F) -->
+        <div class="tab-panel" data-panel="transfer">
+          <div class="poster-card">
+            <div class="control-bar">
+              <div class="control-group" id="transfer-controls">
+                <span class="control-label">Shift Suite</span>
+                <button type="button" class="seg-btn seg-btn--accent is-active" data-transfer="drift">Unmodeled Hardware Drift (F3)</button>
+                <button type="button" class="seg-btn" data-transfer="unseen">4 Unseen Object Morphologies (F1)</button>
+              </div>
+              <span class="arxiv-tag">Cube-trained frozen checkpoint · Zero retraining</span>
+            </div>
+            <div style="padding: 0.9rem 1.15rem 0.25rem; font-family: var(--font-serif); font-size: 1.08rem; color: var(--ink);" id="transfer-title"></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Method</th>
+                    <th class="num">250 ms (Succ / Surv %)</th>
+                    <th class="num">500 ms Succ. (Surv.)</th>
+                    <th class="num">1000 ms Succ. (Surv.)</th>
+                  </tr>
+                </thead>
+                <tbody id="transfer-tbody"></tbody>
+              </table>
+            </div>
+            <div class="table-footnote" id="transfer-note"></div>
+          </div>
+        </div>
+
+        <!-- Supporting High-Res Paper Figure 2 -->
+        <div class="poster-card" style="margin-top: 1.5rem;">
+          <div class="figure-frame" data-zoom-src="assets/fig2_sys05_decouple.png" data-zoom-title="Figure 2 — H1 Delay Sweep, Real VLA/Cloud API Replay, and Zero-Shot Transfer">
+            <span class="zoom-hint">Click to expand</span>
+            <img src="assets/fig2_sys05_decouple.png" alt="Figure 2: H1 latency sweep, real VLA and cloud API replay, and zero-shot object/hardware shift" loading="lazy" />
+          </div>
+          <div class="figure-caption">
+            <strong>Figure 2 — Independent execution across synthetic delays, measured model/API traces, and dynamics shifts.</strong> <strong>(a)</strong> Six-scene delay sweep (<em>H</em><sub>c</sub>=12 plus zero-retrain <em>H</em><sub>c</sub>=24 star). <strong>(b)</strong> Real VLA &amp; live cloud API replay under <code>stride-12</code>. <strong>(c)</strong> Zero-shot shift (500–1000 ms mean): unseen object morphologies vs. unmodeled actuator drift.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         05 / FREQUENCY–CAPABILITY DECOUPLING (H2)
+         ==================================================================== -->
+    <section class="section" id="decoupling">
+      <div class="page-shell">
+        <div class="section-header">
+          <div class="section-header-text">
+            <span class="section-kicker">05 / Frequency–Capability Decoupling (H2)</span>
+            <h2 class="section-heading">Query less often—without giving up upstream intelligence</h2>
+            <p class="section-lead">
+              Local persistence cuts reliance on high-frequency upstream queries, yet never turns Sys0.5 into a standalone task solver: keeping the 319k executor frozen, performance climbs monotonically whenever upstream policies get stronger.
+            </p>
+          </div>
+        </div>
+
+        <div class="two-col-charts">
+          <div class="chart-card">
+            <div class="chart-card-head">
+              <span class="kicker">Query Pacing · Stride-12 vs. Arrival-Triggered</span>
+              <h3>Fewer requests, higher primary success</h3>
+              <p>Switching symmetrically to fixed <code>stride-12</code> cuts requests 45%–91.6% and resolves low-latency over-refresh.</p>
+            </div>
+            <div class="chart-card-body">
+              <div class="legend-inline" style="margin-bottom:0.55rem;">
+                <span class="legend-dot"><span class="legend-swatch" style="background:#b85a3a"></span>Sys0.5 stride-12</span>
+                <span class="legend-dot"><span class="legend-swatch" style="background:#586954"></span>Sys0.5 on_arrival</span>
+                <span class="legend-dot"><span class="legend-swatch" style="background:#c7c2b8"></span>Overwrite ref.</span>
+              </div>
+              <svg id="h2-pacing-svg" class="svg-plot" role="img" aria-label="Query pacing comparison chart"></svg>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-card-head">
+              <span class="kicker">Co-Scaling · 1000 ms Delay, Frozen Sys0.5</span>
+              <h3>Stronger upstream policies scale monotonically</h3>
+              <p>Hover or click any upstream PPO checkpoint tier (54.1M → 201.2M) to inspect 3-scene 1 s performance.</p>
+            </div>
+            <div class="chart-card-body">
+              <div class="legend-inline" style="margin-bottom:0.55rem;">
+                <span class="legend-dot"><span class="legend-swatch" style="background:#b85a3a"></span>Sys0.5 Hc=24</span>
+                <span class="legend-dot"><span class="legend-swatch" style="background:#586954"></span>Sys0.5 Hc=12</span>
+                <span class="legend-dot"><span class="legend-swatch" style="background:#6b6760"></span>Overwrite</span>
+                <span class="legend-dot"><span class="legend-swatch" style="background:#958f86"></span>TTAC*</span>
+              </div>
+              <svg id="h2-coscale-svg" class="svg-plot" role="img" aria-label="Frozen executor upstream co-scaling chart"></svg>
+              <div id="coscale-readout" style="margin-top:0.65rem; font-family:var(--font-data); font-size:0.75rem; color:var(--ink-body); background:var(--surface-card); padding:0.55rem 0.75rem; border-radius:var(--radius-sm); border:1px solid var(--rule-faint);"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="poster-card">
+          <div class="figure-frame" data-zoom-src="assets/fig3_sys05_coordination.png" data-zoom-title="Figure 3 — H2 Pacing, Frozen Upstream Scaling, and H3 Authority Boundary">
+            <span class="zoom-hint">Click to expand</span>
+            <img src="assets/fig3_sys05_coordination.png" alt="Figure 3: H2 stride-12 pacing, frozen upstream scaling, and H3 authority boundary" loading="lazy" />
+          </div>
+          <div class="figure-caption">
+            <strong>Figure 3 — Frequency–capability decoupling (H2) and authority boundary (H3).</strong> <strong>(a)</strong> At 250 ms, fixed <code>stride-12</code> cuts requests 45% and yields a +17.6 pp lead across 6/6 scenes. <strong>(b)</strong> Frozen Sys0.5 scales from 2.6% to 36.3% across four upstream checkpoints at 1000 ms (<em>H</em><sub>c</sub>=24). <strong>(c)</strong> A cube-calibrated linear <em>age rule</em> lifts low-latency Cube (+23.5 / +11.5 pp at 0 / 100 ms, −45% to −55% roughness) yet trails full Sys0.5 on held-out octagonal prism at 500–1000 ms (−7.8 / −6.7 pp; CIs cross 0).
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         06 / COORDINATED AUTONOMY, HONEST BOUNDARIES & NEGATIVE RESULTS (H3)
+         ==================================================================== -->
+    <section class="section section--tinted" id="boundaries">
+      <div class="page-shell">
+        <div class="section-header">
+          <div class="section-header-text">
+            <span class="section-kicker">06 / Boundaries &amp; Negative Results (H3)</span>
+            <h2 class="section-heading">Where local autonomy stops—and what did not work</h2>
+            <p class="section-lead">
+              We document failure regimes, trade-offs, and permanently pruned hypotheses explicitly rather than burying them. Knowing the edges of a compact goal-free executor is essential for Stage 2 scaling.
+            </p>
+          </div>
+        </div>
+
+        <div class="boundary-grid">
+          <article class="boundary-card">
+            <span class="h-badge h-badge--stone">Stage 1 Scope</span>
+            <h3>Simulation &amp; Frozen PPO Surrogate</h3>
+            <p>
+              All closed-loop evaluations run in simulated JAX/MJX (<code>LeapCubeReorient</code>) with a frozen state-based PPO chunk surrogate; measured model and cloud API latency traces are replayed in simulation rather than live robot–API loops. Visual VLA integration and physical LEAP Hand validation are Stage 2 milestones.
+            </p>
+          </article>
+
+          <article class="boundary-card">
+            <span class="h-badge">Open Trade-Off</span>
+            <h3>Multi-Object Stability vs. Task Progress</h3>
+            <p>
+              Training a multi-object <code>Sys0.5-Generalist</code> from scratch raises survival across morphologies and drift to <strong>95%–99%</strong>, yet drops 500 ms drift success to <strong>11.1%</strong> vs. <strong>38.9%</strong> for cube-trained Sys0.5. Naive domain randomization induces cautious holding—motivating progress-aware curricula.
+            </p>
+          </article>
+
+          <article class="boundary-card">
+            <span class="h-badge">Horizon Limit</span>
+            <h3>Beyond 1 Second of Upstream Silence</h3>
+            <p>
+              Above 1.15–3.59 s latency (live Gemini Flash-Lite &amp; Robotics ER 2 APIs), goal-blind Sys0.5 cannot independently infer or switch target orientations: primary success drops to 2.1%–16.0%, though it still sustains a strong <strong>79.9%–87.5%</strong> cube survival floor (+16 to +33 pp over baselines).
+            </p>
+          </article>
+
+          <article class="boundary-card">
+            <span class="h-badge h-badge--sage">Pruned Directions</span>
+            <h3>What Failed Falsification Gates</h3>
+            <p>
+              We tested and pruned: offline MLP BC (collapsed to 0%–8% across 91,980 episodes), discrete 3-expert CIV routers (failed Gate 2 even with a privileged oracle, Δ = −0.002), binary <code>p99</code> gating (−9.8 to −11.7 pp vs. always-on), and zero-shot small VLMs for 3D axis ranking (chance accuracy 0.48–0.52 at 4–6 s).
+            </p>
+          </article>
+        </div>
+
+        <div class="poster-card" style="margin-top: 1.4rem;">
+          <div class="figure-frame" data-zoom-src="assets/fig_e001j_external_controls.png" data-zoom-title="E001J — External Smoothing, Compliant Impedance, MPC &amp; Tick Budget Audit">
+            <span class="zoom-hint">Click to expand</span>
+            <img src="assets/fig_e001j_external_controls.png" alt="E001J paired comparison: delay sweep, 250 ms stride-12 pacing, and single-tick latency vs 50 ms budget" loading="lazy" />
+          </div>
+          <div class="figure-caption">
+            <strong>External controller &amp; real-time budget audit (<code>E001J</code>).</strong> Smoothing (<code>VLA-RAIL</code>) and torque admittance cut action roughness cleanly, while online <code>Impedance-MPC</code> exceeds the 50 ms tick budget; neither replaces learned closed-loop slip recovery across 500–1000 ms depletion gaps.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         07 / FAQ ACCORDION (SuperMimic inspired)
+         ==================================================================== -->
+    <section class="section" id="faq">
+      <div class="page-shell">
+        <div class="section-header">
+          <div class="section-header-text">
+            <span class="section-kicker">07 / Frequently Asked Questions</span>
+            <h2 class="section-heading">Design choices, fairness &amp; Stage 2 roadmap</h2>
+          </div>
+          <div class="faq-toolbar" style="margin-bottom:0;">
+            <button type="button" class="seg-btn" id="faq-toggle-all">Expand all</button>
+          </div>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>
+              <span>How do you guarantee Sys0.5 isn't secretly memorizing the task or reading the goal?</span>
+              <span class="faq-plus">+</span>
+            </summary>
+            <div class="faq-body">
+              Two independent checks verify strict isolation. First, <code>NaN</code>-invariance unit tests inject <code>NaN</code> into <code>goal_quat</code> and all <code>privileged/*</code> observations at inference time and assert bit-exact unchanged actor outputs. Second, in the <code>H2</code> co-scaling probe with a weak 54.1M upstream checkpoint, frozen Sys0.5 drops to <strong>2.2%–2.6%</strong> success despite 84%–94% survival—confirming it genuinely relies on upstream guidance for task progress.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>Why compare against "-style" baselines instead of exact VLA implementations?</span>
+              <span class="faq-plus">+</span>
+            </summary>
+            <div class="faq-body">
+              Stage 1 isolates the pure joint-target execution interface with a state PPO surrogate in MJX, whereas original RTC, TTAC, VLASH, and A2C2 papers target distinct visual VLA architectures or action spaces. We label them explicitly with <code>-style</code> to avoid overclaiming exact reproductions, match training budgets and seeds, and additionally benchmark unclipped faithful offline A2C2, 20/100 Hz VLA-RAIL, compliant impedance, and online MJX-Impedance-MPC in <code>E001J</code>. Faithful visual-VLA comparisons are slated for Stage 2.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>Are the local GPU VLA latency benchmarks strawman eager PyTorch numbers?</span>
+              <span class="faq-plus">+</span>
+            </summary>
+            <div class="faq-body">
+              No. In <code>E001I</code>, all five open-weight models on both NVIDIA A100 and NVIDIA L4 were compiled with standard single-pass optimizations (<code>bfloat16</code>, <code>DDIM-16</code>, PyTorch native <code>SDPA</code>, static KV cache, and <code>torch.compile(mode="reduce-overhead")</code> CUDA Graphs with zero fallbacks), accelerating local baselines by 2.0×–11.7×. Even fully optimized, 3B–7B autoregressive models hit L4's 300 GB/s memory-bandwidth floor at ~494–507 ms, and live vendor-hosted Cloud Robotics APIs run at 612–845 ms (PokeBot) and 1.15–3.59 s (Gemini).
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>Why does fixed stride-12 beat arrival-triggered querying and learned wakeup triggers?</span>
+              <span class="faq-plus">+</span>
+            </summary>
+            <div class="faq-body">
+              At low latency (0–100 ms), arrival-triggered querying resets the chunk cursor every 1–3 ticks, interrupting Sys0.5's local slip stabilization (causing an over-refresh dip to 38.9% at 4–34 ms). Fixed <code>stride-12</code> lets each chunk breathe across a 0.6 s spatial envelope while slashing slow calls by 45%–91.6%. Equal-budget learned anomaly triggers (drop-risk and forecast-MSE monitors) trail fixed stride outside 3 s blackouts because Sys0.5 already absorbs transient slips locally.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>What is planned for Stage 2?</span>
+              <span class="faq-plus">+</span>
+            </summary>
+            <div class="faq-body">
+              Stage 2 focuses on three tracks: (1) plugging visual and VLA chunk policies behind the pure joint-target contract against faithful RTC, TTAC, and A2C2 baselines at matched latency and query budgets; (2) resolving the multi-object stability–progress trade-off via progress-aware motor curricula and learned state-dependent authority; and (3) deploying and validating Sys0.5 on a physical 16-DoF LEAP Hand under real network latency and external contact perturbations.
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         08 / CITATION & REPRODUCIBILITY
+         ==================================================================== -->
+    <section class="section section--tinted" id="citation">
+      <div class="page-shell">
+        <div class="section-header">
+          <div class="section-header-text">
+            <span class="section-kicker">08 / Citation</span>
+            <h2 class="section-heading">Cite this work</h2>
+            <p class="section-lead">
+              If you find Sys0.5 useful for asynchronous manipulation, sensorimotor control, or cloud-edge robotics benchmarks, please cite our preprint. Public JAX/MJX code release (MIT) is being finalized.
+            </p>
+          </div>
+        </div>
+
+        <div class="bibtex-card">
+          <div class="bibtex-head">
+            <span>BibTeX · arXiv:2612.19876</span>
+            <button type="button" class="copy-btn" id="copy-bibtex">Copy BibTeX</button>
+          </div>
+          <pre class="bibtex-pre" id="bibtex-text">@article{yang2026sys05,
+  title   = {Sys0.5: Decoupling Action Generation from Physical Execution for Dexterous Manipulation},
+  author  = {Yang, Junqi and Chen, Dongping},
+  journal = {arXiv preprint arXiv:2612.19876},
+  year    = {2026}
+}</pre>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Minimalist Editorial Footer -->
+  <footer class="site-footer">
+    <div class="page-shell footer-inner">
+      <div>
+        <strong>Sys0.5</strong> · Junqi Yang &amp; Dongping Chen · Huazhong University of Science and Technology
+      </div>
+      <div class="footer-links">
+        <a href="https://arxiv.org/abs/2612.19876" target="_blank" rel="noopener">arXiv</a>
+        <a href="https://huggingface.co/papers/2612.19876" target="_blank" rel="noopener">HF Daily Papers</a>
+        <a href="https://lyrineyang.github.io/blog/sys05-execution-gap/" target="_blank" rel="noopener">Interactive Essay</a>
+        <a href="https://lyrineyang.github.io/" target="_blank" rel="noopener">Author Homepage</a>
+        <a href="#top">Back to top ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Full-Screen Figure Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Expanded figure view">
+    <div class="lightbox-inner">
+      <div class="lightbox-bar">
+        <strong id="lightbox-title">Figure</strong>
+        <button type="button" class="lightbox-close" id="lightbox-close">Close (Esc)</button>
+      </div>
+      <div class="lightbox-img-wrap">
+        <img id="lightbox-img" src="" alt="" />
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
