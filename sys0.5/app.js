@@ -795,8 +795,20 @@
   }
 
   /* ------------------------------------------------------------------------
-     5. FAQ Expand / Collapse All, BibTeX Copy & Figure Lightbox
+     5. RUA Community Lens Switcher, FAQ Toggle, BibTeX Copy & Lightbox
      ------------------------------------------------------------------------ */
+  const lensControls = document.getElementById("lens-controls");
+  const lensPanels = Array.from(document.querySelectorAll(".lens-panel[data-lens-panel]"));
+  if (lensControls && lensPanels.length) {
+    lensControls.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-lens]");
+      if (!btn) return;
+      const key = btn.dataset.lens;
+      lensControls.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("is-active", b === btn));
+      lensPanels.forEach((p) => p.classList.toggle("is-active", p.dataset.lensPanel === key));
+    });
+  }
+
   const faqToggle = document.getElementById("faq-toggle-all");
   const faqItems = Array.from(document.querySelectorAll(".faq-item"));
   if (faqToggle && faqItems.length) {

@@ -4,23 +4,23 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Sys0.5 — Decoupling Action Generation from Physical Execution</title>
-  <meta name="description" content="Sys0.5: a 319k-parameter, model-external sensorimotor executor bridging slow black-box action generators (System 1) and low-level motor control (System 0) in asynchronous dexterous manipulation." />
+  <meta name="description" content="Sys0.5: a lightweight, model-external sensorimotor executor exploring how persistent physical intelligence and Robot-Use Agents (RUAs) can scale independently yet act cooperatively." />
 
   <!-- Open Graph / Social Card -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://lyrineyang.github.io/sys0.5/" />
   <meta property="og:title" content="Sys0.5: Decoupling Action Generation from Physical Execution for Dexterous Manipulation" />
-  <meta property="og:description" content="A 319k-parameter, model-external sensorimotor executor (0.07 ms on M3 CPU) sustaining contact-rich dexterous manipulation across 250–1000 ms latency and live cloud API traces." />
+  <meta property="og:description" content="What plays the role of the physical operating system beneath a Robot-Use Agent? Exploring independent sensorimotor execution with a 319k-parameter local loop." />
   <meta property="og:image" content="https://lyrineyang.github.io/sys0.5/assets/fig1_sys05_overview.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Sys0.5: Decoupling Action Generation from Physical Execution" />
-  <meta name="twitter:description" content="319k-param model-external sensorimotor executor (0.07 ms M3 CPU): −45% upstream queries, +17.6 pp at 250 ms, 15/16 real latency traces won." />
+  <meta name="twitter:description" content="Depend less on upstream clocks, yet benefit more from upstream capability. Exploring persistent local physical execution beneath slow black-box models." />
   <meta name="twitter:image" content="https://lyrineyang.github.io/sys0.5/assets/fig1_sys05_overview.png" />
 
-  <!-- Editorial Typography matching lyrineyang.github.io -->
+  <!-- Editorial Typography matching lyrineyang.github.io (variable weights for crisp readability) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=Plus+Jakarta+Sans:wght@400..700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -37,6 +37,7 @@
 
       <nav class="nav-links" aria-label="Page sections">
         <a class="nav-link is-active" href="#overview">Overview</a>
+        <a class="nav-link" href="#rua-vision">RUA Vision</a>
         <a class="nav-link" href="#simulator">Timeline</a>
         <a class="nav-link" href="#architecture">Method</a>
         <a class="nav-link" href="#results">Results</a>
@@ -66,7 +67,7 @@
             <div class="hero-meta-row">
               <div class="eyebrow-group">
                 <span class="kicker">Sensorimotor Execution · Stage 1 Release</span>
-                <span class="status-chip"><span class="status-dot"></span>Open-Source JAX / MJX</span>
+                <span class="status-chip"><span class="status-dot"></span>Edge-First ≠ Edge-Only</span>
               </div>
               <span class="arxiv-tag">arXiv:2612.19876 · Dec 2026</span>
             </div>
@@ -75,7 +76,7 @@
               Sys0.5: Decoupling <em>Action Generation</em> from Physical Execution
             </h1>
             <p class="hero-subtitle">
-              A 319k-parameter, model-external sensorimotor executor that sits behind a pure joint-target chunk interface—turning delayed, jittery, or depleted upstream guidance into continuous 20 Hz closed-loop dexterous manipulation.
+              <strong>Better action generation does not automatically translate into reliable physical manipulation.</strong> We introduce <strong>Sys0.5</strong>—a compact, model-external sensorimotor executor sitting behind a pure joint-target interface—as a minimal proof that robots can <strong>depend less on upstream clocks while benefiting more from upstream capability</strong>.
             </p>
 
             <div class="author-block">
@@ -121,23 +122,23 @@
             <div class="kpi-strip">
               <div class="kpi-item">
                 <div class="kpi-value">319<span>k</span></div>
-                <div class="kpi-label">Parameters · 0.070 ms</div>
-                <div class="kpi-note">Actor-only p50 on Apple M3 CPU (0.283 ms on A100); zero images, zero goal pose, zero latents.</div>
+                <div class="kpi-label">Parameters · Sub-ms CPU</div>
+                <div class="kpi-note">Runs locally on proprioception and servo effort alone—zero vision, zero goal pose, zero upstream latents.</div>
               </div>
               <div class="kpi-item">
                 <div class="kpi-value">15<span> / 16</span></div>
                 <div class="kpi-label">Real Latency Traces Won</div>
-                <div class="kpi-note">Beats Overwrite &amp; A2C2-style across optimized L4 VLAs &amp; live cloud APIs (16/16 vs. Overwrite).</div>
+                <div class="kpi-note">Outperforms open-loop playback and residual baselines across compiled local VLAs and live cloud APIs.</div>
               </div>
               <div class="kpi-item">
                 <div class="kpi-value">−45<span>%</span></div>
                 <div class="kpi-label">Upstream Queries (+17.6 pp)</div>
-                <div class="kpi-note">Fixed stride-12 at 250 ms across 6/6 scenes (at 100 ms: −70.5% requests, +13.3 pp success).</div>
+                <div class="kpi-note">Fixed stride-12 pacing cuts upstream calls nearly in half while widening the lead across every test scene.</div>
               </div>
               <div class="kpi-item">
                 <div class="kpi-value">2.6→36.3<span>%</span></div>
-                <div class="kpi-label">Frozen Upstream Scaling</div>
-                <div class="kpi-note">1000 ms success scales monotonically as upstream checkpoints strengthen (54M → 201M).</div>
+                <div class="kpi-label">Frozen Co-Scaling (1 s)</div>
+                <div class="kpi-note">With the executor frozen, high-delay success rises monotonically as upstream policy quality improves.</div>
               </div>
             </div>
           </div>
@@ -153,9 +154,9 @@
         <div class="section-header">
           <div class="section-header-text">
             <span class="section-kicker">01 / The Execution Gap</span>
-            <h2 class="section-heading">Contact shifts in milliseconds. Remote robot APIs answer in hundreds.</h2>
+            <h2 class="section-heading">Contact shifts in milliseconds. Remote robot models answer in hundreds.</h2>
             <p class="section-lead">
-              In our live production measurements, remote robot action APIs reach <strong>845 ms</strong> median latency—while fingertip support and friction shift within tens of milliseconds. In contact-rich manipulation, delay does not merely slow a robot down; it drops the object before the next action chunk arrives.
+              Remote robot APIs and large foundation models bring powerful reasoning to low-compute robots, yet their responses remain <strong>long and variable</strong>—often spanning hundreds of milliseconds to nearly a second. In contact-rich dexterous manipulation, <strong>a brief delay does not merely slow execution; it drops the object before the next action chunk arrives</strong>.
             </p>
           </div>
         </div>
@@ -166,21 +167,21 @@
             <img src="assets/fig1_sys05_overview.png" alt="Sys0.5 pure-chunk decoupled architecture and physical stability across reference gaps" />
           </div>
           <div class="figure-caption">
-            <strong>Figure 1 — Pure-chunk decoupled architecture.</strong> <strong>(a)</strong> A frozen black-box upstream generator emits joint-target chunks (<em>A</em><sub>slow</sub> ∈ ℝ<sup><em>H</em><sub>c</sub>×16</sup>) through a single-in-flight queue with no vision, goal pose, or latent sharing; Sys0.5 (319k params) fuses a 12-step lookahead with 20 Hz proprioception and unclamped servo effort at full motor authority [−1, 1]<sup>16</sup>. <strong>(b)</strong> Continuous 20 Hz local feedback catches fingertip slips across latency or stride gaps (<em>r<sub>t</sub></em> ≤ 0).
+            <strong>Figure 1 — Pure-chunk decoupled architecture.</strong> <strong>(a)</strong> A frozen upstream generator emits joint-target chunks with no vision, goal pose, or latent sharing; <strong>Sys0.5</strong> fuses local lookahead with live proprioception and unclamped servo effort at full motor authority. <strong>(b)</strong> Continuous local feedback catches fingertip slips across latency or stride gaps (<code>r_t ≤ 0</code>).
           </div>
         </div>
 
         <div class="abstract-grid">
           <div class="prose-card">
-            <span class="section-kicker" style="margin-bottom:0.55rem;">Research Question</span>
+            <span class="section-kicker" style="margin-bottom:0.55rem;">Central Question</span>
             <p>
-              Most asynchronous VLA methods align action chunks in time or inject tactile signals directly inside a specific upstream model. We ask a structural question:
+              Existing asynchronous VLA methods focus on aligning action chunks in time or wiring tactile signals directly inside one specific upstream model. We step back and ask a more structural question:
             </p>
             <blockquote class="pull-quote">
-              Can a separately trained, model-external sensorimotor executor sustain contact-rich physical control while preserving—and amplifying—gains from increasingly capable upstream policies?
+              How does independently learned sensorimotor execution change a robot's dependence on upstream action generation—and can it let local physical skill and upstream intelligence scale in parallel?
             </blockquote>
             <p>
-              As a Stage 1 study isolating contact timing and interface mechanics from visual perception errors, we evaluate <strong>Sys0.5</strong> on simulated 16-DoF LEAP Hand SO(3) cube reorientation (<code>LeapCubeReorient</code> in JAX / MuJoCo Playground) with a frozen 200M-step PPO chunk surrogate and 16 replayed real model/API latency traces.
+              Rather than treating limited onboard compute solely as a bottleneck for shrinking upstream models, we test an <strong>edge-first allocation of computation</strong>: keep a tiny, persistent physical loop right next to the actuators, and let increasingly capable upstream models supply asynchronous guidance.
             </p>
           </div>
 
@@ -190,21 +191,21 @@
                 <span class="h-badge">H1</span>
                 <h3>Independent Execution</h3>
               </div>
-              <p>Separately trained sensorimotor execution sustains contact-rich control across delayed, noisy, depleted, and shifted physical conditions through live 20 Hz proprioceptive feedback.</p>
+              <p><strong>Local feedback sustains contact across gaps.</strong> A separately trained executor recovers from slips, stale references, and unmodeled actuator wear without waiting on upstream inference.</p>
             </div>
             <div class="hypothesis-card">
               <div class="hypothesis-head">
                 <span class="h-badge h-badge--sage">H2</span>
                 <h3>Frequency–Capability Decoupling</h3>
               </div>
-              <p>Local execution cuts reliance on frequent upstream queries (−45% to −70.5%) without decoupling from upstream intelligence: stronger upstream policies still yield monotonic gains.</p>
+              <p><strong>Fewer calls without losing upstream gains.</strong> Persistent local control sharply cuts query frequency while still translating stronger upstream policies into monotonic physical progress.</p>
             </div>
             <div class="hypothesis-card">
               <div class="hypothesis-head">
                 <span class="h-badge h-badge--stone">H3</span>
                 <h3>Coordinated Autonomy</h3>
               </div>
-              <p>Always-on full takeover is not universally optimal; authority trade-offs depend on reference freshness and object geometry, exposing clear boundaries for local autonomy.</p>
+              <p><strong>Autonomy still needs boundaries.</strong> Full local takeover is not universally optimal—when upstream references are fresh or object geometry shifts, progress and stability must be coordinated.</p>
             </div>
           </div>
         </div>
@@ -212,16 +213,180 @@
     </section>
 
     <!-- ====================================================================
-         02 / INTERACTIVE WALL-CLOCK ASYNC EXECUTION TIMELINE (Ora + SuperMimic)
+         02 / RETHINKING THE STACK: RUA ARCHITECTURE & GRAND OPEN QUESTIONS
+         (Inspired by Ora's paradigm essay + Junqi's vision & physical alignment)
          ==================================================================== -->
-    <section class="section section--tinted" id="simulator">
+    <section class="section section--tinted" id="rua-vision">
       <div class="page-shell">
         <div class="section-header">
           <div class="section-header-text">
-            <span class="section-kicker">02 / Interactive Timing Explorer</span>
-            <h2 class="section-heading">Watch what happens inside an asynchronous manipulation gap</h2>
+            <span class="section-kicker">02 / Rethinking the Stack · Paradigm &amp; Open Questions</span>
+            <h2 class="section-heading">What should a Robot-Use Agent (RUA) architecture actually look like?</h2>
             <p class="section-lead">
-              Select a measured latency regime—from compiled local SmolVLA (34 ms) to live PokeBot Dual Cloud API (845 ms)—and switch between open-loop playback and Sys0.5 to inspect chunk arrival, buffer depletion (<code>r_t ≤ 0</code>), and regrip vulnerability windows.
+              Robotics is rapidly converging toward <strong>Robot-Use Agents (RUAs)</strong>—frontier multimodal models operating physical robots the way Computer-Use Agents operate software, through tool calls, code-as-policy, and asynchronous APIs. Yet one foundational piece is still missing: <strong>Computer-Use Agents succeed only because an operating system beneath them handles millisecond interrupts reliably. What plays that role in the physical world?</strong>
+            </p>
+          </div>
+        </div>
+
+        <!-- Two-Column Essay + Visual RUA Blueprint -->
+        <div class="rua-layout">
+          <div class="prose-card">
+            <span class="section-kicker" style="margin-bottom:0.5rem;">Decoupling Is a Means, Not the End</span>
+            <p>
+              In late 2026, the upper half of the robotics stack is consolidating fast: <strong>System 2 reasoning is absorbing System 1</strong> through both action experts and <code>code-as-policy</code>. This creates a tempting assumption—that once foundation models and networks get fast enough, one monolithic model will span language, vision, and fingertip torque.
+            </p>
+            <p>
+              We argue the deeper reason to separate execution from reasoning is <strong>not slow 2026 APIs—it is physical timescale and data distribution</strong>. Software runs on standardized silicon; physical robots live on wearing joints, shifting friction, and occluded contacts where instability unfolds faster than any agent can observe, think, and rewrite a plan.
+            </p>
+            <p>
+              Our envisioned <strong>RUA + Sys0.5 architecture</strong> borrows the cleanest lesson from computer systems: <strong>keep deliberate semantic reasoning asynchronous at the top, place a persistent physical runtime right above the motors, and connect them through a thin bidirectional contract</strong>.
+            </p>
+          </div>
+
+          <div class="rua-diagram-card">
+            <div class="rua-diagram-head">
+              <span>Envisioned RUA Stack · Conceptual Blueprint</span>
+              <span style="color:var(--accent);">Research Agenda</span>
+            </div>
+            <div class="rua-stack">
+              <div class="rua-tier rua-tier--upper">
+                <div class="rua-tier-top">
+                  <h3 class="rua-tier-title">Robot-Use Agent (System 2 / System 1)</h3>
+                  <span class="h-badge h-badge--stone">Task Scaling</span>
+                </div>
+                <p><strong>Reasons, plans, writes code, and invokes tools asynchronously</strong> across cloud or onboard foundation models—scaling with multimodal pretraining, semantics, and test-time compute.</p>
+              </div>
+
+              <div class="rua-bridge">
+                <div class="rua-channel rua-channel--down">
+                  <strong>↓ Downlink Intent</strong><br />
+                  Motion envelope, subgoals, or compliance bounds (today: action chunks)
+                </div>
+                <div class="rua-channel rua-channel--up">
+                  <strong>↑ Uplink Receipts (Open)</strong><br />
+                  Phase done, local deadlock, or margin exhausted—not raw noise
+                </div>
+              </div>
+
+              <div class="rua-tier rua-tier--middle">
+                <div class="rua-tier-top">
+                  <h3 class="rua-tier-title">Persistent Physical Runtime (Sys0.5)</h3>
+                  <span class="h-badge">Motor Scaling</span>
+                </div>
+                <p><strong>Always-on sensorimotor "physical OS"</strong>—absorbs micro-slips, tail latency, and actuator drift in real time, scaling independently via dense proprioceptive &amp; tactile interaction.</p>
+              </div>
+
+              <div class="rua-tier rua-tier--lower">
+                <div class="rua-tier-top">
+                  <h3 class="rua-tier-title">Actuators &amp; Contact World (System 0)</h3>
+                  <span class="h-badge h-badge--sage">Servo Physics</span>
+                </div>
+                <p>High-bandwidth motor servos, force/tactile streams, and fast contact transitions across diverse hands and embodiments.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ora-inspired 4-Lens Interactive Paradigm Switcher -->
+        <div class="lens-card">
+          <div class="control-bar">
+            <div class="control-group" id="lens-controls">
+              <span class="control-label">What this architecture means for</span>
+              <button type="button" class="seg-btn seg-btn--accent is-active" data-lens="rua">Robot-Use Agents (RUA)</button>
+              <button type="button" class="seg-btn" data-lens="vla">VLAs &amp; World Models</button>
+              <button type="button" class="seg-btn" data-lens="dex">Dexterous &amp; Humanoid Control</button>
+              <button type="button" class="seg-btn" data-lens="flywheel">Dual-Track Data Flywheel</button>
+            </div>
+          </div>
+          <div class="lens-body">
+            <div class="lens-panel is-active" data-lens-panel="rua">
+              <h3>An agent needs a reliable physical runtime before it can think freely</h3>
+              <p>
+                When a coding agent pauses for half a second to reflect, the operating system does not crash. When a <strong>Robot-Use Agent</strong> pauses mid-grasp to verify a camera frame or revise a script, gravity does not wait. <strong>Sys0.5 plays the role of an interrupt-handling kernel for physical contact</strong>: it keeps the hand safe and compliant while the agent reasons, and should eventually return concise <strong>execution receipts</strong> (completion, stall, or lost contact) so the agent only intervenes when semantic decisions actually matter.
+              </p>
+            </div>
+            <div class="lens-panel" data-lens-panel="vla">
+              <h3>Stop forcing one giant model to absorb every millisecond of contact dynamics</h3>
+              <p>
+                Today's VLAs and World-Action Models face an uncomfortable coupling: scaling reasoning depth slows down the control loop, while hardware wear or slick objects force expensive full-model fine-tuning. <strong>Placing a frozen, model-external physical layer underneath</strong> lets upstream VLAs upgrade freely—and lets cloud-hosted foundation models drive contact-rich hardware without melting down on network jitter.
+              </p>
+            </div>
+            <div class="lens-panel" data-lens-panel="dex">
+              <h3>From task-specific RL controllers to reusable, steerable motor competence</h3>
+              <p>
+                Reinforcement learning in simulation already produces superhuman agility on dexterous hands and humanoids, yet most policies remain locked to fixed reward tasks. <strong>The real opportunity is steerable physical intelligence</strong>: local controllers that learn rich contact reflexes from physical interaction while remaining responsive to diverse, black-box external guidance.
+              </p>
+            </div>
+            <div class="lens-panel" data-lens-panel="flywheel">
+              <h3>Two distinct knowledge distributions deserve two parallel flywheels</h3>
+              <p>
+                Every manipulation rollout contains two very different signals: <strong>semantic task experience</strong> (what to do next, where objects belong) and <strong>dense physical contact experience</strong> (how a worn thumb slips under friction shift). Decoupling them unlocks a <strong>dual-track embodied data flywheel</strong>—preserving physical dexterity across upstream model upgrades, and preserving task intelligence across robot hand replacements.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Five Grand Open Questions (Explicitly Unsolved, Setting a Clear Agenda) -->
+        <div class="open-q-header">
+          <h3>Five Open Questions We Pose (Not Yet Solved)</h3>
+          <span class="arxiv-tag">Sys0.5 is a minimal Stage 1 probe toward these questions</span>
+        </div>
+
+        <div class="open-q-grid">
+          <article class="open-q-card open-q-card--wide">
+            <span class="open-q-num">Open Question 01 · The RUA Foundation</span>
+            <h4>What should the "physical operating system" beneath a Robot-Use Agent expose?</h4>
+            <p>
+              A mature RUA should not micromanage raw joint angles during contact transitions, any more than a software agent toggles CPU registers. <strong>What set of always-on reflexes, safety invariants, and interrupt semantics lets a frontier RUA treat physical dexterity as a dependable abstraction</strong>—without hiding the contact reality it needs for <em>Physical Alignment</em>?
+            </p>
+          </article>
+
+          <article class="open-q-card">
+            <span class="open-q-num">Open Question 02 · The Interface Problem</span>
+            <h4>What is the minimal sufficient contract between thought and touch?</h4>
+            <p>
+              Pure joint action chunks are the lowest-friction bridge today, yet our probes expose deep cracks: <strong>they bind spatial intent to rigid time slots, strip away compliance bounds, and tie general upper models to one specific hand's calibration</strong>. Should the next interface pass object-centric subgoals, force–impedance envelopes, or learned bidirectional tokens?
+            </p>
+          </article>
+
+          <article class="open-q-card">
+            <span class="open-q-num">Open Question 03 · Bidirectional Feedback</span>
+            <h4>When should a robot actually wake its expensive upper brain?</h4>
+            <p>
+              Our selective-wakeup study turned up a counterintuitive lesson: <strong>local physical surprise does not equal the value of upstream replanning</strong>. A strong edge loop absorbs transient slips on its own. How do we design lightweight execution receipts that trigger the RUA only on true phase completion, local deadlock, or sustained intent mismatch?
+            </p>
+          </article>
+
+          <article class="open-q-card">
+            <span class="open-q-num">Open Question 04 · Independent Motor Scaling</span>
+            <h4>Can physical dexterity scale independently of foundation model scale?</h4>
+            <p>
+              Scaling multi-object training naively made our executor safer yet overly cautious—exposing a sharp <strong>stability–progress trade-off</strong>. Can a dedicated <strong>Motor Scaling axis</strong> grow across morphologies, tasks, and hardware wear through physical interaction data alone, while staying plug-and-play beneath ever-stronger upstream models?
+            </p>
+          </article>
+
+          <article class="open-q-card">
+            <span class="open-q-num">Open Question 05 · Dynamic Control Authority</span>
+            <h4>Who holds authority when upstream intent and local physics disagree?</h4>
+            <p>
+              When commands are fresh, deferring to the planner is cleaner; when contact slips under lag, local intervention saves the grasp. Yet <strong>command age alone cannot tell whether local physics has drifted</strong> across unseen shapes. How should control authority be negotiated dynamically from contact state rather than fixed schedules?
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         03 / INTERACTIVE WALL-CLOCK ASYNC EXECUTION TIMELINE (Ora + SuperMimic)
+         ==================================================================== -->
+    <section class="section" id="simulator">
+      <div class="page-shell">
+        <div class="section-header">
+          <div class="section-header-text">
+            <span class="section-kicker">03 / Interactive Timing Explorer</span>
+            <h2 class="section-heading">Step inside an asynchronous manipulation gap</h2>
+            <p class="section-lead">
+              Switch across measured local VLA and live cloud API latency profiles to see <strong>how open-loop buffers empty right inside fragile fingertip regrip windows</strong>—and how a persistent local loop bridges the gap while issuing far fewer upstream requests.
             </p>
           </div>
         </div>
@@ -288,16 +453,16 @@
     </section>
 
     <!-- ====================================================================
-         03 / SYSTEM ARCHITECTURE & WHY IT WORKS
+         04 / METHOD: A MINIMAL INSTANTIATION & MECHANISTIC INSIGHTS
          ==================================================================== -->
-    <section class="section" id="architecture">
+    <section class="section section--tinted" id="architecture">
       <div class="page-shell">
         <div class="section-header">
           <div class="section-header-text">
-            <span class="section-kicker">03 / Architecture &amp; Contract</span>
+            <span class="section-kicker">04 / Method · A Minimal Instantiation</span>
             <h2 class="section-heading">Minimal actor, strict isolation, outcome-driven learning</h2>
             <p class="section-lead">
-              Rather than imitating nominal trajectories—which fails the instant contacts slip—Sys0.5 is trained end-to-end via vectorized Asymmetric PPO across 8,192 MJX environments (120.1M steps, cube-only) with zero imitation loss to upstream chunks.
+              To test whether the middle execution layer is genuinely learnable without touching the upstream model, we deliberately build the <strong>smallest credible probe</strong>: a 319k-parameter proprioceptive actor trained via Asymmetric PPO in simulated LEAP Hand reorientation with <strong>zero imitation loss toward upstream targets</strong>.
             </p>
           </div>
         </div>
@@ -306,26 +471,26 @@
           <article class="layer-card">
             <div class="layer-top">
               <span class="layer-tag">System 1 · Upstream</span>
-              <span class="layer-freq">0.5–3 Hz async</span>
+              <span class="layer-freq">Async chunks</span>
             </div>
             <h3>Black-Box Chunk Generator</h3>
             <p>
-              Any remote VLA, cloud robotics API, or local planner emitting joint-position chunks <em>A</em><sub>slow</sub> ∈ ℝ<sup><em>H</em><sub>c</sub>×16</sup> (<em>H</em><sub>c</sub> ∈ {12, 24}) over a single-in-flight queue with arbitrary jitter.
+              <strong>Any replaceable upstream planner, VLA, or cloud API</strong> emitting joint-position chunks through a single-in-flight queue under variable latency and jitter.
             </p>
             <div class="contract-pills">
               <span class="contract-pill">Pure joint targets</span>
-              <span class="contract-pill">Replaceable</span>
+              <span class="contract-pill">Frozen &amp; swappable</span>
             </div>
           </article>
 
           <article class="layer-card layer-card--featured">
             <div class="layer-top">
-              <span class="layer-tag">Sys0.5 · Sensorimotor Executor</span>
-              <span class="layer-freq">20 Hz · 0.07 ms</span>
+              <span class="layer-tag">Sys0.5 · Persistent Executor</span>
+              <span class="layer-freq">20 Hz · Sub-ms</span>
             </div>
             <h3>319k Model-External Policy</h3>
             <p>
-              2-layer dilated causal Conv1D (k=4, dilations 1, 4) over 16 frames (0.8 s) of proprioception + unclamped <code>actuator_force</code>, fused with a 12-step lookahead, remaining steps <em>r<sub>t</sub></em>, and snapshot age in a 2-layer MLP with full motor authority [−1, 1]<sup>16</sup>.
+              <strong>Compact causal Conv1D + MLP</strong> fusing a short window of live proprioception and unclamped servo effort with chunk lookahead, remaining steps, and snapshot age—retaining <strong>full motor authority</strong> to regrip across empty buffers.
             </p>
             <div class="contract-pills">
               <span class="contract-pill contract-pill--blocked">No Vision</span>
@@ -338,51 +503,51 @@
           <article class="layer-card">
             <div class="layer-top">
               <span class="layer-tag">System 0 · Actuation</span>
-              <span class="layer-freq">100 Hz physics</span>
+              <span class="layer-freq">Native servo</span>
             </div>
             <h3>16-DoF LEAP Hand Servo</h3>
             <p>
-              Native PD position servo law converts normalized commands into joint torques. Unclamped servo effort preserves pre-drop force cues even when clamped torque saturates on ~70% of steps.
+              <strong>Unclamped servo effort preserves pre-drop force cues</strong> even when physical current limits saturate across most manipulation steps.
             </p>
             <div class="contract-pills">
               <span class="contract-pill">actuator_force</span>
-              <span class="contract-pill">Full [−1, 1] authority</span>
+              <span class="contract-pill">Full authority</span>
             </div>
           </article>
         </div>
 
-        <!-- SuperMimic-style 3 Mechanistic Pillars -->
+        <!-- 3 Crisp Mechanistic Takeaways (De-densified prose + bold leads) -->
         <div class="insight-grid">
           <div class="insight-card">
             <div class="insight-stat">99.8%</div>
-            <h3>Drops concentrate in regrip windows</h3>
-            <p>Across 4.31M open-loop steps, low-support regrip windows occupy ~32.5% of rollout time yet account for 1,193 / 1,195 drops. On 500 matched snapshot pairs, identical impulses cause <strong>+13.73 pp</strong> more drops during regrip than during stable holds (<code>H0</code>).</p>
+            <h3>Drops concentrate in regrip transitions</h3>
+            <p><strong>Low-support fingertip regrips occupy roughly a third of rollout time yet cause almost every drop.</strong> Matched impulse counterfactuals confirm that identical disturbances are far deadlier mid-regrip than during stable holds.</p>
           </div>
           <div class="insight-card">
             <div class="insight-stat">5.8×</div>
-            <h3>Chunks act as spatial envelopes</h3>
-            <p>Under chunk time-shifts at 500 ms, Sys0.5 degrades 5.8× more flatly than Overwrite (−2.2 vs. −12.8 pp / 100 ms) and survives shuffling all 12 chunk steps (63.3%), yet drops under frame-0 locking—confirming it reads directional envelopes, not rigid clocks.</p>
+            <h3>Chunks act as spatial envelopes, not clocks</h3>
+            <p><strong>Sys0.5 degrades nearly six times more gently under time shifts</strong> and remains robust even when chunk steps are shuffled—yet falls sharply if locked to frame zero, showing it extracts directional guidance rather than rigid schedules.</p>
           </div>
           <div class="insight-card">
-            <div class="insight-stat">+21.1 pp</div>
-            <h3>20 Hz closed-loop bandwidth matters</h3>
-            <p>At 1000 ms latency, throttling both sensing and control from 20 Hz to 5 Hz drops Low Friction recovery by −21.1 pp and Strong Pulse by −12.2 pp. Both high-rate proprioception and high-rate control are required when lag meets slip.</p>
+            <div class="insight-stat">20 Hz</div>
+            <h3>Fast sensing and fast control are both needed</h3>
+            <p><strong>Throttling either sensing or control down to low frequency collapses high-lag slip recovery.</strong> Surviving severe friction drops and external impulses under long delays requires a full high-rate local closed loop.</p>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ====================================================================
-         04 / INTERACTIVE EMPIRICAL RESULTS EXPLORER (4 TABS)
+         05 / INTERACTIVE EMPIRICAL RESULTS EXPLORER (4 TABS)
          ==================================================================== -->
-    <section class="section section--tinted" id="results">
+    <section class="section" id="results">
       <div class="page-shell">
         <div class="section-header">
           <div class="section-header-text">
-            <span class="section-kicker">04 / Empirical Validation (H1)</span>
+            <span class="section-kicker">05 / Empirical Evidence (H1)</span>
             <h2 class="section-heading">Controlled sweeps, 16 real traces, external controls &amp; zero-shot shift</h2>
             <p class="section-lead">
-              Explore archived results across 3,665 A100 controlled arms (<code>E001C–H</code>), 192 L4 real-trace replay arms + 150 live cloud API calls (<code>E001I</code>), and 34,410 paired L4 external-controller episodes (<code>E001J</code>).
+              All detailed numbers live inside the interactive panels below—spanning <strong>synthetic delay sweeps</strong>, <strong>live cloud robotics APIs and compiled local VLAs</strong>, <strong>classical smoothers / admittance / online MPC</strong>, and <strong>zero-shot physical shifts</strong>.
             </p>
           </div>
         </div>
@@ -413,7 +578,7 @@
               </table>
             </div>
             <div class="table-footnote">
-              <strong>Note:</strong> 0 ms synchronous reference (<em>s</em>=12): 74.3% (Sys0.5) vs. 77.2 / 76.9 / 76.7 / 72.8 / 78.0% (Overwrite / A2C2-style / SPO-style / VLASH-style / TTAC-style*). *TTAC-style runs nominal-MJX alignment truncated to max(<em>H</em><sub>c</sub> − ⌈<em>d</em>/Δ<em>t</em>⌉, 0): strong under accurate physics before depletion (0–250 ms), but drops −20.0 pp under noisy low friction and collapses as jitter approaches <em>H</em><sub>c</sub>Δ<em>t</em>. Sys0.5 leads every rollout-free baseline across 250–1000 ms (+144.4% rel. at 1000 ms).
+              <strong>Takeaway:</strong> Nominal-model alignment (<code>TTAC-style*</code>) excels when physics is accurate before buffer depletion, yet collapses under noisy low friction or long jittered gaps. <strong>Sys0.5 leads every rollout-free baseline across 250–1000 ms</strong> and scales zero-retrain to <em>H</em><sub>c</sub>=24 at 1 s.
             </div>
           </div>
         </div>
@@ -449,7 +614,7 @@
             </div>
 
             <div class="table-footnote">
-              <strong>Replayed on NVIDIA L4</strong> (48 episodes × 3 core scenes, 30M seed <code>2203</code> Sys0.5). Local GPU baselines run full standard single-pass optimizations (<code>bf16 + SDPA + static KV + DDIM-16 + torch.compile(reduce-overhead)</code>): 3B–7B models hit L4's 300 GB/s memory-bandwidth floor near ~500 ms, while vendor-hosted Cloud APIs span 612–845 ms (PokeBot) to 1.15–3.59 s (Gemini). Click any row to inspect details.
+              <strong>Real latency replay:</strong> Even with full single-pass GPU optimization (<code>bf16 + SDPA + static KV + CUDA Graphs</code>), 3B–7B models hit edge memory-bandwidth floors around ~500 ms, while live production cloud APIs span 612–845 ms (PokeBot) to multi-second Gemini reasoning calls. Click any row to inspect paired metrics.
             </div>
           </div>
         </div>
@@ -458,7 +623,7 @@
         <div class="tab-panel" data-panel="external">
           <div class="poster-card">
             <div class="control-bar">
-              <span class="control-label">34,410 Paired L4 Episodes · 6 Scenes · Same Frozen 120M Seed 1107 Sys0.5</span>
+              <span class="control-label">Paired External Controller Benchmark (6 Scenes · Frozen 120M Sys0.5)</span>
               <span class="arxiv-tag">50 ms control tick budget</span>
             </div>
             <div class="table-wrap">
@@ -480,7 +645,7 @@
               </table>
             </div>
             <div class="table-footnote">
-              <code>VLA-RAIL</code> and torque-admittance <code>Compliant Impedance</code> slash action roughness 64%–75% and match Sys0.5 at 250 ms arrival-triggered execution, yet drop 13.5–17.8 pp at 500 ms and trail by +6.5 to +8.0 pp under <code>stride-12</code>. Online <code>Impedance-MPC</code> (<em>K</em>=16, <em>H</em>=3 timing) exceeds the 50 ms tick budget by 1.21× (M3) and 1.96× (L4). Unclipped offline A2C2 collapses to 20.4% under 16-DoF regrip covariate shift.
+              <strong>Why smoothing is not enough:</strong> Splines (<code>VLA-RAIL</code>) and compliant admittance produce remarkably smooth trajectories, yet <strong>a smoother can only interpolate stale targets—it cannot synthesize a multi-step regrip during slip</strong>. Meanwhile, online <code>Impedance-MPC</code> exceeds the 50 ms real-time tick budget.
             </div>
           </div>
         </div>
@@ -496,7 +661,7 @@
               </div>
               <span class="arxiv-tag">Cube-trained frozen checkpoint · Zero retraining</span>
             </div>
-            <div style="padding: 0.9rem 1.15rem 0.25rem; font-family: var(--font-serif); font-size: 1.08rem; color: var(--ink);" id="transfer-title"></div>
+            <div style="padding: 0.9rem 1.15rem 0.25rem; font-family: var(--font-serif); font-size: 1.08rem; font-weight: 600; color: var(--ink);" id="transfer-title"></div>
             <div class="table-wrap">
               <table class="data-table">
                 <thead>
@@ -521,23 +686,23 @@
             <img src="assets/fig2_sys05_decouple.png" alt="Figure 2: H1 latency sweep, real VLA and cloud API replay, and zero-shot object/hardware shift" loading="lazy" />
           </div>
           <div class="figure-caption">
-            <strong>Figure 2 — Independent execution across synthetic delays, measured model/API traces, and dynamics shifts.</strong> <strong>(a)</strong> Six-scene delay sweep (<em>H</em><sub>c</sub>=12 plus zero-retrain <em>H</em><sub>c</sub>=24 star). <strong>(b)</strong> Real VLA &amp; live cloud API replay under <code>stride-12</code>. <strong>(c)</strong> Zero-shot shift (500–1000 ms mean): unseen object morphologies vs. unmodeled actuator drift.
+            <strong>Figure 2 — Independent execution across delays, real latency traces, and physical shifts.</strong> <strong>(a)</strong> Controlled delay sweep. <strong>(b)</strong> Replayed local L4 policies and live cloud APIs under <code>stride-12</code>. <strong>(c)</strong> Zero-shot transfer across unseen object morphologies vs. unmodeled actuator wear, where model-based rollouts invert and collapse.
           </div>
         </div>
       </div>
     </section>
 
     <!-- ====================================================================
-         05 / FREQUENCY–CAPABILITY DECOUPLING (H2)
+         06 / FREQUENCY–CAPABILITY DECOUPLING (H2)
          ==================================================================== -->
-    <section class="section" id="decoupling">
+    <section class="section section--tinted" id="decoupling">
       <div class="page-shell">
         <div class="section-header">
           <div class="section-header-text">
-            <span class="section-kicker">05 / Frequency–Capability Decoupling (H2)</span>
+            <span class="section-kicker">06 / Frequency–Capability Decoupling (H2)</span>
             <h2 class="section-heading">Query less often—without giving up upstream intelligence</h2>
             <p class="section-lead">
-              Local persistence cuts reliance on high-frequency upstream queries, yet never turns Sys0.5 into a standalone task solver: keeping the 319k executor frozen, performance climbs monotonically whenever upstream policies get stronger.
+              <strong>Less frequent inference does not mean less reliance on upstream intelligence.</strong> Local execution lets the robot cut query cadence sharply while keeping a clean upward channel: whenever the upstream policy becomes stronger, the exact same frozen executor immediately performs better.
             </p>
           </div>
         </div>
@@ -547,7 +712,7 @@
             <div class="chart-card-head">
               <span class="kicker">Query Pacing · Stride-12 vs. Arrival-Triggered</span>
               <h3>Fewer requests, higher primary success</h3>
-              <p>Switching symmetrically to fixed <code>stride-12</code> cuts requests 45%–91.6% and resolves low-latency over-refresh.</p>
+              <p><strong>Letting chunks breathe</strong> cuts upstream calls dramatically and eliminates low-latency cursor-reset thrashing.</p>
             </div>
             <div class="chart-card-body">
               <div class="legend-inline" style="margin-bottom:0.55rem;">
@@ -563,7 +728,7 @@
             <div class="chart-card-head">
               <span class="kicker">Co-Scaling · 1000 ms Delay, Frozen Sys0.5</span>
               <h3>Stronger upstream policies scale monotonically</h3>
-              <p>Hover or click any upstream PPO checkpoint tier (54.1M → 201.2M) to inspect 3-scene 1 s performance.</p>
+              <p>Hover or click any upstream checkpoint tier to verify how <strong>the frozen executor amplifies upstream skill</strong>.</p>
             </div>
             <div class="chart-card-body">
               <div class="legend-inline" style="margin-bottom:0.55rem;">
@@ -584,23 +749,23 @@
             <img src="assets/fig3_sys05_coordination.png" alt="Figure 3: H2 stride-12 pacing, frozen upstream scaling, and H3 authority boundary" loading="lazy" />
           </div>
           <div class="figure-caption">
-            <strong>Figure 3 — Frequency–capability decoupling (H2) and authority boundary (H3).</strong> <strong>(a)</strong> At 250 ms, fixed <code>stride-12</code> cuts requests 45% and yields a +17.6 pp lead across 6/6 scenes. <strong>(b)</strong> Frozen Sys0.5 scales from 2.6% to 36.3% across four upstream checkpoints at 1000 ms (<em>H</em><sub>c</sub>=24). <strong>(c)</strong> A cube-calibrated linear <em>age rule</em> lifts low-latency Cube (+23.5 / +11.5 pp at 0 / 100 ms, −45% to −55% roughness) yet trails full Sys0.5 on held-out octagonal prism at 500–1000 ms (−7.8 / −6.7 pp; CIs cross 0).
+            <strong>Figure 3 — Decoupling cadence from capability (H2) and testing authority limits (H3).</strong> <strong>(a)</strong> Fixed <code>stride-12</code> cuts upstream queries nearly in half at 250 ms while lifting Sys0.5 clearly above baselines. <strong>(b)</strong> Frozen Sys0.5 climbs monotonically across progressively stronger upstream checkpoints at 1 s delay. <strong>(c)</strong> A cube-calibrated staleness rule improves low-latency Cube smoothness yet trails full authority on an unseen octagonal prism—highlighting state-dependent authority.
           </div>
         </div>
       </div>
     </section>
 
     <!-- ====================================================================
-         06 / COORDINATED AUTONOMY, HONEST BOUNDARIES & NEGATIVE RESULTS (H3)
+         07 / HONEST BOUNDARIES & NEGATIVE RESULTS (H3)
          ==================================================================== -->
-    <section class="section section--tinted" id="boundaries">
+    <section class="section" id="boundaries">
       <div class="page-shell">
         <div class="section-header">
           <div class="section-header-text">
-            <span class="section-kicker">06 / Boundaries &amp; Negative Results (H3)</span>
+            <span class="section-kicker">07 / Honest Boundaries &amp; Negative Results (H3)</span>
             <h2 class="section-heading">Where local autonomy stops—and what did not work</h2>
             <p class="section-lead">
-              We document failure regimes, trade-offs, and permanently pruned hypotheses explicitly rather than burying them. Knowing the edges of a compact goal-free executor is essential for Stage 2 scaling.
+              A minimal existence proof is most useful when its failure modes are laid bare. <strong>These boundaries directly motivate our open questions on bidirectional RUA contracts and Motor Scaling.</strong>
             </p>
           </div>
         </div>
@@ -610,7 +775,7 @@
             <span class="h-badge h-badge--stone">Stage 1 Scope</span>
             <h3>Simulation &amp; Frozen PPO Surrogate</h3>
             <p>
-              All closed-loop evaluations run in simulated JAX/MJX (<code>LeapCubeReorient</code>) with a frozen state-based PPO chunk surrogate; measured model and cloud API latency traces are replayed in simulation rather than live robot–API loops. Visual VLA integration and physical LEAP Hand validation are Stage 2 milestones.
+              <strong>Stage 1 isolates contact timing from visual perception</strong> in simulated JAX/MJX with a frozen state-based PPO chunk surrogate and replayed real latency traces. Plugging in visual VLAs and validating on a physical LEAP Hand are Stage 2 priorities.
             </p>
           </article>
 
@@ -618,23 +783,23 @@
             <span class="h-badge">Open Trade-Off</span>
             <h3>Multi-Object Stability vs. Task Progress</h3>
             <p>
-              Training a multi-object <code>Sys0.5-Generalist</code> from scratch raises survival across morphologies and drift to <strong>95%–99%</strong>, yet drops 500 ms drift success to <strong>11.1%</strong> vs. <strong>38.9%</strong> for cube-trained Sys0.5. Naive domain randomization induces cautious holding—motivating progress-aware curricula.
+              <strong>Broader training is not automatically better execution.</strong> Training a multi-object generalist from scratch drives survival close to ceiling, yet collapses task progress into overly cautious holding—motivating progress-aware motor curricula.
             </p>
           </article>
 
           <article class="boundary-card">
             <span class="h-badge">Horizon Limit</span>
-            <h3>Beyond 1 Second of Upstream Silence</h3>
+            <h3>Beyond One Second of Upstream Silence</h3>
             <p>
-              Above 1.15–3.59 s latency (live Gemini Flash-Lite &amp; Robotics ER 2 APIs), goal-blind Sys0.5 cannot independently infer or switch target orientations: primary success drops to 2.1%–16.0%, though it still sustains a strong <strong>79.9%–87.5%</strong> cube survival floor (+16 to +33 pp over baselines).
+              <strong>A goal-blind executor can keep an object alive, not invent new goals.</strong> Under multi-second cloud VLM latencies, Sys0.5 sustains a strong drop-prevention floor while task completion stalls—underscoring why upper and lower layers must stay cooperative.
             </p>
           </article>
 
           <article class="boundary-card">
             <span class="h-badge h-badge--sage">Pruned Directions</span>
-            <h3>What Failed Falsification Gates</h3>
+            <h3>Hypotheses That Failed Falsification</h3>
             <p>
-              We tested and pruned: offline MLP BC (collapsed to 0%–8% across 91,980 episodes), discrete 3-expert CIV routers (failed Gate 2 even with a privileged oracle, Δ = −0.002), binary <code>p99</code> gating (−9.8 to −11.7 pp vs. always-on), and zero-shot small VLMs for 3D axis ranking (chance accuracy 0.48–0.52 at 4–6 s).
+              We explicitly tested and pruned <strong>offline residual imitation</strong> (covariate-shift collapse on regrips), <strong>discrete multi-expert routing</strong> (failed even with a privileged oracle), <strong>binary gating</strong> (trailed always-on execution), and <strong>zero-shot small VLMs for 3D axis ranking</strong> (near-chance accuracy).
             </p>
           </article>
         </div>
@@ -645,21 +810,21 @@
             <img src="assets/fig_e001j_external_controls.png" alt="E001J paired comparison: delay sweep, 250 ms stride-12 pacing, and single-tick latency vs 50 ms budget" loading="lazy" />
           </div>
           <div class="figure-caption">
-            <strong>External controller &amp; real-time budget audit (<code>E001J</code>).</strong> Smoothing (<code>VLA-RAIL</code>) and torque admittance cut action roughness cleanly, while online <code>Impedance-MPC</code> exceeds the 50 ms tick budget; neither replaces learned closed-loop slip recovery across 500–1000 ms depletion gaps.
+            <strong>External control &amp; real-time budget audit (<code>E001J</code>).</strong> Smoothing and compliant admittance minimize roughness cleanly, while online MPC exceeds the 50 ms control tick budget; neither replaces learned closed-loop slip recovery across long depletion gaps.
           </div>
         </div>
       </div>
     </section>
 
     <!-- ====================================================================
-         07 / FAQ ACCORDION (SuperMimic inspired)
+         08 / FAQ ACCORDION (SuperMimic inspired)
          ==================================================================== -->
-    <section class="section" id="faq">
+    <section class="section section--tinted" id="faq">
       <div class="page-shell">
         <div class="section-header">
           <div class="section-header-text">
-            <span class="section-kicker">07 / Frequently Asked Questions</span>
-            <h2 class="section-heading">Design choices, fairness &amp; Stage 2 roadmap</h2>
+            <span class="section-kicker">08 / Frequently Asked Questions</span>
+            <h2 class="section-heading">Isolation guarantees, fairness &amp; what comes next</h2>
           </div>
           <div class="faq-toolbar" style="margin-bottom:0;">
             <button type="button" class="seg-btn" id="faq-toggle-all">Expand all</button>
@@ -669,51 +834,51 @@
         <div class="faq-list">
           <details class="faq-item" open>
             <summary>
-              <span>How do you guarantee Sys0.5 isn't secretly memorizing the task or reading the goal?</span>
+              <span>How do you guarantee Sys0.5 isn't secretly reading the goal or memorizing the task?</span>
               <span class="faq-plus">+</span>
             </summary>
             <div class="faq-body">
-              Two independent checks verify strict isolation. First, <code>NaN</code>-invariance unit tests inject <code>NaN</code> into <code>goal_quat</code> and all <code>privileged/*</code> observations at inference time and assert bit-exact unchanged actor outputs. Second, in the <code>H2</code> co-scaling probe with a weak 54.1M upstream checkpoint, frozen Sys0.5 drops to <strong>2.2%–2.6%</strong> success despite 84%–94% survival—confirming it genuinely relies on upstream guidance for task progress.
+              <strong>Two independent safeguards enforce strict isolation.</strong> First, automated <code>NaN</code>-invariance unit tests corrupt <code>goal_quat</code> and all privileged state fields at inference time and verify bit-exact unchanged outputs. Second, when paired with a weak early upstream checkpoint, the frozen executor holds the cube safely yet achieves virtually no task progress—confirming it amplifies genuine upstream intent rather than solving the task on its own.
             </div>
           </details>
 
           <details class="faq-item">
             <summary>
-              <span>Why compare against "-style" baselines instead of exact VLA implementations?</span>
+              <span>If cloud APIs and edge chips keep getting faster, why keep a separate Sys0.5 layer?</span>
               <span class="faq-plus">+</span>
             </summary>
             <div class="faq-body">
-              Stage 1 isolates the pure joint-target execution interface with a state PPO surrogate in MJX, whereas original RTC, TTAC, VLASH, and A2C2 papers target distinct visual VLA architectures or action spaces. We label them explicitly with <code>-style</code> to avoid overclaiming exact reproductions, match training budgets and seeds, and additionally benchmark unclipped faithful offline A2C2, 20/100 Hz VLA-RAIL, compliant impedance, and online MJX-Impedance-MPC in <code>E001J</code>. Faithful visual-VLA comparisons are slated for Stage 2.
+              <strong>We do not bet on networks staying slow.</strong> Even as inference speeds up, an independent physical layer remains valuable for two durable reasons: absorbing <strong>unpredictable tail jitter, abrupt friction shifts, and hardware wear</strong> locally at contact rate, and unlocking a <strong>parallel Motor Scaling axis</strong> so hardware-specific physical competence does not have to be relearned every time the upstream foundation model upgrades.
             </div>
           </details>
 
           <details class="faq-item">
             <summary>
-              <span>Are the local GPU VLA latency benchmarks strawman eager PyTorch numbers?</span>
+              <span>Why label baselines "-style" instead of claiming exact VLA reproductions?</span>
               <span class="faq-plus">+</span>
             </summary>
             <div class="faq-body">
-              No. In <code>E001I</code>, all five open-weight models on both NVIDIA A100 and NVIDIA L4 were compiled with standard single-pass optimizations (<code>bfloat16</code>, <code>DDIM-16</code>, PyTorch native <code>SDPA</code>, static KV cache, and <code>torch.compile(mode="reduce-overhead")</code> CUDA Graphs with zero fallbacks), accelerating local baselines by 2.0×–11.7×. Even fully optimized, 3B–7B autoregressive models hit L4's 300 GB/s memory-bandwidth floor at ~494–507 ms, and live vendor-hosted Cloud Robotics APIs run at 612–845 ms (PokeBot) and 1.15–3.59 s (Gemini).
+              Stage 1 isolates the pure joint-target interface in simulated MJX, whereas original RTC, TTAC, VLASH, and A2C2 systems target distinct visual VLA architectures. <strong>We use <code>-style</code> explicitly to stay honest about approximation scope</strong>, match training budgets and seeds, and pair them with faithful unclipped offline A2C2, trajectory smoothers, compliant admittance, and online MPC. End-to-end visual VLA benchmarks are planned for Stage 2.
             </div>
           </details>
 
           <details class="faq-item">
             <summary>
-              <span>Why does fixed stride-12 beat arrival-triggered querying and learned wakeup triggers?</span>
+              <span>Why did fixed stride-12 outperform both arrival-triggered querying and anomaly wakeup triggers?</span>
               <span class="faq-plus">+</span>
             </summary>
             <div class="faq-body">
-              At low latency (0–100 ms), arrival-triggered querying resets the chunk cursor every 1–3 ticks, interrupting Sys0.5's local slip stabilization (causing an over-refresh dip to 38.9% at 4–34 ms). Fixed <code>stride-12</code> lets each chunk breathe across a 0.6 s spatial envelope while slashing slow calls by 45%–91.6%. Equal-budget learned anomaly triggers (drop-risk and forecast-MSE monitors) trail fixed stride outside 3 s blackouts because Sys0.5 already absorbs transient slips locally.
+              At low latency, arrival-triggered querying constantly resets the chunk cursor, interrupting continuous local stabilization. <strong>Fixed <code>stride-12</code> lets the executor treat each chunk as a stable spatial envelope</strong> while cutting upstream calls sharply. Equal-budget anomaly triggers trailed fixed pacing because the local loop already absorbs transient physical slips—showing that upstream replanning should be triggered by <strong>intent completion or deadlock</strong>, not raw local surprise.
             </div>
           </details>
 
           <details class="faq-item">
             <summary>
-              <span>What is planned for Stage 2?</span>
+              <span>What are the main milestones for Stage 2?</span>
               <span class="faq-plus">+</span>
             </summary>
             <div class="faq-body">
-              Stage 2 focuses on three tracks: (1) plugging visual and VLA chunk policies behind the pure joint-target contract against faithful RTC, TTAC, and A2C2 baselines at matched latency and query budgets; (2) resolving the multi-object stability–progress trade-off via progress-aware motor curricula and learned state-dependent authority; and (3) deploying and validating Sys0.5 on a physical 16-DoF LEAP Hand under real network latency and external contact perturbations.
+              Stage 2 targets three concrete steps: <strong>(1) plugging real visual VLAs and RUA tool loops</strong> behind the pure joint-target contract; <strong>(2) solving the multi-object stability–progress trade-off</strong> with progress-aware motor curricula, state-dependent authority, and structured uplink execution receipts; and <strong>(3) validating on a physical 16-DoF LEAP Hand</strong> under real network jitter and external contact disturbances.
             </div>
           </details>
         </div>
@@ -721,16 +886,16 @@
     </section>
 
     <!-- ====================================================================
-         08 / CITATION & REPRODUCIBILITY
+         09 / CITATION
          ==================================================================== -->
-    <section class="section section--tinted" id="citation">
+    <section class="section" id="citation">
       <div class="page-shell">
         <div class="section-header">
           <div class="section-header-text">
-            <span class="section-kicker">08 / Citation</span>
+            <span class="section-kicker">09 / Citation</span>
             <h2 class="section-heading">Cite this work</h2>
             <p class="section-lead">
-              If you find Sys0.5 useful for asynchronous manipulation, sensorimotor control, or cloud-edge robotics benchmarks, please cite our preprint. Public JAX/MJX code release (MIT) is being finalized.
+              If Sys0.5 is useful for your work on asynchronous manipulation, Robot-Use Agents, or sensorimotor control, please cite our preprint. Public JAX/MJX code release (MIT) is being finalized.
             </p>
           </div>
         </div>
