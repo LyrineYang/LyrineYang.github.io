@@ -1,7 +1,7 @@
 /**
- * Interactive inline SVG concept diagrams + .nt-tip tooltip engine for
- * /blog/code-as-runtime-reference/. Matches the warm alabaster / ink /
- * terracotta / sage palette of /blog/sys05-execution-gap/.
+ * Minimalist, low-density interactive SVG schematics + .nt-tip tooltip engine for
+ * /blog/code-as-runtime-reference/. Designed for 2-second visual scannability with
+ * generous whitespace; deeper details live cleanly inside hover/click tooltips.
  */
 
 const C = {
@@ -10,16 +10,18 @@ const C = {
   muted: "#6b6760",
   faint: "#958f86",
   grid: "rgba(20, 20, 19, 0.08)",
-  axis: "rgba(20, 20, 19, 0.25)",
+  axis: "rgba(20, 20, 19, 0.22)",
   paper: "#faf9f5",
   card: "#f5f3ec",
   accent: "#b85a3a",
   accentBright: "#d97757",
-  accentSoft: "rgba(217, 119, 87, 0.14)",
+  accentSoft: "rgba(217, 119, 87, 0.13)",
   sage: "#586954",
-  sageSoft: "rgba(88, 105, 84, 0.14)",
+  sageSoft: "rgba(88, 105, 84, 0.13)",
   slate: "#5c6e78",
-  slateSoft: "rgba(92, 110, 120, 0.14)",
+  slateSoft: "rgba(92, 110, 120, 0.13)",
+  ochre: "#8c6d3f",
+  ochreSoft: "rgba(140, 109, 63, 0.13)",
 };
 
 function esc(str) {
@@ -161,839 +163,661 @@ export function createTooltipController() {
 }
 
 /* ============================================================================
- * 2. Interactive Hero: Delegating Decisions to Future Physical Evidence
+ * 2. Interactive Hero: Clean 3-Track Timeline (820 x 244, generous whitespace)
  * ============================================================================ */
 export function renderHeroDeferredDecision({ scenario, mode, lang }) {
   const isZh = lang === "zh";
-  const W = 860;
-  const H = 316;
-  const x0 = 166;
-  const x1 = 836;
+  const W = 820;
+  const H = 244;
+  const x0 = 148;
+  const x1 = 796;
   const plotW = x1 - x0;
-  const sx = (p) => x0 + p * plotW; // p in [0, 1]
+  const sx = (p) => x0 + p * plotW;
 
-  // Scenario definitions (phase windows along normalized execution progress 0..1)
   const SCENARIOS = {
     pickup: {
-      evStart: 0.14,
-      evEnd: 0.38,
-      evLabel: isZh ? "接近与抓持窗口（轻拿证据）" : "Approach & grasp evidence",
-      staticStart: 0.12,
-      staticEnd: 0.36,
-      cloudArr: 0.44,
-      runtimeAction: isZh ? "接近时降速 → 抬升确认后立刻沉默" : "Slow on approach → silent once lifted",
-      outcome: {
-        static: isZh
-          ? "固定时间窗在无滞后下勉强对准，但一旦抓取节奏微漂就会漏保或拖慢全程。"
-          : "Fixed window barely aligns nominally, then misses once grasp timing drifts.",
-        cloud: isZh
-          ? "等看到接近帧再问云端（~1.39s / 28 步往返），回复抵达时已经抓完或碰歪出发架。"
-          : "Polling the cloud mid-approach (~1.39 s / 28 ticks RTT) arrives after contact already happened.",
-        runtime: isZh
-          ? "出发前只编一次函数：接近期按公开观测降速，夹爪闭合抬升后自动撤除，其余阶段完全沉默。"
-          : "Compiled once before motion: slows on live approach signals, disengages once lifted, silent elsewhere.",
+      evA: 0.16,
+      evB: 0.38,
+      evLbl: isZh ? "接近抓持证据" : "Approach evidence",
+      stA: 0.13,
+      stB: 0.35,
+      cloudEnd: 0.45,
+      readout: {
+        static: isZh ? "固定时间窗容易因节奏漂移错开保护段。" : "Static window drifts off once grasp tempo shifts.",
+        cloud: isZh ? "云端 1.39s（~28 步）往返结束时，夹爪已经接触物体。" : "1.39 s (~28 tick) cloud RTT finishes after contact.",
+        runtime: isZh ? "出发前编译一次：接近时降速，抬起后立即保持沉默。" : "Compiled once: slows on approach, stays silent after lift.",
       },
-      statusBadge: {
-        static: isZh ? "节奏敏感 · 易错位" : "Fragile to timing drift",
-        cloud: isZh ? "28 步往返 · 错过窗口" : "28-tick RTT · missed window",
-        runtime: isZh ? "0 次中途轮询 · 抬升即退" : "0 mid-run calls · silent after lift",
+      badge: {
+        static: isZh ? "易错位" : "Timing drift",
+        cloud: isZh ? "错过窗口" : "Too late",
+        runtime: isZh ? "0 次中途轮询" : "0 mid-run calls",
       },
     },
     place: {
-      evStart: 0.62,
-      evEnd: 0.88,
-      evLabel: isZh ? "下降与逼近托盘窗口（轻放证据）" : "Descent & tray-approach evidence",
-      staticStart: 0.56,
-      staticEnd: 0.80,
-      cloudArr: 0.94,
-      runtimeAction: isZh ? "前段完全沉默 → 下降逼近时降速" : "Silent early → slow on descent evidence",
-      outcome: {
-        static: isZh
-          ? "出发前无法预知哪一帧开始下降，静态时间窗常提前或延后错开易碎接触段。"
-          : "Descent frame is unknown at t=0; static windows routinely miss the fragile placement phase.",
-        cloud: isZh
-          ? "观察到开始下降再跨网请求云端，等指令返回时瓶底已以原速撞击易碎托盘。"
-          : "Querying cloud once descent begins returns only after the bottle hits the fragile tray at full speed.",
-        runtime: isZh
-          ? "抓起与搬运阶段保持沉默不干扰冻结策略，监测到末端转为下降逼近桌面时即时柔和减速。"
-          : "Stays silent during grasp and carry, then gently modulates speed the tick live descent is detected.",
+      evA: 0.62,
+      evB: 0.86,
+      evLbl: isZh ? "下降接触证据" : "Descent evidence",
+      stA: 0.54,
+      stB: 0.76,
+      cloudEnd: 0.93,
+      readout: {
+        static: isZh ? "出发前无法预知哪一帧开始下降，时间窗常错位。" : "Descent frame is unknown at t₀; static windows misalign.",
+        cloud: isZh ? "发现下降再问云端，回复到达时瓶底已撞上易碎托盘。" : "Cloud reply arrives only after the bottle hits the tray.",
+        runtime: isZh ? "前段完全沉默，监测到下降逼近桌面时才平滑减速。" : "Silent early; modulates speed the tick descent begins.",
       },
-      statusBadge: {
-        static: isZh ? "起始帧漂移 · 错位" : "Phase shift mismatch",
-        cloud: isZh ? "指令过期 · 已触碰托盘" : "Stale reply · already contacted",
-        runtime: isZh ? "仅在下降段介入 · 其余沉默" : "Intervenes only on descent",
+      badge: {
+        static: isZh ? "阶段错位" : "Misaligned",
+        cloud: isZh ? "回复过期" : "Stale reply",
+        runtime: isZh ? "仅下降段介入" : "Descent only",
       },
     },
     lag: {
-      evStart: 0.42,
-      evEnd: 0.72,
-      evLabel: isZh ? "真实抬升/下降漂移 (+21~27 步)" : "Shifted phase window (+21–27 ticks)",
-      staticStart: 0.18,
-      staticEnd: 0.42,
-      cloudArr: 0.78,
-      runtimeAction: isZh ? "依据公开位移比补偿 · 接触前自动收手" : "Compensates free-space lag · stops before contact",
-      outcome: {
-        static: isZh
-          ? "未知执行器滞后把真实阶段推迟二十余步，标定好的固定时间窗与真实接触彻底错位。"
-          : "Unknown actuator lag delays true phases by 20+ ticks, completely desynchronizing fixed schedules.",
-        cloud: isZh
-          ? "滞后叠加云端 1.39s 往返延迟，远程反馈持续滞后于当前真实物理状态。"
-          : "Actuator lag compounds with 1.39 s cloud RTT, leaving remote commands perpetually behind reality.",
-        runtime: isZh
-          ? "不依赖绝对步号，只看公开位移/期望动作比与末端进度，自动跟随漂移后的真实物理阶段。"
-          : "Tracks public displacement ratio and live phase signals instead of step counts, tracking shifted physics.",
+      evA: 0.44,
+      evB: 0.72,
+      evLbl: isZh ? "滞后漂移窗口 (+25 步)" : "Lag-shifted window (+25 ticks)",
+      stA: 0.18,
+      stB: 0.40,
+      cloudEnd: 0.79,
+      readout: {
+        static: isZh ? "执行器滞后推迟了真实阶段，标定好的时间窗完全落空。" : "Actuator lag shifts phases past the fixed schedule.",
+        cloud: isZh ? "物理滞后叠加云端往返延迟，远程指令持续落后。" : "Actuator lag plus cloud RTT keeps commands behind reality.",
+        runtime: isZh ? "按公开位移比与进度触发，不绑死步号，自动跟随物理漂移。" : "Tracks public progress signals instead of step counts.",
       },
-      statusBadge: {
-        static: isZh ? "时间窗彻底错位" : "Timetable desynchronized",
-        cloud: isZh ? "延迟叠加 · 全线过期" : "Compounded lag · stale",
-        runtime: isZh ? "事件驱动 · 抗阶段漂移" : "Event-driven · tracks lag",
+      badge: {
+        static: isZh ? "彻底错位" : "Desynced",
+        cloud: isZh ? "双重滞后" : "Double lag",
+        runtime: isZh ? "抗阶段漂移" : "Tracks shift",
       },
     },
     contact: {
-      evStart: 0.56,
-      evEnd: 0.76,
-      evLabel: isZh ? "旋转尖峰 / 接触振荡征兆" : "Rotation spike / contact oscillation",
-      staticStart: 0.25,
-      staticEnd: 0.85,
-      cloudArr: 0.88,
-      runtimeAction: isZh ? "监测旋转突增 → 毫秒级证伪撤回 (1.0×)" : "Detects spin spike → instant rollback (1.0×)",
-      outcome: {
-        static: isZh
-          ? "固定增益放大无视细长物体接触风险，进入接触段后把瓶子直接碰倒。"
-          : "Unconditional gain amplification ignores contact geometry and knocks slender objects over.",
-        cloud: isZh
-          ? "接触失稳发生在几十毫秒内，云端模型还来不及看到报错帧，物体已经倾倒。"
-          : "Contact instability unfolds in tens of milliseconds — before a cloud query even finishes.",
-        runtime: isZh
-          ? "运行期监测到旋转角速度突增或振荡折返时，立即证伪撤回增益并交还原策略保安全。"
-          : "Immediately falsifies and rolls back intervention upon rotation spike or oscillation, preserving safety.",
+      evA: 0.56,
+      evB: 0.76,
+      evLbl: isZh ? "接触振荡征兆" : "Contact spike",
+      stA: 0.24,
+      stB: 0.84,
+      cloudEnd: 0.89,
+      readout: {
+        static: isZh ? "无保护固定增益在接触细长物体时继续放大，引发倾倒。" : "Blind gain keeps pushing during contact, tipping the bottle.",
+        cloud: isZh ? "几十毫秒内的失稳快于云端往返，来不及远程喊停。" : "Instability unfolds in milliseconds — too fast for cloud abort.",
+        runtime: isZh ? "监测到旋转突增或振荡时 20 Hz 即时证伪撤回，保住安全。" : "Rolls back immediately at 20 Hz upon rotation spike.",
       },
-      statusBadge: {
-        static: isZh ? "接触期反伤 · 倾倒" : "Contact damage · tip-over",
-        cloud: isZh ? "来不及撤回" : "Too slow to abort",
-        runtime: isZh ? "20 Hz 在线证伪回滚" : "20 Hz falsifiable rollback",
+      badge: {
+        static: isZh ? "接触反伤" : "Tip-over",
+        cloud: isZh ? "来不及撤回" : "Too slow",
+        runtime: isZh ? "即时证伪回滚" : "Instant rollback",
       },
     },
   };
 
   const sc = SCENARIOS[scenario] || SCENARIOS.place;
+  const evX0 = sx(sc.evA);
+  const evX1 = sx(sc.evB);
 
-  // Phase header segments along top
-  const phases = [
-    { a: 0.0, b: 0.14, label: isZh ? "t₀ 相同初帧" : "t₀ Same RGB" },
-    { a: 0.14, b: 0.38, label: isZh ? "伸手 / 抓持" : "Approach / Grasp" },
-    { a: 0.38, b: 0.62, label: isZh ? "抬升 / 搬运" : "Lift / Carry" },
-    { a: 0.62, b: 0.88, label: isZh ? "下降 / 接触" : "Descend / Contact" },
-    { a: 0.88, b: 1.0, label: isZh ? "结算" : "Finish" },
+  // Subtle top timeline ruler
+  const ticks = [
+    { p: 0.0, l: "t₀" },
+    { p: 0.25, l: isZh ? "接近" : "Approach" },
+    { p: 0.5, l: isZh ? "搬运" : "Carry" },
+    { p: 0.75, l: isZh ? "接触" : "Contact" },
+    { p: 1.0, l: isZh ? "结束" : "End" },
   ];
 
-  let phaseGrid = "";
-  phases.forEach((ph) => {
-    const xa = sx(ph.a);
-    const xb = sx(ph.b);
-    phaseGrid += `<line x1="${xa.toFixed(1)}" y1="40" x2="${xa.toFixed(1)}" y2="262" stroke="${C.grid}" stroke-width="1" />`;
-    phaseGrid += `<text x="${((xa + xb) / 2).toFixed(1)}" y="28" text-anchor="middle" class="svg-mono" font-size="9.5" fill="${C.muted}">${esc(ph.label)}</text>`;
-  });
+  const rulerSvg = ticks
+    .map(
+      (tk) => `
+      <line x1="${sx(tk.p).toFixed(1)}" y1="30" x2="${sx(tk.p).toFixed(1)}" y2="210" stroke="${C.grid}" />
+      <text x="${sx(tk.p).toFixed(1)}" y="20" text-anchor="${
+        tk.p === 0 ? "start" : tk.p === 1 ? "end" : "middle"
+      }" class="svg-mono" font-size="9.5" fill="${C.faint}">${esc(tk.l)}</text>`
+    )
+    .join("");
 
-  // Shaded deferred evidence window
-  const evX0 = sx(sc.evStart);
-  const evX1 = sx(sc.evEnd);
+  // Deferred evidence vertical band
   const evBand = `
-    <rect x="${evX0.toFixed(1)}" y="40" width="${(evX1 - evX0).toFixed(1)}" height="222" fill="${C.accentSoft}" />
-    <line x1="${evX0.toFixed(1)}" y1="40" x2="${evX0.toFixed(1)}" y2="262" stroke="${C.accent}" stroke-opacity="0.45" stroke-dasharray="3 3" />
-    <line x1="${evX1.toFixed(1)}" y1="40" x2="${evX1.toFixed(1)}" y2="262" stroke="${C.accent}" stroke-opacity="0.45" stroke-dasharray="3 3" />
-    <text x="${((evX0 + evX1) / 2).toFixed(1)}" y="54" text-anchor="middle" class="svg-mono" font-size="9.2" font-weight="600" fill="${C.accent}">${esc(sc.evLabel)}</text>
+    <rect x="${evX0.toFixed(1)}" y="30" width="${(evX1 - evX0).toFixed(1)}" height="180" fill="${C.accentSoft}" />
+    <text x="${((evX0 + evX1) / 2).toFixed(1)}" y="44" text-anchor="middle" class="svg-mono" font-size="9.5" font-weight="600" fill="${C.accent}">${esc(sc.evLbl)}</text>
   `;
 
-  // Track 1 (y=74..112): Upper General Model U
-  let upperSvg = "";
-  const uBoxX = sx(0.01);
-  const uBoxW = sx(0.13) - uBoxX;
-  upperSvg += `
-    <rect x="${uBoxX.toFixed(1)}" y="74" width="${uBoxW.toFixed(1)}" height="32" rx="5" fill="#ffffff" stroke="${C.ink}" stroke-width="1.4" />
-    <text x="${(uBoxX + uBoxW / 2).toFixed(1)}" y="94" text-anchor="middle" class="svg-mono" font-size="9.5" font-weight="600" fill="${C.ink}">${esc(isZh ? "读工单" : "Read log")}</text>
+  // Row 1 (y=68): Upper Model U
+  let upperRow = `
+    <rect x="${sx(0.0).toFixed(1)}" y="56" width="66" height="24" rx="12" fill="#ffffff" stroke="${C.ink}" stroke-width="1.3" />
+    <text x="${(sx(0.0) + 33).toFixed(1)}" y="71.5" text-anchor="middle" class="svg-mono" font-size="9.2" font-weight="600" fill="${C.ink}">${esc(isZh ? "读工单" : "Plan")}</text>
   `;
 
   if (mode === "runtime") {
-    const cx = sx(0.14);
-    upperSvg += `
-      <path d="M ${(uBoxX + uBoxW).toFixed(1)} 90 L ${cx.toFixed(1)} 90 L ${cx.toFixed(1)} 148" fill="none" stroke="${C.accent}" stroke-width="1.6" />
-      <polygon points="${cx.toFixed(1)},152 ${(cx - 4).toFixed(1)},145 ${(cx + 4).toFixed(1)},145" fill="${C.accent}" />
-      <text x="${(cx + 8).toFixed(1)}" y="85" class="svg-mono" font-size="9.2" font-weight="600" fill="${C.accent}">${esc(isZh ? "一次性下发 Runtime Reference 函数（之后无需轮询）" : "Ship Runtime Reference once (zero mid-run polling)")}</text>
+    const dropX = sx(0.13);
+    upperRow += `
+      <path d="M ${(sx(0.0) + 66).toFixed(1)} 68 L ${dropX.toFixed(1)} 68 L ${dropX.toFixed(1)} 114" fill="none" stroke="${C.accent}" stroke-width="1.5" />
+      <polygon points="${dropX.toFixed(1)},118 ${(dropX - 3.5).toFixed(1)},111 ${(dropX + 3.5).toFixed(1)},111" fill="${C.accent}" />
+      <text x="${(dropX + 10).toFixed(1)}" y="71" class="svg-mono" font-size="9.2" fill="${C.muted}">${esc(isZh ? "一次下发判断函数" : "Ship function once")}</text>
     `;
   } else if (mode === "cloud") {
-    const reqX = evX0;
-    const arrX = sx(sc.cloudArr);
-    upperSvg += `
-      <line x1="${reqX.toFixed(1)}" y1="210" x2="${reqX.toFixed(1)}" y2="92" stroke="${C.muted}" stroke-width="1.3" stroke-dasharray="3 2" />
-      <rect x="${reqX.toFixed(1)}" y="74" width="${Math.max(40, arrX - reqX).toFixed(1)}" height="32" rx="5" fill="rgba(184,90,58,0.16)" stroke="${C.accent}" stroke-dasharray="4 2" stroke-width="1.3" />
-      <text x="${((reqX + arrX) / 2).toFixed(1)}" y="94" text-anchor="middle" class="svg-mono" font-size="9.2" font-weight="600" fill="${C.accent}">${esc(isZh ? "~1.39s 云端往返 (28 步)" : "~1.39s RTT (28 ticks)")}</text>
-      <line x1="${arrX.toFixed(1)}" y1="106" x2="${arrX.toFixed(1)}" y2="206" stroke="${C.accent}" stroke-width="1.5" />
-      <circle cx="${arrX.toFixed(1)}" cy="212" r="4.5" fill="${C.accent}" />
-      <text x="${Math.min(x1 - 4, arrX - 6).toFixed(1)}" y="198" text-anchor="end" class="svg-mono" font-size="9" font-weight="600" fill="${C.accent}">${esc(isZh ? "回复过期" : "stale reply")}</text>
+    const arrX = sx(sc.cloudEnd);
+    upperRow += `
+      <line x1="${evX0.toFixed(1)}" y1="184" x2="${evX0.toFixed(1)}" y2="68" stroke="${C.muted}" stroke-dasharray="3 2" stroke-width="1.2" />
+      <rect x="${evX0.toFixed(1)}" y="56" width="${Math.max(46, arrX - evX0).toFixed(1)}" height="24" rx="12" fill="rgba(184,90,58,0.16)" stroke="${C.accent}" stroke-dasharray="3 2" stroke-width="1.2" />
+      <text x="${((evX0 + arrX) / 2).toFixed(1)}" y="71.5" text-anchor="middle" class="svg-mono" font-size="9.2" font-weight="600" fill="${C.accent}">1.39s RTT</text>
+      <line x1="${arrX.toFixed(1)}" y1="80" x2="${arrX.toFixed(1)}" y2="180" stroke="${C.accent}" stroke-width="1.5" />
+      <circle cx="${arrX.toFixed(1)}" cy="184" r="4.5" fill="${C.accent}" />
     `;
   } else {
-    upperSvg += `
-      <path d="M ${(uBoxX + uBoxW).toFixed(1)} 90 L ${sx(sc.staticStart).toFixed(1)} 90 L ${sx(sc.staticStart).toFixed(1)} 148" fill="none" stroke="${C.muted}" stroke-width="1.3" stroke-dasharray="3 2" />
-      <text x="${(uBoxX + uBoxW + 8).toFixed(1)}" y="84" class="svg-mono" font-size="9.2" fill="${C.muted}">${esc(isZh ? "提前写死固定时间窗 / 标量参数" : "Pre-commit static window / scalar")}</text>
+    upperRow += `
+      <line x1="${(sx(0.0) + 66).toFixed(1)}" y1="68" x2="${sx(sc.stA).toFixed(1)}" y2="68" stroke="${C.muted}" stroke-dasharray="3 3" stroke-width="1.2" />
+      <line x1="${sx(sc.stA).toFixed(1)}" y1="68" x2="${sx(sc.stA).toFixed(1)}" y2="116" stroke="${C.muted}" stroke-dasharray="3 3" stroke-width="1.2" />
     `;
   }
 
-  // Track 2 (y=152..186): Local Interface / Runtime Reference C
-  let midSvg = "";
+  // Row 2 (y=130): Runtime Ref C
+  let midRow = `<line x1="${x0}" y1="130" x2="${x1}" y2="130" stroke="${C.grid}" stroke-width="1.5" stroke-dasharray="4 4" />`;
   if (mode === "runtime") {
-    const preW = evX0 - x0;
-    const postX = evX1;
-    const postW = x1 - postX;
-    midSvg += `
-      <rect x="${x0}" y="152" width="${plotW}" height="34" rx="6" fill="#ffffff" stroke="${C.sage}" stroke-width="1.2" stroke-opacity="0.55" />
-      ${preW > 38 ? `<text x="${(x0 + preW / 2).toFixed(1)}" y="173" text-anchor="middle" class="svg-mono" font-size="9.2" fill="${C.sage}">${esc(isZh ? "沉默 (让 E 自主运行)" : "silent (let E run)")}</text>` : ""}
-      <rect x="${evX0.toFixed(1)}" y="152" width="${(evX1 - evX0).toFixed(1)}" height="34" rx="5" fill="${scenario === "contact" ? "rgba(88,105,84,0.22)" : "rgba(217,119,87,0.22)"}" stroke="${scenario === "contact" ? C.sage : C.accent}" stroke-width="1.6" />
-      <text x="${((evX0 + evX1) / 2).toFixed(1)}" y="173" text-anchor="middle" class="svg-mono" font-size="9.2" font-weight="600" fill="${scenario === "contact" ? C.sage : C.accent}">${esc(scenario === "contact" ? (isZh ? "证伪撤回 (1.0×)" : "rollback (1.0×)") : (isZh ? "20 Hz 条件介入" : "20 Hz intervene"))}</text>
-      ${postW > 60 ? `<text x="${(postX + postW / 2).toFixed(1)}" y="173" text-anchor="middle" class="svg-mono" font-size="9.2" fill="${C.sage}">${esc(isZh ? "自动退出 · 沉默" : "exit · silent")}</text>` : ""}
-      <line x1="${((evX0 + evX1) / 2).toFixed(1)}" y1="186" x2="${((evX0 + evX1) / 2).toFixed(1)}" y2="210" stroke="${scenario === "contact" ? C.sage : C.accent}" stroke-width="1.6" />
+    const isRoll = scenario === "contact";
+    const strokeCol = isRoll ? C.sage : C.accent;
+    const fillCol = isRoll ? C.sageSoft : C.accentSoft;
+    midRow = `
+      <line x1="${x0}" y1="130" x2="${x1}" y2="130" stroke="${C.sage}" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="4 4" />
+      ${evX0 - x0 > 62 ? `<text x="${((x0 + evX0) / 2).toFixed(1)}" y="123" text-anchor="middle" class="svg-mono" font-size="9" fill="${C.sage}">${esc(isZh ? "沉默" : "silent")}</text>` : ""}
+      ${x1 - evX1 > 62 ? `<text x="${((evX1 + x1) / 2).toFixed(1)}" y="123" text-anchor="middle" class="svg-mono" font-size="9" fill="${C.sage}">${esc(isZh ? "沉默" : "silent")}</text>` : ""}
+      <rect x="${evX0.toFixed(1)}" y="116" width="${(evX1 - evX0).toFixed(1)}" height="28" rx="14" fill="${fillCol}" stroke="${strokeCol}" stroke-width="1.6" />
+      <text x="${((evX0 + evX1) / 2).toFixed(1)}" y="133.5" text-anchor="middle" class="svg-mono" font-size="9.5" font-weight="700" fill="${strokeCol}">${esc(
+        isRoll ? (isZh ? "证伪撤回" : "Rollback") : (isZh ? "条件介入" : "Intervene")
+      )}</text>
+      <line x1="${((evX0 + evX1) / 2).toFixed(1)}" y1="144" x2="${((evX0 + evX1) / 2).toFixed(1)}" y2="178" stroke="${strokeCol}" stroke-width="1.5" />
+      <circle cx="${((evX0 + evX1) / 2).toFixed(1)}" cy="184" r="4" fill="${strokeCol}" />
     `;
   } else if (mode === "static") {
-    const stX0 = sx(sc.staticStart);
-    const stX1 = sx(sc.staticEnd);
-    midSvg += `
-      <rect x="${stX0.toFixed(1)}" y="152" width="${(stX1 - stX0).toFixed(1)}" height="34" rx="5" fill="rgba(20,20,19,0.08)" stroke="${C.ink}" stroke-dasharray="4 3" stroke-width="1.3" />
-      <text x="${((stX0 + stX1) / 2).toFixed(1)}" y="173" text-anchor="middle" class="svg-mono" font-size="9.2" fill="${C.ink}">${esc(isZh ? "硬编码开环干预" : "Blind static intervention")}</text>
+    const stX0 = sx(sc.stA);
+    const stX1 = sx(sc.stB);
+    midRow += `
+      <rect x="${stX0.toFixed(1)}" y="116" width="${(stX1 - stX0).toFixed(1)}" height="28" rx="14" fill="#ffffff" stroke="${C.ink}" stroke-dasharray="4 3" stroke-width="1.3" />
+      <text x="${((stX0 + stX1) / 2).toFixed(1)}" y="133.5" text-anchor="middle" class="svg-mono" font-size="9.2" fill="${C.ink}">${esc(isZh ? "静态开环段" : "Fixed window")}</text>
     `;
   } else {
-    midSvg += `
-      <rect x="${x0}" y="152" width="${plotW}" height="34" rx="6" fill="rgba(20,20,19,0.03)" stroke="${C.grid}" />
-      <text x="${((x0 + x1) / 2).toFixed(1)}" y="173" text-anchor="middle" class="svg-mono" font-size="9.5" fill="${C.faint}">${esc(isZh ? "无本地判断程序：每次变化都须等远端返回" : "No local runtime logic: waits on remote replies")}</text>
-    `;
+    midRow += `<text x="${((x0 + x1) / 2).toFixed(1)}" y="124" text-anchor="middle" class="svg-mono" font-size="9.2" fill="${C.faint}">${esc(isZh ? "无本地程序（等待云端）" : "no local logic")}</text>`;
   }
 
-  // Track 3 (y=212..248): Frozen Action Generation Layer E (20 Hz continuous wave)
-  const wavePts = [];
-  for (let i = 0; i <= 56; i++) {
-    const p = i / 56;
-    const x = sx(p);
-    const inEv = p >= sc.evStart && p <= sc.evEnd;
-    const amp = inEv && scenario === "contact" && mode !== "runtime" ? 11 : inEv ? 6.5 : 3.5;
-    const y = 230 + Math.sin(i * 1.1) * amp;
-    wavePts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+  // Row 3 (y=184): Frozen Policy E (clean continuous line with subtle wave)
+  const pts = [];
+  for (let i = 0; i <= 52; i++) {
+    const p = i / 52;
+    const inEv = p >= sc.evA && p <= sc.evB;
+    const amp = inEv && scenario === "contact" && mode !== "runtime" ? 8 : inEv ? 4.5 : 2.2;
+    pts.push(`${sx(p).toFixed(1)},${(184 + Math.sin(i * 1.15) * amp).toFixed(1)}`);
   }
 
   const svg = `
-    <svg class="poster-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Delegating Decisions Timeline">
-      ${phaseGrid}
+    <svg class="poster-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Deferred Physical Decisions">
+      ${rulerSvg}
       ${evBand}
 
-      <!-- Left Rail Labels -->
-      <text x="14" y="88" font-size="12" font-weight="600" fill="${C.ink}">${esc(isZh ? "上层大脑 U" : "Upper Brain U")}</text>
-      <text x="14" y="103" class="svg-mono" font-size="9.5" fill="${C.muted}">${esc(isZh ? "意图 / 工位规则" : "Intent & rules")}</text>
+      <text x="12" y="72" font-size="11.5" font-weight="600" fill="${C.ink}">${esc(isZh ? "上层大脑 U" : "Upper Model U")}</text>
+      <text x="12" y="134" font-size="11.5" font-weight="600" fill="${mode === "runtime" ? C.accent : C.body}">${esc(isZh ? "端侧参考 C" : "Runtime Ref C")}</text>
+      <text x="12" y="188" font-size="11.5" font-weight="600" fill="${C.ink}">${esc(isZh ? "冻结策略 E" : "Frozen Policy E")}</text>
 
-      <text x="14" y="166" font-size="12" font-weight="600" fill="${mode === "runtime" ? C.accent : C.body}">${esc(isZh ? "端侧接口 C" : "Edge Interface C")}</text>
-      <text x="14" y="181" class="svg-mono" font-size="9.5" fill="${C.muted}">${esc(isZh ? "Runtime Reference" : "Runtime Reference")}</text>
+      ${upperRow}
+      ${midRow}
 
-      <text x="14" y="227" font-size="12" font-weight="600" fill="${C.ink}">${esc(isZh ? "冻结动作层 E" : "Frozen Policy E")}</text>
-      <text x="14" y="242" class="svg-mono" font-size="9.5" fill="${C.muted}">${esc(isZh ? "20 Hz 连续先验" : "20 Hz motor prior")}</text>
+      <polyline points="${pts.join(" ")}" fill="none" stroke="${mode === "runtime" ? C.sage : C.ink}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
 
-      <line x1="14" y1="128" x2="${x1}" y2="128" stroke="${C.grid}" />
-      <line x1="14" y1="198" x2="${x1}" y2="198" stroke="${C.grid}" />
-
-      ${upperSvg}
-      ${midSvg}
-
-      <!-- Track 3 -->
-      <rect x="${x0}" y="212" width="${plotW}" height="36" rx="6" fill="#ffffff" stroke="${C.ink}" stroke-opacity="0.32" stroke-width="1.2" />
-      <polyline points="${wavePts.join(" ")}" fill="none" stroke="${mode === "runtime" ? C.sage : C.ink}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-
-      <!-- Bottom Legend -->
-      <g transform="translate(14, 290)">
-        <rect x="0" y="-9" width="13" height="10" rx="2" fill="${C.accentSoft}" stroke="${C.accent}" stroke-opacity="0.45" />
-        <text x="19" y="0" font-size="10.2" fill="${C.body}">${esc(isZh ? "后置物理证据出现窗口" : "Deferred physical evidence window")}</text>
-
-        <rect x="210" y="-9" width="13" height="10" rx="2" fill="#ffffff" stroke="${C.sage}" />
-        <text x="229" y="0" font-size="10.2" fill="${C.body}">${esc(isZh ? "默认沉默（不扰动原策略）" : "Silent by default")}</text>
-
-        <rect x="415" y="-9" width="13" height="10" rx="2" fill="rgba(217,119,87,0.22)" stroke="${C.accent}" />
-        <text x="434" y="0" font-size="10.2" fill="${C.body}">${esc(isZh ? "按公开证据条件介入 / 证伪撤回" : "Conditional intervention / rollback")}</text>
+      <g transform="translate(148, 230)">
+        <rect x="0" y="-8" width="12" height="9" rx="2" fill="${C.accentSoft}" stroke="${C.accent}" stroke-opacity="0.4" />
+        <text x="18" y="0" font-size="10" fill="${C.muted}">${esc(isZh ? "后置物理证据窗" : "Deferred evidence")}</text>
+        <line x1="158" y1="-3.5" x2="178" y2="-3.5" stroke="${C.sage}" stroke-dasharray="4 3" stroke-width="1.5" />
+        <text x="185" y="0" font-size="10" fill="${C.muted}">${esc(isZh ? "默认沉默" : "Silent by default")}</text>
+        <circle cx="305" cy="-3.5" r="4" fill="${C.accent}" />
+        <text x="315" y="0" font-size="10" fill="${C.muted}">${esc(isZh ? "现场介入 / 撤回" : "Intervene / rollback")}</text>
       </g>
     </svg>
   `;
 
-  const readout = `<span>${esc(sc.outcome[mode])}</span><span class="hero-readout-badge">${esc(sc.statusBadge[mode])}</span>`;
+  const readout = `<span>${esc(sc.readout[mode])}</span><span class="hero-readout-badge">${esc(sc.badge[mode])}</span>`;
   return { svg, readout };
 }
 
 /* ============================================================================
- * 3. Figure 1: Bottom-Up Capability Gaps (Tab A) & What Should Persist (Tab B)
+ * 3. Figure 1: Minimalist Gaps Flow (Tab A) & Clean Dot Matrix (Tab B)
  * ============================================================================ */
 export function renderFig1BottomUp(tips, { tab, lang }) {
   const isZh = lang === "zh";
-  const W = 840;
-  const H = 372;
+  const W = 820;
 
   if (tab === "persist") {
-    const items = [
+    const H = 258;
+    const cols = isZh
+      ? ["新位置 / 滞后", "意图翻转", "可审计修订", "跨代复用"]
+      : ["New Pose / Lag", "Intent Flip", "Auditable", "Cross-Gen"];
+    const cx = [364, 492, 620, 744];
+    const rows = [
       {
-        name: isZh ? "原始动作轨迹" : "Raw Trajectory",
-        cols: ["×", "×", "×", "×"],
-        note: isZh
-          ? "物体位置、桌面高度或执行器动力学一变，照抄历史关节轨迹立刻失配。"
-          : "Replaying recorded trajectories fails as soon as object pose, height, or dynamics shift.",
+        name: isZh ? "动作轨迹" : "Raw Trajectory",
+        v: [0, 0, 0, 0],
+        note: isZh ? "位置、高度或动力学一变，照抄轨迹立刻失效。" : "Breaks as soon as object pose or dynamics shift.",
       },
       {
-        name: isZh ? "固定标量参数" : "Fixed Scalar Params",
-        cols: ["△", "×", "△", "×"],
-        note: isZh
-          ? "速度系数或增益幅度会随滞后与细长物体几何漂移，易在接触期产生反伤。"
-          : "Fixed speed/gain scalars drift across lag and slender geometries, risking contact damage.",
+        name: isZh ? "固定标量参数" : "Fixed Scalar",
+        v: [1, 0, 1, 0],
+        note: isZh ? "速度/增益常数随滞后与几何漂移，接触期易反伤。" : "Fixed speed/gain drifts across lag and slender objects.",
       },
       {
-        name: isZh ? "自然语言提示" : "Natural Language Prompt",
-        cols: ["△", "△", "✓", "△"],
-        note: isZh
-          ? "紧凑动作策略未必听懂物理修饰词；在未见任务上还会干扰目标寻址。"
-          : "Compact policies often ignore physical manner words or lose target addressing on unseen tasks.",
+        name: isZh ? "自然语言提示" : "Language Prompt",
+        v: [1, 1, 2, 1],
+        note: isZh ? "紧凑策略未必响应物理修饰，且未见任务易干扰定位。" : "Compact policies miss physical modifiers or lose target addressing.",
       },
       {
-        name: isZh ? "单次判断结论" : "Single-Shot Conclusion",
-        cols: ["×", "×", "✓", "×"],
-        note: isZh
-          ? "昨天轻拿、今天轻放，缓存上一次的静态结论在条件翻转后大面积误伤。"
-          : "Caching yesterday's static answer collapses when intent or physical context flips.",
+        name: isZh ? "单次判断结论" : "Single-Shot Answer",
+        v: [0, 0, 2, 0],
+        note: isZh ? "缓存昨天“轻拿”的结论，今天“轻放”直接反向误伤。" : "Caching yesterday's conclusion breaks when intent flips.",
       },
       {
-        name: isZh ? "运行时参考代码 + 配对反例" : "Runtime Code + Paired Tests",
-        cols: ["✓", "✓", "✓", "✓"],
+        name: isZh ? "运行时代码 + 配对反例" : "Runtime Code + Tests",
+        v: [2, 2, 2, 2],
         ours: true,
-        note: isZh
-          ? "在新物理状态下重新读取公开信号再做决定；可被大模型阅读审计、局部手术并跨代退让退役。"
-          : "Re-evaluates live public signals under new conditions; auditable, locally editable, and cross-generation safe.",
+        note: isZh ? "换场景重新读取公开信号再做决定；可审计修订，并随系统变强退让退役。" : "Re-evaluates live signals under new physics; auditable and safe across upgrades.",
       },
     ];
 
-    const colHeaders = isZh
-      ? ["保存的对象", "新位置 / 滞后", "意图翻转", "可审计修订", "跨代复用"]
-      : ["Persisted Artifact", "New Pose / Lag", "Intent Flip", "Auditable", "Cross-Gen"];
-    const colXs = [22, 336, 466, 596, 726];
+    let svg = cols
+      .map((h, i) => `<text x="${cx[i]}" y="28" text-anchor="middle" class="svg-mono" font-size="10" font-weight="600" fill="${C.muted}">${esc(h)}</text>`)
+      .join("");
+    svg += `<line x1="20" y1="40" x2="800" y2="40" stroke="${C.axis}" />`;
 
-    let rowsSvg = `
-      <rect x="14" y="24" width="${W - 28}" height="34" rx="5" fill="${C.card}" stroke="${C.grid}" />
-      ${colHeaders
-        .map(
-          (h, i) =>
-            `<text x="${i === 0 ? colXs[i] + 10 : colXs[i]}" y="45" text-anchor="${
-              i === 0 ? "start" : "middle"
-            }" class="svg-mono" font-size="10.2" font-weight="600" fill="${C.muted}">${esc(h)}</text>`
-        )
-        .join("")}
-    `;
-
-    items.forEach((it, idx) => {
-      const y = 76 + idx * 54;
+    rows.forEach((r, idx) => {
+      const y = 68 + idx * 38;
       const tipId = tips.register({
-        title: it.name,
+        title: r.name,
         pinLabel: isZh ? "已锁定" : "PINNED",
-        rows: colHeaders.slice(1).map((h, ci) => ({
+        rows: cols.map((h, ci) => ({
           k: h,
-          v: it.cols[ci] === "✓" ? (isZh ? "支持" : "Yes") : it.cols[ci] === "△" ? (isZh ? "有限" : "Partial") : isZh ? "失效" : "Breaks",
-          accent: Boolean(it.ours),
+          v: r.v[ci] === 2 ? (isZh ? "支持" : "Strong") : r.v[ci] === 1 ? (isZh ? "有限" : "Partial") : isZh ? "失效" : "Fails",
+          accent: Boolean(r.ours),
         })),
-        note: it.note,
+        note: r.note,
       });
 
-      rowsSvg += `
+      svg += `
         <g class="svg-hit" data-tip="${tipId}">
-          <rect x="14" y="${y}" width="${W - 28}" height="44" rx="6" fill="${
-        it.ours ? "rgba(184,90,58,0.085)" : "#ffffff"
-      }" stroke="${it.ours ? C.accent : C.grid}" stroke-width="${it.ours ? 1.5 : 1}" />
-          <text x="32" y="${y + 26}" font-size="12" font-weight="${it.ours ? 700 : 500}" fill="${
-        it.ours ? C.accent : C.ink
-      }">${esc(it.name)}</text>
-          ${it.cols
-            .map((sym, ci) => {
-              const cx = colXs[ci + 1];
-              const fill = sym === "✓" ? C.sage : sym === "△" ? C.slate : C.accent;
-              const bg = sym === "✓" ? C.sageSoft : sym === "△" ? C.slateSoft : C.accentSoft;
-              return `
-                <circle cx="${cx}" cy="${y + 22}" r="12" fill="${bg}" />
-                <text x="${cx}" y="${y + 26}" text-anchor="middle" class="svg-mono" font-size="12" font-weight="700" fill="${fill}">${sym}</text>
-              `;
+          ${r.ours ? `<rect x="16" y="${y - 19}" width="788" height="36" rx="6" fill="${C.accentSoft}" />` : `<rect x="16" y="${y - 19}" width="788" height="36" fill="transparent" />`}
+          <text x="28" y="${y + 4}" font-size="12" font-weight="${r.ours ? 700 : 500}" fill="${r.ours ? C.accent : C.ink}">${esc(r.name)}</text>
+          ${r.v
+            .map((val, ci) => {
+              const x = cx[ci];
+              if (val === 2) return `<circle cx="${x}" cy="${y}" r="6.5" fill="${r.ours ? C.accent : C.sage}" />`;
+              if (val === 1) return `<circle cx="${x}" cy="${y}" r="5.5" fill="${C.slateSoft}" stroke="${C.slate}" stroke-width="1.6" />`;
+              return `<circle cx="${x}" cy="${y}" r="5" fill="#ffffff" stroke="${C.faint}" stroke-width="1.4" />`;
             })
             .join("")}
+          ${idx < rows.length - 1 ? `<line x1="20" y1="${y + 19}" x2="800" y2="${y + 19}" stroke="${C.grid}" />` : ""}
         </g>
       `;
     });
 
-    return `<svg class="poster-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="What Should Persist Matrix">
-      ${rowsSvg}
-    </svg>`;
+    // Minimal legend
+    svg += `
+      <g transform="translate(28, 246)">
+        <circle cx="5" cy="-3.5" r="5" fill="${C.accent}" />
+        <text x="16" y="0" font-size="9.8" fill="${C.muted}">${esc(isZh ? "稳健支持" : "Robust")}</text>
+        <circle cx="102" cy="-3.5" r="4.5" fill="${C.slateSoft}" stroke="${C.slate}" stroke-width="1.4" />
+        <text x="113" y="0" font-size="9.8" fill="${C.muted}">${esc(isZh ? "有限" : "Partial")}</text>
+        <circle cx="176" cy="-3.5" r="4.5" fill="#ffffff" stroke="${C.faint}" stroke-width="1.3" />
+        <text x="187" y="0" font-size="9.8" fill="${C.muted}">${esc(isZh ? "易失效" : "Breaks")}</text>
+      </g>
+    `;
+
+    return `<svg class="poster-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Persistence Comparison">${svg}</svg>`;
   }
 
-  // Tab A: Bottom-Up Three Capability Gaps Schematic
-  const cards = [
+  // Tab A: Clean 3-Stage Bottom-Up Pipeline (820 x 244, ultra airy)
+  const H = 244;
+  const gaps = [
     {
       x: 20,
-      accent: C.slate,
-      bg: C.slateSoft,
-      tag: "GAP 01",
+      color: C.slate,
+      soft: C.slateSoft,
+      num: "01",
       title: isZh ? "可调用性缺口" : "Addressing Gap",
-      symptomLines: isZh
-        ? ["换说法或拆句就失败，", "规范表达或多次采样能做"]
-        : ["Fails on paraphrase/subtasks;", "works with canonical prompts"],
-      codeLines: isZh
-        ? ["意图规范化编译 ·", "架构感知多分支采样"]
-        : ["Canonical intent compilation", "Flow multi-branch sampling"],
-      stopRule: isZh ? "规范模板已稳定时停止加复杂度" : "Stop once templates stabilize",
+      short: isZh ? "策略会做，但调不出来" : "Skill exists, prompt misses",
+      pill: isZh ? "规范编译 · 多分支采样" : "Canonicalize & sample",
       note: isZh
-        ? "三尺度诊断：扩尺（0.45B → 3B/7B）改善了表层改写，但拆分子句仍易击穿紧凑策略条件流形；多分支潜能仅存在于流匹配头而非确定性回归头。"
-        : "3-scale audit: scaling (0.45B → 3B/7B) improves lexical paraphrasing, yet subtask splitting still collapses compact policies; multi-branch headroom exists on flow heads, not deterministic L1 heads.",
+        ? "0.45B→7B 扩尺改善了表层同义改写，但拆分子句仍易击穿紧凑策略；多分支采样余量取决于流匹配解码头而非单纯参数量。"
+        : "Scaling 0.45B→7B helps lexical paraphrasing, yet subtask splits still break compact policies; multi-branch headroom belongs to flow heads, not L1 regression.",
     },
     {
-      x: 294,
-      accent: C.accent,
-      bg: C.accentSoft,
-      tag: "GAP 02 · CORE FOCUS",
+      x: 288,
+      color: C.accent,
+      soft: C.accentSoft,
+      num: "02 · CORE",
       title: isZh ? "缺失计算缺口" : "Computation Gap",
-      symptomLines: isZh
-        ? ["会做局部动作，", "缺阶段记忆与接触判断"]
-        : ["Local motor skill exists;", "lacks memory & contact checks"],
-      codeLines: isZh
-        ? ["运行时状态机 · 20 Hz", "接触回滚与主动试探"]
-        : ["Stateful memory · 20 Hz", "contact rollback & probing"],
-      stopRule: isZh ? "新证据不改决策时停止增加" : "Stop when evidence won't flip action",
+      short: isZh ? "缺阶段记忆与接触判断" : "Lacks state & contact logic",
+      pill: isZh ? "Runtime Reference 主场" : "Runtime Reference core",
       note: isZh
-        ? "Code as Runtime Reference 的主场：上层把缺失的条件逻辑、阶段切换、接触证伪与最小上报编成轻量本地程序，填补大模型慢周期与冻结策略无状态之间的空白。"
-        : "Primary domain of Code as Runtime Reference: compiles missing phase logic, contact falsification, and active probing into sub-ms local code.",
+        ? "扩尺到 3B/7B 仍不自动解锁“放慢速度/保持直立”；由端侧代码补足状态机、20 Hz 接触证伪回滚与主动试探。"
+        : "Even 3B/7B models ignore physical manner modifiers; local runtime code supplies stateful memory, 20 Hz contact rollback, and active probing.",
     },
     {
-      x: 568,
-      accent: C.sage,
-      bg: C.sageSoft,
-      tag: "GAP 03",
+      x: 556,
+      color: C.sage,
+      soft: C.sageSoft,
+      num: "03",
       title: isZh ? "动作支撑缺口" : "Support Gap",
-      symptomLines: isZh
-        ? ["给对目标与反馈仍落出", "底层连续动作分布"]
-        : ["Required motion lies outside", "the base policy's support"],
-      codeLines: isZh
-        ? ["诚实标定能力硬边界 ·", "早停止损并上报重规划"]
-        : ["Calibrate hard boundaries;", "halt early & escalate"],
-      stopRule: isZh ? "触及流形上限时交回重规划" : "Hand off to replanner / upgrade",
+      short: isZh ? "落出底层运动分布" : "Outside policy manifold",
+      pill: isZh ? "诚实止损 · 上报重规划" : "Halt & escalate honestly",
       note: isZh
-        ? "例如大幅空间偏移或强跨轴耦合：接口的价值不是盲目硬推造假，而是尽快证伪、大幅压低重复撞墙次数并带着因果证据请求上层重规划。"
-        : "For severe pose shifts or out-of-support motions, an honest interface halts early and cuts repeated collisions instead of forcing unsafe actions.",
+        ? "大幅位姿偏移或强跨轴耦合超出底层动作支撑；接口应当早停减少撞墙，并带着客观证据交回上层重规划。"
+        : "Severe pose shifts lie outside base motion support; an honest interface halts early and escalates causal evidence instead of forcing unsafe motion.",
     },
   ];
 
-  // Top flow banner: Barrel Effect
   let svg = `
-    <rect x="20" y="18" width="800" height="58" rx="7" fill="${C.card}" stroke="${C.grid}" />
-    <text x="38" y="40" class="svg-mono" font-size="9.5" font-weight="600" fill="${C.accent}">${esc(
-      isZh ? "BOTTOM-UP FLIP · 木桶效应" : "BOTTOM-UP FLIP · THE BARREL EFFECT"
-    )}</text>
-    <text x="38" y="60" font-size="11.5" fill="${C.ink}">${esc(
-      isZh
-        ? "指导的价值不取决于上层说了多少，而取决于冻结动作层 E 能把多少转化为真实物理行为 → 按缺口补齐缺失计算"
-        : "Guidance value depends on what frozen layer E can execute, not just upper-model IQ → program the missing computation"
+    <text x="20" y="24" class="svg-mono" font-size="9.8" font-weight="600" fill="${C.muted}">${esc(
+      isZh ? "BOTTOM-UP 诊断：先把冻结动作层 E 的失败拆成三类，再决定代码补什么" : "BOTTOM-UP DIAGNOSIS: SEPARATE FROZEN POLICY FAILURES BEFORE WRITING CODE"
     )}</text>
   `;
 
-  cards.forEach((card) => {
+  gaps.forEach((g, i) => {
     const tipId = tips.register({
-      title: card.title,
+      title: g.title,
       pinLabel: isZh ? "已锁定" : "PINNED",
       rows: [
-        { k: isZh ? "典型表现" : "Symptom", v: card.symptomLines.join(" ") },
-        { k: isZh ? "代码职责" : "Code Role", v: card.codeLines.join(" · "), accent: card.accent === C.accent },
-        { k: isZh ? "克制边界" : "Stop Rule", v: card.stopRule },
+        { k: isZh ? "端侧现状" : "Symptom", v: g.short },
+        { k: isZh ? "接口职责" : "Code Role", v: g.pill, accent: i === 1 },
       ],
-      note: card.note,
+      note: g.note,
     });
 
     svg += `
       <g class="svg-hit" data-tip="${tipId}">
-        <line x1="${card.x + 126}" y1="76" x2="${card.x + 126}" y2="100" stroke="${card.accent}" stroke-width="1.4" stroke-dasharray="3 2" />
-        <polygon points="${card.x + 126},104 ${card.x + 122},97 ${card.x + 130},97" fill="${card.accent}" />
-        <rect x="${card.x}" y="106" width="252" height="244" rx="8" fill="#ffffff" stroke="${card.accent}" stroke-width="${
-      card.accent === C.accent ? 1.7 : 1.2
-    }" />
-        <rect x="${card.x}" y="106" width="252" height="30" rx="8" fill="${card.bg}" />
-        <text x="${card.x + 14}" y="125" class="svg-mono" font-size="9.5" font-weight="700" fill="${card.accent}">${esc(card.tag)}</text>
-        <text x="${card.x + 14}" y="162" font-size="14.5" font-weight="700" fill="${C.ink}">${esc(card.title)}</text>
-
-        <text x="${card.x + 14}" y="188" class="svg-mono" font-size="9" fill="${C.faint}">${esc(isZh ? "端侧现象" : "EDGE SYMPTOM")}</text>
-        <text x="${card.x + 14}" y="206" font-size="10.8" fill="${C.body}">${esc(card.symptomLines[0])}</text>
-        <text x="${card.x + 14}" y="222" font-size="10.8" fill="${C.body}">${esc(card.symptomLines[1])}</text>
-
-        <line x1="${card.x + 14}" y1="238" x2="${card.x + 238}" y2="238" stroke="${C.grid}" />
-
-        <text x="${card.x + 14}" y="256" class="svg-mono" font-size="9" fill="${card.accent}">${esc(isZh ? "代码补充的计算" : "MISSING COMPUTATION")}</text>
-        <text x="${card.x + 14}" y="274" font-size="10.8" font-weight="600" fill="${C.ink}">${esc(card.codeLines[0])}</text>
-        <text x="${card.x + 14}" y="290" font-size="10.8" font-weight="600" fill="${C.ink}">${esc(card.codeLines[1])}</text>
-
-        <rect x="${card.x + 12}" y="308" width="228" height="30" rx="5" fill="${C.card}" />
-        <text x="${card.x + 22}" y="327" class="svg-mono" font-size="9" fill="${C.muted}">${esc(card.stopRule)}</text>
+        <rect x="${g.x}" y="44" width="244" height="148" rx="8" fill="#ffffff" stroke="${g.color}" stroke-width="${i === 1 ? 1.8 : 1.2}" />
+        <line x1="${g.x + 16}" y1="44" x2="${g.x + 228}" y2="44" stroke="${g.color}" stroke-width="3" />
+        <text x="${g.x + 18}" y="70" class="svg-mono" font-size="9.5" font-weight="700" fill="${g.color}">${esc(g.num)}</text>
+        <text x="${g.x + 18}" y="98" font-size="15" font-weight="700" fill="${C.ink}">${esc(g.title)}</text>
+        <text x="${g.x + 18}" y="124" font-size="11.2" fill="${C.muted}">${esc(g.short)}</text>
+        <rect x="${g.x + 18}" y="144" width="208" height="30" rx="15" fill="${g.soft}" />
+        <text x="${g.x + 122}" y="163" text-anchor="middle" class="svg-mono" font-size="10" font-weight="600" fill="${g.color}">${esc(g.pill)}</text>
       </g>
     `;
+
+    if (i < 2) {
+      const ax = g.x + 248;
+      svg += `<text x="${ax + 8}" y="122" text-anchor="middle" class="svg-mono" font-size="13" fill="${C.faint}">→</text>`;
+    }
   });
+
+  svg += `
+    <text x="20" y="222" class="svg-mono" font-size="10" fill="${C.muted}">${esc(
+      isZh ? "设计准则：哪里是端侧的计算短板，就在哪里补代码（悬浮各卡片查看三尺度与微调边界）。" : "Rule: program only the missing computation (hover each card for 3-scale & fine-tuning bounds)."
+    )}</text>
+  `;
 
   return `<svg class="poster-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Bottom-Up Capability Gaps">${svg}</svg>`;
 }
 
 /* ============================================================================
- * 4. Figure 2: Dynamic Value of Experience (Tab A: U0->U1, Tab B: E0->E1)
+ * 4. Figure 2: Dynamic Value of Experience (Clean 820 x 272)
  * ============================================================================ */
 export function renderFig2DynamicValue(tips, { tab, lang }) {
   const isZh = lang === "zh";
-  const W = 840;
-  const H = 376;
+  const W = 820;
+  const H = 272;
 
   if (tab === "backbone") {
-    // Tab B: Same-backbone upgrade E0 (pi0.5 memoryless) -> E1 (MME-VLA native memory)
-    const leftTip = tips.register({
-      title: isZh ? "模块化代码 + 活回归测试 T_reg" : "Modular Runtime Code + Living Tests",
+    const modTip = tips.register({
+      title: isZh ? "模块化代码 + 反例回归测试" : "Modular Code + Regression Suite",
       pinLabel: isZh ? "已锁定" : "PINNED",
       rows: [
-        { k: "C_mem (记忆状态机)", v: isZh ? "E₀ 保留 → E₁ 自动退役 (RETIRE)" : "Keep on E₀ → Auto-retire on E₁", accent: true },
-        { k: "C_phys (20 Hz 物理护栏)", v: isZh ? "E₀ 与 E₁ 均保留 (KEEP)" : "Keep on both E₀ and E₁" },
-        { k: isZh ? "额外重训代价" : "Retraining cost", v: isZh ? "零权重更新 · 逐条留一重放" : "Zero retraining · leave-one-out replay" },
+        { k: "C_mem", v: isZh ? "E₁ 已原生具备记忆 → 自动退役" : "Absorbed by E₁ → Retired", accent: true },
+        { k: "C_phys", v: isZh ? "接触扰动仍需保护 → 保留" : "Still protects contact → Kept" },
       ],
       note: isZh
-        ? "同一套活反例回归测试在底座升级后客观区分哪些外置逻辑已被底座吸收、哪些跨代物理护栏仍不可替代。"
-        : "The same living regression suite separates obsolete cognitive scaffolding from still-vital high-frequency physical guards without retraining.",
+        ? "在验证集反例测试上逐条留一重放，零重训即可精准剥离冗余模块、留住跨代有效的物理护栏。"
+        : "Leave-one-out replay on the regression suite retires redundant modules with zero retraining.",
     });
 
-    const rightTip = tips.register({
-      title: isZh ? "非代码黑盒基线（GBDT / MLP）" : "Monolithic Non-Code Black Box (GBDT / MLP)",
+    const bbTip = tips.register({
+      title: isZh ? "耦合黑盒分类器 (GBDT / MLP)" : "Entangled Black Box (GBDT / MLP)",
       pinLabel: isZh ? "已锁定" : "PINNED",
       rows: [
-        { k: isZh ? "选项 A · 全开迁移" : "Option A · All-On", v: isZh ? "过时记忆逻辑干扰 E₁" : "Obsolete memory logic hurts E₁", accent: true },
-        { k: isZh ? "选项 B · 全关移除" : "Option B · All-Off", v: isZh ? "连带丢掉高频物理护栏" : "Loses physical protection too", accent: true },
-        { k: isZh ? "解法代价" : "Only fix", v: isZh ? "在新底座上重新采轨迹重训" : "Re-collect data & retrain on E₁" },
+        { k: isZh ? "全开" : "All-On", v: isZh ? "过时记忆逻辑干扰强底座" : "Stale memory interferes with E₁", accent: true },
+        { k: isZh ? "全关" : "All-Off", v: isZh ? "连带失去高频物理护栏" : "Loses physical protection", accent: true },
       ],
       note: isZh
-        ? "静态分布上非代码分类器可能很有竞争力；跨底座升级时的结构性全开/全关陷阱，才是模块化代码不可替代的深层原因。"
-        : "Competitive on a stationary policy, yet entangled parameters force an all-on/all-off trap across backbone upgrades.",
+        ? "黑盒参数把不同职责混在一起，底座升级后不重新采数据重训就只能全开或全关。"
+        : "Coupled weights cannot separate obsolete memory rules from physical guards without retraining.",
     });
 
-    return `<svg class="poster-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Same-Backbone Experience Retirement">
-      <!-- Top Backbone Upgrade Banner -->
-      <rect x="20" y="16" width="352" height="44" rx="6" fill="${C.card}" stroke="${C.grid}" />
-      <text x="196" y="34" text-anchor="middle" class="svg-mono" font-size="9.5" fill="${C.muted}">E₀ · BASE BACKBONE</text>
-      <text x="196" y="50" text-anchor="middle" font-size="11.5" font-weight="600" fill="${C.ink}">${esc(isZh ? "无记忆冻结底座 (pi0.5)" : "Memoryless Frozen Policy (pi0.5)")}</text>
+    return `<svg class="poster-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Backbone Upgrade Retirement">
+      <!-- Clean Header -->
+      <text x="20" y="24" class="svg-mono" font-size="10" font-weight="600" fill="${C.muted}">${esc(
+        isZh ? "同家族底座升级：无记忆 pi0.5 (E₀)  →  原生记忆 MME-VLA (E₁)" : "SAME-FAMILY UPGRADE: MEMORYLESS pi0.5 (E₀)  →  NATIVE-MEMORY MME-VLA (E₁)"
+      )}</text>
 
-      <line x1="382" y1="38" x2="454" y2="38" stroke="${C.accent}" stroke-width="1.8" />
-      <polygon points="458,38 450,33.5 450,42.5" fill="${C.accent}" />
-      <text x="418" y="30" text-anchor="middle" class="svg-mono" font-size="9" font-weight="600" fill="${C.accent}">${esc(isZh ? "底座升级" : "Upgrade")}</text>
+      <!-- Row 1: Modular Code + Regression Suite -->
+      <g class="svg-hit" data-tip="${modTip}">
+        <rect x="20" y="44" width="780" height="94" rx="8" fill="#ffffff" stroke="${C.sage}" stroke-width="1.4" />
+        <text x="38" y="72" font-size="13" font-weight="700" fill="${C.ink}">${esc(isZh ? "模块化运行时代码" : "Modular Runtime Code")}</text>
+        <text x="38" y="94" class="svg-mono" font-size="9.8" fill="${C.sage}">${esc(isZh ? "回归测试逐条重放 · 零重训" : "Per-module test replay")}</text>
 
-      <rect x="468" y="16" width="352" height="44" rx="6" fill="${C.sageSoft}" stroke="${C.sage}" stroke-width="1.3" />
-      <text x="644" y="34" text-anchor="middle" class="svg-mono" font-size="9.5" fill="${C.sage}">E₁ · UPGRADED BACKBONE</text>
-      <text x="644" y="50" text-anchor="middle" font-size="11.5" font-weight="600" fill="${C.ink}">${esc(isZh ? "原生记忆增强底座 (MME-VLA)" : "Native-Memory Policy (MME-VLA)")}</text>
+        <!-- C_mem retired pill -->
+        <rect x="268" y="60" width="214" height="60" rx="7" fill="${C.card}" stroke="${C.faint}" stroke-dasharray="4 3" />
+        <text x="286" y="84" class="svg-mono" font-size="11" font-weight="700" fill="${C.muted}">C_mem</text>
+        <text x="286" y="104" font-size="10.5" fill="${C.muted}">${esc(isZh ? "已被原生记忆吸收" : "Absorbed by E₁")}</text>
+        <rect x="412" y="72" width="58" height="22" rx="11" fill="rgba(20,20,19,0.1)" />
+        <text x="441" y="86.5" text-anchor="middle" class="svg-mono" font-size="9" font-weight="700" fill="${C.body}">RETIRE</text>
 
-      <!-- Left Panel: Modular Runtime Code + Living Regression Tests -->
-      <g class="svg-hit" data-tip="${leftTip}">
-        <rect x="20" y="80" width="392" height="274" rx="8" fill="#ffffff" stroke="${C.sage}" stroke-width="1.5" />
-        <text x="38" y="106" class="svg-mono" font-size="9.5" font-weight="700" fill="${C.sage}">${esc(isZh ? "MODULAR CODE + LIVING TESTS T_reg" : "MODULAR CODE + LIVING TESTS T_reg")}</text>
-        <text x="38" y="127" font-size="13.5" font-weight="700" fill="${C.ink}">${esc(isZh ? "逐条留一检验：选择性退役" : "Per-Module Replay: Selective Retirement")}</text>
-
-        <!-- C_mem box (retired) -->
-        <rect x="38" y="148" width="356" height="68" rx="6" fill="${C.card}" stroke="${C.muted}" stroke-dasharray="4 3" />
-        <text x="54" y="172" class="svg-mono" font-size="11" font-weight="700" fill="${C.muted}">C_mem · ${esc(isZh ? "计数与阶段记忆状态机" : "Cognitive Memory FSM")}</text>
-        <text x="54" y="192" font-size="10.5" fill="${C.muted}">${esc(isZh ? "E₁ 已原生具备视觉记忆 → 净增益 ≤ 0 → 自动退场" : "Absorbed by E₁ native memory → net gain ≤ 0")}</text>
-        <rect x="314" y="158" width="68" height="22" rx="11" fill="rgba(20,20,19,0.12)" />
-        <text x="348" y="173" text-anchor="middle" class="svg-mono" font-size="9.5" font-weight="700" fill="${C.body}">RETIRE</text>
-
-        <!-- C_phys box (kept) -->
-        <rect x="38" y="228" width="356" height="68" rx="6" fill="${C.sageSoft}" stroke="${C.sage}" stroke-width="1.4" />
-        <text x="54" y="252" class="svg-mono" font-size="11" font-weight="700" fill="${C.sage}">C_phys · ${esc(isZh ? "20 Hz 滞后与静摩擦护栏" : "20 Hz Lag & Stiction Guard")}</text>
-        <text x="54" y="272" font-size="10.5" fill="${C.ink}">${esc(isZh ? "E₁ 在接触物理扰动下仍需保护 → 净救回显著为正" : "Still vital under physical contact shifts → positive rescue")}</text>
-        <rect x="314" y="238" width="68" height="22" rx="11" fill="${C.sage}" />
-        <text x="348" y="253" text-anchor="middle" class="svg-mono" font-size="9.5" font-weight="700" fill="#ffffff">KEEP</text>
-
-        <text x="38" y="330" class="svg-mono" font-size="9.5" font-weight="600" fill="${C.sage}">${esc(isZh ? "结论：零重训保留跨代物理价值，同时消除冗余干扰" : "Result: zero-retrain pruning keeps guards, drops clutter")}</text>
+        <!-- C_phys kept pill -->
+        <rect x="502" y="60" width="278" height="60" rx="7" fill="${C.sageSoft}" stroke="${C.sage}" stroke-width="1.4" />
+        <text x="520" y="84" class="svg-mono" font-size="11" font-weight="700" fill="${C.sage}">C_phys</text>
+        <text x="520" y="104" font-size="10.5" fill="${C.ink}">${esc(isZh ? "高频接触扰动仍需保护" : "Physical guard still vital")}</text>
+        <rect x="708" y="72" width="56" height="22" rx="11" fill="${C.sage}" />
+        <text x="736" y="86.5" text-anchor="middle" class="svg-mono" font-size="9" font-weight="700" fill="#ffffff">KEEP</text>
       </g>
 
-      <!-- Right Panel: Monolithic Black-Box Trap -->
-      <g class="svg-hit" data-tip="${rightTip}">
-        <rect x="428" y="80" width="392" height="274" rx="8" fill="#ffffff" stroke="${C.accent}" stroke-width="1.3" />
-        <text x="446" y="106" class="svg-mono" font-size="9.5" font-weight="700" fill="${C.accent}">${esc(isZh ? "NON-CODE BLACK BOX (GBDT / MLP)" : "NON-CODE BLACK BOX (GBDT / MLP)")}</text>
-        <text x="446" y="127" font-size="13.5" font-weight="700" fill="${C.ink}">${esc(isZh ? "耦合参数：全开 / 全关陷阱" : "Entangled Weights: All-On / All-Off Trap")}</text>
+      <!-- Row 2: Monolithic Black Box -->
+      <g class="svg-hit" data-tip="${bbTip}">
+        <rect x="20" y="156" width="780" height="94" rx="8" fill="#ffffff" stroke="${C.accent}" stroke-opacity="0.65" stroke-width="1.2" />
+        <text x="38" y="184" font-size="13" font-weight="700" fill="${C.ink}">${esc(isZh ? "非代码黑盒基线" : "Non-Code Black Box")}</text>
+        <text x="38" y="206" class="svg-mono" font-size="9.8" fill="${C.accent}">${esc(isZh ? "参数耦合 · 无法局部拆离" : "Entangled weights")}</text>
 
-        <!-- Entangled blob -->
-        <rect x="446" y="148" width="356" height="58" rx="6" fill="rgba(20,20,19,0.06)" stroke="${C.ink}" stroke-opacity="0.28" />
-        <text x="624" y="173" text-anchor="middle" class="svg-mono" font-size="10.5" font-weight="600" fill="${C.ink}">${esc(isZh ? "θ = mix(记忆规则 + 物理护栏)" : "θ = entangled(memory + physics)")}</text>
-        <text x="624" y="192" text-anchor="middle" font-size="10" fill="${C.muted}">${esc(isZh ? "无法在不重训的前提下单独拆出过时部分" : "Cannot detach obsolete rules without full retraining")}</text>
+        <rect x="268" y="176" width="166" height="54" rx="7" fill="rgba(20,20,19,0.06)" stroke="${C.ink}" stroke-opacity="0.24" />
+        <text x="351" y="200" text-anchor="middle" class="svg-mono" font-size="10.5" font-weight="600" fill="${C.ink}">GBDT / MLP</text>
+        <text x="351" y="218" text-anchor="middle" font-size="9.8" fill="${C.muted}">${esc(isZh ? "记忆 + 物理混在一起" : "memory + physics fused")}</text>
 
-        <!-- Two bad choices -->
-        <rect x="446" y="220" width="172" height="76" rx="6" fill="${C.accentSoft}" stroke="${C.accent}" />
-        <text x="460" y="242" class="svg-mono" font-size="9.8" font-weight="700" fill="${C.accent}">${esc(isZh ? "全开 (All-On)" : "All-On")}</text>
-        <text x="460" y="262" font-size="10.3" fill="${C.body}">${esc(isZh ? "带着过时记忆逻辑" : "Obsolete memory")}</text>
-        <text x="460" y="278" font-size="10.3" fill="${C.body}">${esc(isZh ? "持续干扰强底座" : "interferes with E₁")}</text>
+        <text x="454" y="208" text-anchor="middle" class="svg-mono" font-size="14" fill="${C.accent}">→</text>
 
-        <rect x="630" y="220" width="172" height="76" rx="6" fill="${C.accentSoft}" stroke="${C.accent}" />
-        <text x="644" y="242" class="svg-mono" font-size="9.8" font-weight="700" fill="${C.accent}">${esc(isZh ? "全关 (All-Off)" : "All-Off")}</text>
-        <text x="644" y="262" font-size="10.3" fill="${C.body}">${esc(isZh ? "连带丢掉物理护栏" : "Drops physical")}</text>
-        <text x="644" y="278" font-size="10.3" fill="${C.body}">${esc(isZh ? "接触扰动无保护" : "guards altogether")}</text>
+        <rect x="476" y="172" width="144" height="62" rx="7" fill="${C.accentSoft}" stroke="${C.accent}" />
+        <text x="548" y="196" text-anchor="middle" class="svg-mono" font-size="10" font-weight="700" fill="${C.accent}">${esc(isZh ? "全开：误伤" : "All-On: Hurts")}</text>
+        <text x="548" y="216" text-anchor="middle" font-size="10" fill="${C.body}">${esc(isZh ? "旧逻辑干扰强底座" : "Stale logic clashes")}</text>
 
-        <text x="446" y="330" class="svg-mono" font-size="9.8" font-weight="600" fill="${C.accent}">${esc(isZh ? "结论：不重采数据重训就无法安全跨代迁移" : "Result: trapped without re-collecting data & retraining")}</text>
+        <rect x="636" y="172" width="144" height="62" rx="7" fill="${C.accentSoft}" stroke="${C.accent}" />
+        <text x="708" y="196" text-anchor="middle" class="svg-mono" font-size="10" font-weight="700" fill="${C.accent}">${esc(isZh ? "全关：失护" : "All-Off: Exposed")}</text>
+        <text x="708" y="216" text-anchor="middle" font-size="10" fill="${C.body}">${esc(isZh ? "物理护栏一并丢掉" : "Drops safety guards")}</text>
       </g>
     </svg>`;
   }
 
-  // Tab A: Upper Brain Upgrade U0 -> U1 (Leverage-Covariance & Blind Transfer vs T_reg Abstention)
-  const covTip = tips.register({
-    title: isZh ? "上层升级杠杆与对齐协方差" : "Upgrade Leverage & Alignment Covariance",
+  // Tab A: Upper Brain Upgrade U0 -> U1 (Airy 2-panel contrast)
+  const slopeTip = tips.register({
+    title: isZh ? "上层升级杠杆" : "Upper-Model Upgrade Leverage",
     pinLabel: isZh ? "已锁定" : "PINNED",
     rows: [
       { k: isZh ? "精确分解" : "Identity", v: "G(C) = E[Δq]·E[D] + Cov(Δq, D)", accent: true },
-      { k: isZh ? "核心含义" : "Meaning", v: isZh ? "强脑改对的题须与端侧可响应场景对齐" : "Upper gains must align with executable leverage" },
-      { k: isZh ? "负面情形" : "Negative Cov", v: isZh ? "激进旧规则打断强脑原本做对的规划" : "Aggressive old rules break strong brain's wins" },
+      { k: isZh ? "直观含义" : "Meaning", v: isZh ? "更强的大脑改对时，端侧接口要接得住" : "Stronger upper judgments need executable edge leverage" },
     ],
     note: isZh
-      ? "同样是把上层准确率提升相同幅度，如果接口在强脑刚学会区分的场景里不能正确落实——或者在强脑已经做对的地方胡乱插手——真实物理回报会大幅缩水甚至倒退。"
-      : "An equal jump in upper-model accuracy yields very different physical returns depending on whether the interface aligns with newly solved cases and stays quiet elsewhere.",
+      ? "同样换上更强的大脑，旧接口斜率平缓，配对反例修订后的运行时代码显著放大真实物理回报。"
+      : "Paired-counterexample revision steepens the slope from upper accuracy to physical success.",
   });
 
-  const blindTip = tips.register({
-    title: isZh ? "盲迁弱脑演化库 → 强脑过干预" : "Blind Transfer → Over-Intervention",
+  const gateTip = tips.register({
+    title: isZh ? "盲迁过干预 vs. 回归测试自动退让" : "Blind Transfer vs. Regression-Gated Abstention",
     pinLabel: isZh ? "已锁定" : "PINNED",
     rows: [
-      { k: isZh ? "现象" : "Failure mode", v: isZh ? "弱脑下的激进兜底规则打断强脑长程规划" : "Weak-brain rescue rules interrupt strong plans", accent: true },
-      { k: isZh ? "教训" : "Lesson", v: isZh ? "不能假定经验越多越好" : "More rules ≠ better autonomy" },
+      { k: isZh ? "盲迁弱脑规则" : "Blind Transfer", v: isZh ? "激进兜底打断强脑规划" : "Aggressive rules interrupt U₁", accent: true },
+      { k: isZh ? "测试门控退让" : "Test-Gated", v: isZh ? "冲突规则自动沉默，安全护栏保留" : "Conflicts abstain, safety stays" },
     ],
     note: isZh
-      ? "面向弱上层演化出的高频接管规则，迁给强上层时会因为过早抢占控制权而把原本能走通的长程规划弄断。"
-      : "Aggressive takeover heuristics helpful to a weak brain can prematurely interrupt a stronger planner.",
+      ? "不按模型名字硬写触发上限，由同一套反例回归测试在接入新大脑时自动裁决每条规则该留还是该退。"
+      : "No hardcoded caps per model name; leave-one-out test replay decides which rules stay active.",
   });
 
-  const gatedTip = tips.register({
-    title: isZh ? "活回归测试 T_reg 驱动的自动退让" : "Living Regression Test (T_reg) Abstention",
-    pinLabel: isZh ? "已锁定" : "PINNED",
-    rows: [
-      { k: isZh ? "机制" : "Mechanism", v: isZh ? "零按模型名硬编码上限，按留一净收益门控" : "Zero model-name caps; leave-one-out net gain", accent: true },
-      { k: isZh ? "保留项" : "Kept", v: isZh ? "高频物理安全回滚 + 非侵入通道建议" : "High-rate safety guards + non-intrusive hints" },
-      { k: isZh ? "退让项" : "Abstained", v: isZh ? "与强脑规划冲突的激进代跑规则" : "Aggressive takeover rules conflicting with U₁" },
-    ],
-    note: isZh
-      ? "同一套活测试集既在弱系统上主动补位，又在强系统面前自动让路。"
-      : "One living suite supplements weakness on U₀ and abstains automatically before U₁.",
-  });
+  return `<svg class="poster-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Upper Brain Upgrade and Abstention">
+    <!-- Left Panel: Minimalist Leverage Plot -->
+    <g class="svg-hit" data-tip="${slopeTip}">
+      <rect x="20" y="16" width="380" height="240" rx="8" fill="#ffffff" stroke="${C.grid}" />
+      <text x="38" y="42" font-size="12.5" font-weight="700" fill="${C.ink}">${esc(isZh ? "A · 接口放大换脑红利" : "A · Amplifying Brain Upgrades")}</text>
 
-  return `<svg class="poster-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Upper Brain Upgrade and Dynamic Abstention">
-    <!-- Left Panel: Leverage-Covariance Curve -->
-    <g class="svg-hit" data-tip="${covTip}">
-      <rect x="20" y="18" width="392" height="336" rx="8" fill="#ffffff" stroke="${C.grid}" />
-      <text x="38" y="44" class="svg-mono" font-size="9.5" font-weight="700" fill="${C.accent}">${esc(isZh ? "LEVERAGE-COVARIANCE DECOMPOSITION" : "LEVERAGE-COVARIANCE DECOMPOSITION")}</text>
-      <text x="38" y="65" font-size="13.2" font-weight="700" fill="${C.ink}">${esc(isZh ? "换更强大脑时的物理升级回报" : "Physical Payoff of Upgrading U₀ → U₁")}</text>
+      <line x1="60" y1="208" x2="366" y2="208" stroke="${C.axis}" stroke-width="1.2" />
+      <line x1="60" y1="68" x2="60" y2="208" stroke="${C.axis}" stroke-width="1.2" />
+      <text x="213" y="232" text-anchor="middle" class="svg-mono" font-size="9.5" fill="${C.muted}">${esc(isZh ? "上层能力  U₀  →  U₁" : "Upper Model  U₀  →  U₁")}</text>
 
-      <!-- Axes -->
-      <line x1="62" y1="268" x2="386" y2="268" stroke="${C.axis}" stroke-width="1.2" />
-      <line x1="62" y1="98" x2="62" y2="268" stroke="${C.axis}" stroke-width="1.2" />
-      <text x="224" y="294" text-anchor="middle" class="svg-mono" font-size="9.5" fill="${C.muted}">${esc(isZh ? "独立上层模型判断力  U₀  →  U₁" : "Independent Upper Capability  U₀  →  U₁")}</text>
-      <text x="36" y="185" text-anchor="middle" transform="rotate(-90 36 185)" class="svg-mono" font-size="9.5" fill="${C.muted}">${esc(isZh ? "物理任务成功率" : "Physical Success")}</text>
+      <!-- Soft synergy wedge -->
+      <polygon points="88,168 342,84 342,158 88,184" fill="${C.accentSoft}" />
+      <line x1="88" y1="184" x2="342" y2="158" stroke="${C.muted}" stroke-width="2" stroke-dasharray="5 4" />
+      <line x1="88" y1="168" x2="342" y2="84" stroke="${C.accent}" stroke-width="2.5" />
+      <circle cx="88" cy="184" r="3.8" fill="${C.muted}" />
+      <circle cx="342" cy="158" r="3.8" fill="${C.muted}" />
+      <circle cx="88" cy="168" r="4.2" fill="${C.accent}" />
+      <circle cx="342" cy="84" r="4.6" fill="${C.accent}" />
 
-      <!-- Weak / flat interface line C0 -->
-      <line x1="88" y1="226" x2="358" y2="196" stroke="${C.muted}" stroke-width="2" stroke-dasharray="5 4" />
-      <circle cx="88" cy="226" r="4" fill="${C.muted}" />
-      <circle cx="358" cy="196" r="4" fill="${C.muted}" />
-      <text x="358" y="185" text-anchor="end" class="svg-mono" font-size="9.5" fill="${C.muted}">${esc(isZh ? "旧接口 C₀（斜率平缓）" : "Old C₀ (flat slope)")}</text>
-
-      <!-- Revised Runtime Reference C1 (steeper leverage) -->
-      <line x1="88" y1="196" x2="358" y2="112" stroke="${C.accent}" stroke-width="2.6" />
-      <circle cx="88" cy="196" r="4.5" fill="${C.accent}" />
-      <circle cx="358" cy="112" r="5" fill="${C.accent}" />
-      <text x="356" y="103" text-anchor="end" class="svg-mono" font-size="9.5" font-weight="700" fill="${C.accent}">${esc(isZh ? "反例修订 C₁（放大升级红利）" : "Revised C₁ (steeper leverage)")}</text>
-
-      <!-- Shaded upgrade delta bracket -->
-      <path d="M 366 112 L 372 112 L 372 196 L 366 196" fill="none" stroke="${C.sage}" stroke-width="1.4" />
-      <text x="360" y="156" text-anchor="end" class="svg-mono" font-size="9.2" font-weight="600" fill="${C.sage}">${esc(isZh ? "净协同放大" : "Synergy gain")}</text>
-
-      <!-- Formula box -->
-      <rect x="38" y="308" width="356" height="32" rx="5" fill="${C.card}" />
-      <text x="216" y="328" text-anchor="middle" class="svg-mono" font-size="10.2" font-weight="600" fill="${C.ink}">G(C) = E[Δq] · E[D] + Cov(Δq, D)</text>
+      <text x="336" y="75" text-anchor="end" class="svg-mono" font-size="9.8" font-weight="700" fill="${C.accent}">${esc(isZh ? "修订接口 C₁" : "Revised C₁")}</text>
+      <text x="336" y="176" text-anchor="end" class="svg-mono" font-size="9.5" fill="${C.muted}">${esc(isZh ? "旧接口 C₀" : "Old C₀")}</text>
     </g>
 
-    <!-- Right Panel: Blind Transfer vs T_reg Abstention -->
-    <rect x="428" y="18" width="392" height="336" rx="8" fill="#ffffff" stroke="${C.grid}" />
-    <text x="446" y="44" class="svg-mono" font-size="9.5" font-weight="700" fill="${C.sage}">${esc(isZh ? "CROSS-BRAIN BOUNDARY" : "CROSS-BRAIN BOUNDARY")}</text>
-    <text x="446" y="65" font-size="13.2" font-weight="700" fill="${C.ink}">${esc(isZh ? "同一套经验面对强脑时的两种命运" : "Same Rules Transferred to a Strong Brain")}</text>
+    <!-- Right Panel: Clean 2-Row Fate Comparison -->
+    <g class="svg-hit" data-tip="${gateTip}">
+      <rect x="420" y="16" width="380" height="240" rx="8" fill="#ffffff" stroke="${C.grid}" />
+      <text x="438" y="42" font-size="12.5" font-weight="700" fill="${C.ink}">${esc(isZh ? "B · 弱脑规则迁给强脑时" : "B · Weak-Brain Rules on Strong U₁")}</text>
 
-    <!-- Top card: Blind Transfer -->
-    <g class="svg-hit" data-tip="${blindTip}">
-      <rect x="446" y="88" width="356" height="114" rx="7" fill="${C.accentSoft}" stroke="${C.accent}" stroke-width="1.2" />
-      <text x="462" y="110" class="svg-mono" font-size="9.8" font-weight="700" fill="${C.accent}">${esc(isZh ? "1 · 无门控盲迁（弱脑库直接给强脑）" : "1 · Blind Transfer (No Gate)")}</text>
-      <text x="462" y="132" font-size="11" fill="${C.ink}">${esc(isZh ? "替弱脑兜底的激进规则在长程规划中提前插手" : "Weak-brain rescue rules interrupt strong plans")}</text>
-      <rect x="462" y="148" width="96" height="24" rx="4" fill="#ffffff" stroke="${C.accent}" />
-      <text x="510" y="164" text-anchor="middle" class="svg-mono" font-size="9.2" fill="${C.accent}">${esc(isZh ? "强脑原规划" : "U₁ plan")}</text>
-      <text x="572" y="164" class="svg-mono" font-size="12" font-weight="700" fill="${C.accent}">×</text>
-      <rect x="590" y="148" width="122" height="24" rx="4" fill="#ffffff" stroke="${C.accent}" stroke-dasharray="3 2" />
-      <text x="651" y="164" text-anchor="middle" class="svg-mono" font-size="9.2" fill="${C.accent}">${esc(isZh ? "旧规则连续接管" : "Over-intervene")}</text>
-      <text x="462" y="191" class="svg-mono" font-size="9.2" fill="${C.accent}">${esc(isZh ? "→ 负向对齐协方差：经验变成脚手架负担" : "→ Negative covariance: experience becomes drag")}</text>
-    </g>
+      <!-- Blind transfer -->
+      <rect x="438" y="62" width="344" height="78" rx="7" fill="${C.accentSoft}" stroke="${C.accent}" />
+      <text x="454" y="86" class="svg-mono" font-size="9.8" font-weight="700" fill="${C.accent}">${esc(isZh ? "盲迁（无门控）" : "Blind Transfer")}</text>
+      <text x="454" y="114" font-size="11.2" fill="${C.ink}">${esc(isZh ? "强脑原规划" : "U₁ Plan")}<tspan dx="6" fill="${C.accent}" font-weight="700">✕</tspan><tspan dx="6">${esc(isZh ? "激进旧规则提前接管 → 误伤" : "Old rule interrupts → Regression")}</tspan></text>
 
-    <!-- Bottom card: T_reg Gated Abstention -->
-    <g class="svg-hit" data-tip="${gatedTip}">
-      <rect x="446" y="218" width="356" height="118" rx="7" fill="${C.sageSoft}" stroke="${C.sage}" stroke-width="1.4" />
-      <text x="462" y="240" class="svg-mono" font-size="9.8" font-weight="700" fill="${C.sage}">${esc(isZh ? "2 · 活回归测试 T_reg 驱动自动退让" : "2 · T_reg-Gated Automatic Abstention")}</text>
-      <text x="462" y="262" font-size="11" fill="${C.ink}">${esc(isZh ? "逐条留一重放：冲突规则自动 ABSTAIN，安全护栏保留" : "Leave-one-out replay: conflicts ABSTAIN, guards KEEP")}</text>
-      <rect x="462" y="278" width="128" height="24" rx="4" fill="${C.sage}" />
-      <text x="526" y="294" text-anchor="middle" class="svg-mono" font-size="9.2" font-weight="600" fill="#ffffff">${esc(isZh ? "物理护栏 · KEEP" : "Safety · KEEP")}</text>
-      <rect x="602" y="278" width="146" height="24" rx="4" fill="#ffffff" stroke="${C.sage}" stroke-dasharray="3 2" />
-      <text x="675" y="294" text-anchor="middle" class="svg-mono" font-size="9.2" fill="${C.sage}">${esc(isZh ? "激进代跑 · ABSTAIN" : "Takeover · ABSTAIN")}</text>
-      <text x="462" y="324" class="svg-mono" font-size="9.2" font-weight="600" fill="${C.sage}">${esc(isZh ? "→ 弱时托底，强时让路，零按模型名硬编码" : "→ Helps when weak, yields when strong")}</text>
+      <!-- Regression-gated -->
+      <rect x="438" y="156" width="344" height="82" rx="7" fill="${C.sageSoft}" stroke="${C.sage}" stroke-width="1.4" />
+      <text x="454" y="180" class="svg-mono" font-size="9.8" font-weight="700" fill="${C.sage}">${esc(isZh ? "回归测试门控（自动退让）" : "Test-Gated Abstention")}</text>
+      <rect x="454" y="194" width="144" height="28" rx="14" fill="${C.sage}" />
+      <text x="526" y="211.5" text-anchor="middle" class="svg-mono" font-size="9.5" font-weight="700" fill="#ffffff">${esc(isZh ? "物理护栏 · 保留" : "Safety · KEEP")}</text>
+      <rect x="610" y="194" width="156" height="28" rx="14" fill="#ffffff" stroke="${C.sage}" stroke-dasharray="3 2" />
+      <text x="688" y="211.5" text-anchor="middle" class="svg-mono" font-size="9.5" font-weight="600" fill="${C.sage}">${esc(isZh ? "激进代跑 · 沉默" : "Takeover · ABSTAIN")}</text>
     </g>
   </svg>`;
 }
 
 /* ============================================================================
- * 5. Figure 3: Dynamic Code <-> Neural Responsibility Spectrum (3 Regimes)
+ * 5. Figure 3: Clean Proportional Spectrum Bar (820 x 204, zero card clutter)
  * ============================================================================ */
 export function renderFig3CodeNeuralBoundary(tips, { regime, lang }) {
   const isZh = lang === "zh";
-  const W = 840;
-  const H = 344;
+  const W = 820;
+  const H = 204;
 
   const REGIMES = {
     whitebox: {
-      shares: [8, 22, 62, 8], // C_mem, C_phys, C_act, Neural E
-      summary: isZh
-        ? "白盒仿真 + 低维物理状态（如 6 维物体位姿、固定手腕）：纯代码原子基元 C_act 可承担绝大部分闭环控制（呼应 Jiayi Weng 纯代码启发式学习）。"
-        : "White-box sim + low-dim states: compiled pure-code reflexes (C_act) cover most closed-loop control (Heuristic Learning).",
+      shares: [8, 22, 62, 8],
+      line: isZh
+        ? "白盒仿真 + 低维物理状态：编译原子基元 C_act 可接管绝大部分闭环（呼应纯代码启发式学习）。"
+        : "White-box low-dim state: compiled pure-code reflexes (C_act) carry most of the loop.",
     },
     hybrid: {
       shares: [22, 24, 14, 40],
-      summary: isZh
-        ? "无特权开放 RGB 操作（CaSE 当前主力设定）：神经动作层 E 负责高维开放视觉抓放，三级代码谱系补齐时序状态机、高频物理护栏与精确原子子段。"
-        : "Privilege-free open RGB (CaSE): neural E handles open grasping; C_mem, C_phys, and C_act supply state, safety, and atomic subphases.",
+      line: isZh
+        ? "开放世界原始 RGB（CaSE）：神经层 E 负责开放视觉抓放，三级代码补齐记忆、物理护栏与精确子段。"
+        : "Privilege-free open RGB (CaSE): neural E handles open grasping; code supplies state, safety & atomic steps.",
     },
     future: {
       shares: [6, 20, 12, 62],
-      summary: isZh
-        ? "更强未来底座（原生记忆与更广动作流形）：活回归测试自动收缩并退役过时的 C_mem，将更多任务交还给 E，同时保留跨代物理安全护栏与新规则即时编译。"
-        : "Stronger future E₁+ (native memory): living tests retire C_mem while retaining 20 Hz physical guards and new-rule compilation.",
+      line: isZh
+        ? "更强未来底座（E₁+）：回归测试自动退役冗余的 C_mem，把更多控制交还给 E，同时保留物理护栏。"
+        : "Stronger future E₁+: tests retire obsolete C_mem and return control to E while keeping 20 Hz safety guards.",
     },
   };
 
   const reg = REGIMES[regime] || REGIMES.hybrid;
-
-  const blocks = [
+  const items = [
     {
       key: "C_mem",
-      label: isZh ? "C_mem · 认知状态机" : "C_mem · Stateful Memory",
+      short: isZh ? "状态机记忆" : "Stateful memory",
       color: C.slate,
       soft: C.slateSoft,
-      descLines: isZh
-        ? ["计数、阶段切换、", "按需查图编排"]
-        : ["Counting, phase FSM,", "on-demand VLM query"],
-      note: isZh
-        ? "在无记忆底座 E₀ 上价值极高；当底座升级具备原生视觉记忆后，由活回归测试自动退役。"
-        : "High value on memoryless E₀; selectively retired once E₁ gains native visual memory.",
+      note: isZh ? "跨步计数与阶段切换；底座获得原生记忆后自动退役。" : "Counting & phase FSM; retired once E gains native memory.",
     },
     {
       key: "C_phys",
-      label: isZh ? "C_phys · 高频物理护栏" : "C_phys · 20 Hz Guard",
+      short: isZh ? "20 Hz 物理护栏" : "20 Hz physical guard",
       color: C.accent,
       soft: C.accentSoft,
-      descLines: isZh
-        ? ["滞后补偿、静摩擦、", "接触证伪回滚"]
-        : ["Lag & stiction guards,", "contact rollback"],
-      note: isZh
-        ? "跨代常驻：负责吸收高频接触异常、执行主动物理试探并在失稳瞬间撤回。"
-        : "Persists across generations: absorbs high-rate contact shifts, runs probes, and rolls back safely.",
+      note: isZh ? "滞后补偿、静摩擦突破、主动试探与接触回滚；跨代常驻。" : "Lag, stiction, probing & contact rollback; persists across generations.",
     },
     {
       key: "C_act",
-      label: isZh ? "C_act · 编译原子基元" : "C_act · Atomic Primitives",
-      color: "#8c6d3f",
-      soft: "rgba(140, 109, 63, 0.14)",
-      descLines: isZh
-        ? ["低维精确按键、复位、", "卡阻脱困基元"]
-        : ["Precise button press,", "reset & unjam reflexes"],
-      note: isZh
-        ? "呼应纯代码反射的表达上限：在低维精确动作子段绕过慢推理直接输出动作，完成后无缝交回 E。"
-        : "Captures pure-code speed on precise low-dim subphases, then hands control smoothly back to E.",
+      short: isZh ? "编译原子基元" : "Atomic primitives",
+      color: C.ochre,
+      soft: C.ochreSoft,
+      note: isZh ? "精确按键、复位、卡阻脱困等低维子段直接出动作，做完交回 E。" : "Fast pure-code subphases (buttons, resets, unjam), handing back to E.",
     },
     {
       key: "Neural E",
-      label: isZh ? "Neural E · 冻结动作层" : "Neural E · Action Layer",
+      short: isZh ? "开放视觉运动先验" : "Open RGB motor prior",
       color: C.sage,
       soft: C.sageSoft,
-      descLines: isZh
-        ? ["开放世界原始 RGB", "连续视觉-运动先验"]
-        : ["Open-world raw RGB", "visuomotor priors"],
-      note: isZh
-        ? "承担难以手写规则覆盖的非结构化多视角视觉抓放与连续动作先验，并与代码接口动态分工。"
-        : "Carries unstructured open-world visual grasping priors that pure code lacks without privileged object state.",
+      note: isZh ? "承担高维非结构化原始 RGB 抓放与连续动作先验。" : "Handles unstructured multi-view RGB grasping and continuous priors.",
     },
   ];
 
-  // Stacked proportional spectrum bar (x=24..816, width=792)
   const barX = 24;
-  const barW = 792;
+  const barW = 772;
   let curX = barX;
   let barSvg = "";
-  let cardsSvg = "";
+  let legendSvg = "";
 
-  blocks.forEach((b, idx) => {
-    const pct = reg.shares[idx];
+  items.forEach((b, i) => {
+    const pct = reg.shares[i];
     const w = (pct / 100) * barW;
     const tipId = tips.register({
-      title: b.label,
+      title: `${b.key} · ${b.short}`,
       pinLabel: isZh ? "已锁定" : "PINNED",
-      rows: [
-        { k: isZh ? "示意占比" : "Role Weight", v: `${pct}%`, accent: b.key === "C_phys" || b.key === "Neural E" },
-        { k: isZh ? "承担职责" : "Responsibility", v: b.descLines.join(" ") },
-      ],
+      rows: [{ k: isZh ? "示意占比" : "Role Share", v: `${pct}%`, accent: b.key === "C_phys" || b.key === "Neural E" }],
       note: b.note,
     });
 
     barSvg += `
       <g class="svg-hit" data-tip="${tipId}">
-        <rect x="${curX.toFixed(1)}" y="68" width="${Math.max(4, w - 3).toFixed(1)}" height="54" rx="5" fill="${b.soft}" stroke="${b.color}" stroke-width="1.5" />
-        ${
-          w > 64
-            ? `<text x="${(curX + w / 2).toFixed(1)}" y="92" text-anchor="middle" class="svg-mono" font-size="11" font-weight="700" fill="${b.color}">${esc(b.key)}</text>
-               <text x="${(curX + w / 2).toFixed(1)}" y="110" text-anchor="middle" class="svg-mono" font-size="9.5" fill="${C.body}">${pct}%</text>`
-            : `<text x="${(curX + w / 2).toFixed(1)}" y="99" text-anchor="middle" class="svg-mono" font-size="9.5" font-weight="700" fill="${b.color}">${pct}%</text>`
-        }
+        <rect x="${curX.toFixed(1)}" y="54" width="${Math.max(6, w - 4).toFixed(1)}" height="52" rx="6" fill="${b.soft}" stroke="${b.color}" stroke-width="1.5" />
+        <text x="${(curX + w / 2).toFixed(1)}" y="${w > 64 ? 77 : 84}" text-anchor="middle" class="svg-mono" font-size="${w > 64 ? 11 : 9.5}" font-weight="700" fill="${b.color}">${
+      w > 64 ? esc(b.key) : `${pct}%`
+    }</text>
+        ${w > 64 ? `<text x="${(curX + w / 2).toFixed(1)}" y="95" text-anchor="middle" class="svg-mono" font-size="9.5" fill="${C.body}">${pct}%</text>` : ""}
       </g>
     `;
 
-    // Four clean descriptor cards underneath
-    const cardW = 190;
-    const cx = 24 + idx * 200;
-    cardsSvg += `
-      <g class="svg-hit" data-tip="${tipId}">
-        <rect x="${cx}" y="148" width="${cardW}" height="122" rx="7" fill="#ffffff" stroke="${b.color}" stroke-opacity="0.55" stroke-width="1.2" />
-        <rect x="${cx}" y="148" width="${cardW}" height="26" rx="7" fill="${b.soft}" />
-        <text x="${cx + 12}" y="165" class="svg-mono" font-size="9.5" font-weight="700" fill="${b.color}">${esc(b.key)} · ${pct}%</text>
-        <text x="${cx + 12}" y="192" font-size="11.2" font-weight="600" fill="${C.ink}">${esc(b.label.split(" · ")[1] || b.label)}</text>
-        <text x="${cx + 12}" y="214" font-size="10.2" fill="${C.body}">${esc(b.descLines[0])}</text>
-        <text x="${cx + 12}" y="230" font-size="10.2" fill="${C.body}">${esc(b.descLines[1])}</text>
-        <text x="${cx + 12}" y="256" class="svg-mono" font-size="8.8" fill="${C.muted}">${esc(isZh ? "悬浮查看边界" : "Hover for details")}</text>
+    const lx = 24 + i * 194;
+    legendSvg += `
+      <g class="svg-hit" data-tip="${tipId}" transform="translate(${lx}, 134)">
+        <rect x="0" y="-9" width="10" height="10" rx="2.5" fill="${b.soft}" stroke="${b.color}" stroke-width="1.4" />
+        <text x="16" y="0" class="svg-mono" font-size="10" font-weight="700" fill="${C.ink}">${esc(b.key)}</text>
+        <text x="16" y="15" font-size="10" fill="${C.muted}">${esc(b.short)}</text>
       </g>
     `;
 
     curX += w;
   });
 
-  // Code vs Neural top bracket
   const codeEndX = barX + ((reg.shares[0] + reg.shares[1] + reg.shares[2]) / 100) * barW;
 
   return `<svg class="poster-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Dynamic Code and Neural Spectrum">
-    <!-- Top brackets -->
-    <path d="M ${barX} 56 L ${barX} 48 L ${(codeEndX - 4).toFixed(1)} 48 L ${(codeEndX - 4).toFixed(1)} 56" fill="none" stroke="${C.accent}" stroke-width="1.3" />
-    <text x="${((barX + codeEndX) / 2).toFixed(1)}" y="40" text-anchor="middle" class="svg-mono" font-size="9.8" font-weight="600" fill="${C.accent}">${esc(
-      isZh ? "可执行运行时代码谱系 C = (C_mem, C_phys, C_act)" : "Executable Runtime Code Spectrum C = (C_mem, C_phys, C_act)"
+    <path d="M ${barX} 44 L ${barX} 37 L ${(codeEndX - 5).toFixed(1)} 37 L ${(codeEndX - 5).toFixed(1)} 44" fill="none" stroke="${C.accent}" stroke-width="1.3" />
+    <text x="${((barX + codeEndX) / 2).toFixed(1)}" y="29" text-anchor="middle" class="svg-mono" font-size="9.8" font-weight="600" fill="${C.accent}">${esc(
+      isZh ? "运行时代码谱系 C" : "Runtime Code Spectrum C"
     )}</text>
 
-    <path d="M ${(codeEndX + 2).toFixed(1)} 56 L ${(codeEndX + 2).toFixed(1)} 48 L ${barX + barW} 48 L ${barX + barW} 56" fill="none" stroke="${C.sage}" stroke-width="1.3" />
-    <text x="${((codeEndX + barX + barW) / 2).toFixed(1)}" y="40" text-anchor="middle" class="svg-mono" font-size="9.8" font-weight="600" fill="${C.sage}">${esc(
-      isZh ? "神经动作层 E" : "Neural E"
+    <path d="M ${(codeEndX + 2).toFixed(1)} 44 L ${(codeEndX + 2).toFixed(1)} 37 L ${barX + barW} 37 L ${barX + barW} 44" fill="none" stroke="${C.sage}" stroke-width="1.3" />
+    <text x="${((codeEndX + barX + barW) / 2).toFixed(1)}" y="29" text-anchor="middle" class="svg-mono" font-size="9.8" font-weight="600" fill="${C.sage}">${esc(
+      isZh ? "冻结神经层 E" : "Neural E"
     )}</text>
 
     ${barSvg}
-    ${cardsSvg}
+    ${legendSvg}
 
-    <!-- Summary bar -->
-    <rect x="24" y="288" width="792" height="40" rx="6" fill="${C.card}" stroke="${C.grid}" />
-    <text x="38" y="312" font-size="10.8" fill="${C.ink}">${esc(reg.summary)}</text>
+    <line x1="24" y1="164" x2="796" y2="164" stroke="${C.grid}" />
+    <text x="24" y="187" font-size="11" fill="${C.ink}">${esc(reg.line)}</text>
   </svg>`;
 }

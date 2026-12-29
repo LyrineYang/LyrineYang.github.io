@@ -69,8 +69,8 @@ export const BLOG_POSTS = [
       zh: "Code as Runtime Reference：从指导机器人到改善机器人自己做决定的方式",
     },
     summary: {
-      en: "As coding agents step into the physical world and compile compact control reflexes, how should a robot with a frozen action policy keep inheriting advances from stronger foundation models? This interactive note lays out the problem and ideas behind CaSE: Bottom-Up capability gaps, executable code as a runtime reference that defers decisions to future physical evidence, why the value of experience changes as intelligence improves, and why living regression tests outlive any single intervention.",
-      zh: "当 Coding Agent 走进物理世界、代码也能把推理蒸馏成局部条件反射时，一台底层动作策略冻结的机器人该如何持续承接更强基础模型的进步？这篇交互随笔梳理了 CaSE 背后的核心问题与思考：自下而上的三类能力缺口、将代码作为延迟决策的 Runtime Reference、为什么经验的价值会随系统智能而变，以及为什么活的回归测试比某一代干预代码活得更久。",
+      en: "As coding agents step into the physical world and compile compact control reflexes, how should a robot with a frozen action policy keep inheriting advances from stronger foundation models? This interactive note lays out the questions and ideas behind CaSE: Bottom-Up capability gaps, Code as Runtime Reference for deferred physical decisions, why the value of experience shifts as intelligence improves, and why counterexample regression suites outlast any single code patch.",
+      zh: "当 Coding Agent 走进物理世界、代码也能把推理蒸馏成局部条件反射时，一台底层动作策略冻结的机器人该如何持续承接更强基础模型的进步？这篇交互随笔梳理了 CaSE 背后的核心问题与想法：自下而上的三类能力缺口、将代码作为延迟决策的 Runtime Reference、为什么同一条经验的价值会随系统变强而变化，以及为什么具体代码终会淘汰，而反例回归测试能跨代留下来。",
     },
     readingTime: {
       en: "8 min · Interactive EN/ZH",

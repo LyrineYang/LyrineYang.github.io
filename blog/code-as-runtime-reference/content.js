@@ -1,6 +1,7 @@
 /**
  * Bilingual content for /blog/code-as-runtime-reference/
- * Direct, plain, idea-first research prose echoing the Sys0.5 interactive essay style.
+ * Direct, idiomatic research prose — no translationese, clear logical transitions,
+ * idea-first with crisp, low-density interactive visuals.
  */
 
 export const ESSAY_CONTENT = {
@@ -15,7 +16,7 @@ export const ESSAY_CONTENT = {
     scopeBadge: "研究随笔 · Edge Intelligence / CaSE 思考笔记",
     title: "Code as Runtime Reference：从指导机器人到改善机器人自己做决定的方式",
     lead:
-      "当通用基础模型与 Coding Agent 开始直接控制机器人，使用一个机器人与培养一个机器人之间的差别变得清晰起来。这篇文章记录我们在 Edge Intelligence / CaSE 研究中逐步收敛出的几个核心问题：如果底层动作策略保持冻结，通用模型如何从每局在线替机器人做决定，走向通过端侧运行时参考代码改善机器人自己做决定的方式；为什么物理世界里的经验并不是越多越好；以及代码与神经网络之间的分工为什么应当由活的回归测试动态重划。",
+      "当通用基础模型与 Coding Agent 开始直接操控机器人，“使用机器人”和“培养机器人”之间的差别就浮出了水面。这篇文章梳理了我们在 Edge Intelligence / CaSE 里一直在追问的几个核心问题：如果底层动作策略保持冻结，更强的通用模型如何不只是替机器人做一次决定，而是通过端侧运行时参考代码改善它自己做决定的方式；为什么物理世界里经验并不是越攒越多就好；以及代码与神经网络之间的边界应当如何随着系统变强动态移动。",
     tocHeading: "目录",
     toc: [
       { id: "sec-problem", label: "一、从指导到改善" },
@@ -30,203 +31,205 @@ export const ESSAY_CONTENT = {
     glanceHeading: "核心命题",
     glanceStats: [
       { val: "Runtime Ref", label: "代码是冻结动作层旁的运行时参考，而非取代运动先验", accent: true },
-      { val: "Bottom-Up", label: "从端侧缺什么计算出发，而非假设大脑说了就能落地" },
-      { val: "Dynamic Value", label: "经验的价值会随使用它的上下层智能提升而改变", accent: true },
-      { val: "Living Tests", label: "配对反例回归测试比某一代具体干预代码活得更久" },
+      { val: "Bottom-Up", label: "先看端侧缺什么计算，再决定上层该给什么指导" },
+      { val: "Dynamic Value", label: "经验值不值钱，取决于用它的上下层系统有多强", accent: true },
+      { val: "Test Suite", label: "具体代码早晚会迭代退场，反例测试集才是跨代资产" },
     ],
     glanceJumpHeading: "交互图示",
     glanceJumps: [
-      { href: "#hero-runtime-ref", label: "Hero · 延迟决策时间轴" },
+      { href: "#hero-runtime-ref", label: "Hero · 现场决策时间轴" },
       { href: "#fig-1", label: "Fig 1 · 三类缺口与持久化" },
       { href: "#fig-2", label: "Fig 2 · 动态价值与退役" },
-      { href: "#fig-3", label: "Fig 3 · 代码–神经谱系" },
+      { href: "#fig-3", label: "Fig 3 · 代码–神经边界" },
       { href: "#sec-probing", label: "Trace · 主动试探闭环" },
     ],
     hero: {
-      kicker: "INTERACTIVE DIAGRAM · DELEGATING DECISIONS TO THE FUTURE",
-      title: "把决定留到未来物理证据出现时：静态预设 vs. 云端轮询 vs. 运行时参考",
+      kicker: "INTERACTIVE DIAGRAM · DEFERRED PHYSICAL DECISIONS",
+      title: "把判断留到现场证据出现时：静态预设 vs. 云端轮询 vs. 运行时参考",
       scenarios: [
         { id: "pickup", label: "轻拿（出发架松动）" },
-        { id: "place", label: "轻放（接收台易碎）" },
-        { id: "lag", label: "未知执行滞后 (+25 步)" },
-        { id: "contact", label: "接触振荡 / 倾倒风险" },
+        { id: "place", label: "轻放（托盘易碎）" },
+        { id: "lag", label: "执行滞后 (+25 步)" },
+        { id: "contact", label: "接触振荡 / 倾倒" },
       ],
       modes: [
-        { id: "static", label: "固定时间窗 / 静态参数" },
-        { id: "cloud", label: "云端轮询 (>1.3s 往返)" },
-        { id: "runtime", label: "Code as Runtime Reference (20 Hz)" },
+        { id: "static", label: "固定时间窗" },
+        { id: "cloud", label: "云端轮询 (>1.3s)" },
+        { id: "runtime", label: "Runtime Reference (20 Hz)" },
       ],
       caption:
-        "切换不同物理场景与决策位置，观察当决定下一步所需的关键证据在出发后才出现时，为什么运行时参考能在无事时保持沉默、在证据抵达时立即介入并在风险出现时立刻撤回。",
-      hint: "点击切换场景与机制",
+        "切换场景与决策方式：当决定下一步的物理证据在出发后才出现，运行时参考在无事时保持沉默、在证据到达时介入，遇险立刻撤回。",
+      hint: "点击切换",
     },
     sec1: {
       heading: "一、问题起点：如果明天换了一个更聪明的大脑，机器人能多做对几件事？",
       paragraphs: [
-        "2026 年底，具身智能正在同时被两股力量推着往前走。一边是 Robot-Use Agent 的迅速收敛：通用基础模型开始直接复用成熟的 Coding Agent 脚手架，通过极简、无特权信息的工具接口和 <code>Code Mode</code> 操控机器人，不再为每个物理任务从零搭一套专用控制栈。另一边，像 Jiayi Weng 在《<em>Beating Neural Nets with Code</em>》中展示的那样，前沿编码模型结合仿真反馈，甚至能把复杂控制蒸馏成极小的纯代码条件反射——例如一段 365 字节的灵巧手转笔程序。",
-        "这两条线索合在一起，让我们回头审视一个比单次榜单分数更基础的问题：<strong>假设未来的机器人能够随时接入不断换代的通用基础模型，而机器人的相机、机械臂与底层动作生成策略一旦部署就很少重训，今天应当如何设计这两者之间的接口？</strong>",
-        "在上一阶段的工作 <a href=\"../sys05-execution-gap/\">Sys0.5</a> 里，我们处理的是更靠近电机的一层：<em>计算解耦，智能协同</em>。当远端模型存在几百毫秒到一秒多的延迟时，端侧必须凭借本地 20 Hz 本体反馈守住物理执行主权。沿着同一条哲学再往上一层走，研究目标自然推进为<strong>计算解耦，智能协同成长</strong>：我们不试图用端侧小模型去和下一代基础模型比拼世界知识，也不去重做大规模底层运动预训练，而是研究如何让一台动作层冻结的机器人持续承接上层智能的进步，并把每一次外部帮助沉淀为自身更强的自主能力。",
-        "考虑一个极日常的桌面搬运场景：机械臂要把同一个细长瓶子从出发架搬到接收台。昨天工位记录写着出发架松动，需要<strong>轻拿</strong>；今天接收托盘换成了易碎材质，需要<strong>轻放</strong>；其余阶段保持正常节奏。出发前的初始画面完全相同。更聪明的大脑一眼就能读懂两天的区别，但把这份判断落到动作上，立刻会遇到两道现实阻碍：",
-        "第一，<strong>决定如何落实要求的关键物理证据，往往在上层说完话之后才出现。</strong>大脑出发前知道今天要轻放，却无法提前猜中机械臂将在未来第几帧抓稳抬起、又在第几帧进入下降接触——瓶子可能微滑、执行器可能滞后、策略采样节奏也会漂移。把时间窗写死会随物理变化错位；等机械臂动起来再跨网轮询云端模型（实测单次往返超过 1.3 秒，相当于 20 Hz 下的二十多步），最佳时机早已错过。",
-        "第二，<strong>单次救场不等于持久能力。</strong>就算大模型今天一步步盯着画面把任务救回来，明天遇到类似物理变化依然要从头求助；反过来，如果把昨天替弱模型救场的激进规则盲目固化下来，明天换上一个本来就能独立规划成功的更强大脑时，这条旧规则反而可能在不该插手的地方强行接管，把原本能做对的任务弄坏。",
+        "2026 年底，具身智能正被两股非常清晰的力量往前推。一边是 Robot-Use Agent 的迅速收敛：通用大模型开始直接复用 Coding Agent 的脚手架，通过极简、无特权信息的工具接口和 <code>Code Mode</code> 操控机器人，不再为每个物理任务从零搭一套专用控制栈。另一边，像 Jiayi Weng 在《<em>Beating Neural Nets with Code</em>》里展示的那样，前沿编码模型结合仿真反馈，甚至能把复杂控制蒸馏成极小的纯代码条件反射——比如一段 365 字节的灵巧手转笔程序。",
+        "这两条线索合在一起，让我们回头面对一个比单次刷榜更本质的问题：<strong>如果未来的机器人可以随时接入不断升级的通用基础模型，而它的相机、机械臂与底层动作策略一旦部署就很少重训，今天我们该在两者之间放一个怎样的接口？</strong>",
+        "在上一阶段的工作 <a href=\"../sys05-execution-gap/\">Sys0.5</a> 里，我们处理的是更靠近电机的一层：<em>计算解耦，智能协同</em>。当远端模型有几百毫秒甚至一秒多的延迟时，端侧要靠本地 20 Hz 本体反馈守住物理执行主权。顺着同一条思路往上一层走，目标自然变成<strong>计算解耦，智能协同成长</strong>：我们不去和下一代基础模型拼世界知识，也不重做大规模底层运动预训练，而是研究如何让一台动作层冻结的机器人持续吃下上层智能的升级红利，并把每一次外部帮助沉淀成自己的自主能力。",
+        "设想一个很普通的桌面搬运任务：机械臂要把同一个细长瓶子从出发架搬到接收台。昨天工位记录写着出发架松动，需要<strong>轻拿</strong>；今天接收托盘换成了易碎材质，需要<strong>轻放</strong>；其余阶段保持正常节奏。出发前的初始画面完全一样。更聪明的大脑一眼就能分辨出两天的区别，但想把这份判断落成真实动作，立刻会撞上两堵墙：",
+        "第一，<strong>决定怎么落实要求的关键证据，往往在上层说完话之后才出现。</strong>大脑出发前知道今天要轻放，但不可能提前猜中机械臂将在未来第几帧抓稳抬起、又在第几帧开始下降接触——瓶子会微滑、执行器会滞后、策略采样节奏也会漂移。提前写死时间窗会全面错位；等机械臂动起来再跨网轮询云端模型（实测单次往返超 1.3 秒，相当于 20 Hz 下的二十多步），最佳时机早就过去了。",
+        "第二，<strong>救回一次不等于拥有持久能力。</strong>哪怕大模型今天盯着画面一步步把机器人扶过了关，明天遇到类似物理变化还是得重头求助；反过来，如果把昨天替弱模型救场的一条激进规则盲目固定下来，明天换上一个本来就能独立走通的更强大脑时，旧规则反而会在不该插手的地方强行接管，把原本能做对的任务弄坏。",
       ],
       callout:
-        "整条研究线只围绕一个核心判断展开：<strong>一个更强的通用模型，不仅能替机器人做更好的决定，也能通过编写和修订端侧运行时代码，改善机器人自己做决定的方式</strong>；但由于经验的价值会随系统智能提升而改变，代码必须与同起点配对反例和活的回归测试绑定。",
+        "整项研究只押注一个判断：<strong>更强的通用模型不只替机器人做决定，也能通过编写和修订端侧运行时代码，改善机器人自己做决定的方式</strong>；同时，经验的价值会随系统变强而变化，因此代码必须与同起点配对反例和回归测试集绑定在一起。",
     },
     sec2: {
       heading: "二、为什么必须自下而上：木桶效应与冻结动作层的三类缺口",
       beforeFig: [
-        "研究初期，我们曾自然地站在大模型一侧思考：大模型已经这么强，它究竟应该对机器人编程什么？但在真实冻结动作策略上跑了几轮诊断之后，我们很快意识到这种自上而下的视角忽略了更直接的约束——<strong>木桶效应</strong>。",
-        "<strong>外部指导的价值，不取决于上层输出包含多少智能，而取决于能力受限的端侧能把其中多少智能转化为可靠的物理行为。</strong>把问题翻转过来，起点就变成了自下而上的追问：<em>一个能力有限的端侧动作生成层，究竟缺少什么计算？</em>",
-        "在这里，我们不把底层动作策略限定为某一种特定网络结构——无论是流匹配、扩散策略、世界-动作模型还是视觉-语言条件策略，它在系统里都承担同一个清晰职责：冻结的 <code>Action Generation Layer</code>，负责提供经过大规模训练习得的连续视觉-运动先验。跨越 0.45B、3B 与 7B 三档开源动作策略做完零泄漏闭环体检后，失败清晰地收束为三类缺口：",
+        "一开始，我们也习惯站在大模型一侧采用自上而下的视角：大模型这么强，它究竟应该对机器人编程什么？但在真实冻结策略上做过几轮实验后，一个更现实的约束把我们的视角彻底翻了过来——<strong>木桶效应</strong>。",
+        "<strong>外部指导有没有价值，不取决于上层输出里包含多少智能，而取决于能力受限的端侧能把其中多少转化为真实动作。</strong>于是起点变成了自下而上的追问：<em>一个能力有限的端侧动作层，究竟缺少什么计算？</em>",
+        "这里我们把底层神经网络统一抽象为冻结的 <code>Action Generation Layer</code>——不管是流匹配、扩散策略、世界-动作模型还是确定性回归，它的职责都是提供连续视觉-运动先验。在 0.45B、3B 和 7B 三档开源动作策略上做完零泄漏闭环体检后，失败原因清晰地落成三类缺口：",
       ],
       fig1: {
-        kicker: "FIGURE 1 · BOTTOM-UP DIAGNOSIS & PERSISTENCE",
-        title: "冻结动作层的三类机制缺口，以及一次指导后真正值得保存的对象",
-        tabA: "三类能力缺口 (Bottom-Up)",
-        tabB: "什么经验值得持久保存？",
+        kicker: "FIGURE 1 · BOTTOM-UP GAPS & PERSISTENCE",
+        title: "冻结动作层的三类缺口，以及一次指导后真正值得存下来的东西",
+        tabA: "三类能力缺口",
+        tabB: "什么值得持久保存？",
         captionA:
-          "基于 0.45B / 3B / 7B 三档冻结动作策略的诊断归类：扩大参数量解锁了表层同义改写，却没有自动解锁放慢速度或保持直立等物理方式控制；多分支采样余量取决于流匹配还是确定性回归头，而非单纯参数大小。悬浮或点击各节点查看诊断细节。",
+          "悬浮或点击三个模块查看诊断细节：把策略做大解锁了表层改写，但没自动解锁物理方式控制；多分支潜能取决于解码头架构（流匹配 vs. 回归）而非单纯参数规模。",
         captionB:
-          "对比五种跨局持久化对象：轨迹、标量参数、语言提示与单次结论在物体位置、动力学或任务意图变化后都会迅速失效；运行时程序保留的是在新物理条件下重新做决定的能力，而配对反例守住它的适用边界。",
+          "实心圆点代表跨条件稳健，空心圆环代表容易失效。悬浮每行查看具体失效原因。",
       },
       afterFig: [
-        "真实权重微调实验进一步标清了 <strong>Learn vs. Offload</strong> 的现实边界。我们在小样本微调对照中观察到：只要动到连续动作解码器，就容易损伤原有运动手感并拉低外部协同；冻住动作解码器、仅调视觉-语言接口并配对正常速度对比样本，确实能在已见任务上唤出慢速与直立控制，但放到未见任务上，硬塞进自然语言通道的物理修饰词仍会干扰紧凑模型的目标寻址。相反，把物理方式从文本通道拆出来、改走独立结构化通道或外部运行时控制，就能避开这种寻址耦合。",
+        "真实权重微调实验帮我们进一步划清了<strong>该学进权重还是该留在外部</strong>的边界。小样本微调一旦动到连续动作解码器，就会破坏原有运动手感；冻住动作解码器、只调视觉-语言接口并配对正常速度对比样本，虽能在已见任务上教会慢速和直立，但放到未见任务上，塞进自然语言通道的物理修饰词仍会干扰紧凑模型的目标定位。把物理调制从文本通道拆出来、改走独立结构化通道或外部运行时控制，就能避开这种干扰。",
       ],
       callout:
-        "由此得到贯穿我们接口设计的一条基本公理：<strong>好的智能接口，今天应当说小模型听得懂、用得上的语言；明天应当帮助小模型拥有更丰富的能力语言。</strong>",
+        "这引出了一条贯穿我们接口设计的基本原则：<strong>好的智能接口，今天要说小模型听得懂、用得上的语言；明天则要帮小模型拥有更丰富的能力语言。</strong>",
     },
     sec3: {
       heading: "三、为什么是 Code as Runtime Reference",
       paragraphs: [
-        "讨论架构时，我们反复追问过一个问题：端侧已经有视觉感知、语言条件和连续动作神经网络，用代码取代自然语言显得无聊，用代码取代视觉又不合理——那在视觉、语言与神经网络之外，代码究竟应该站在什么位置？",
-        "我们的定位很明确：<strong>Code as Missing Computation</strong>。代码不去取代视觉或连续运动先验，而是站在通用模型推理空间与端侧物理执行空间的交集上，哪里是端侧当前的计算短板，就在哪里补上一段可审计、可修订的轻量程序。更准确地说，我们主张将这段端侧程序定义为冻结动作层身旁的 <strong>Runtime Reference</strong>。",
-        "刻意强调 <code>Runtime Reference</code> 这两个词，包含三层互相扣紧的设计边界：",
+        "讨论系统架构时，我们反复问过自己一个问题：端侧已经有视觉感知、语言条件和连续动作神经网络，用代码取代自然语言很无聊，用代码取代视觉又不合理——那在视觉、语言与神经网络之外，代码究竟该站在什么位置？",
+        "我们的答案是 <strong>Code as Missing Computation</strong>。代码不去替代视觉或连续运动先验，而是站在通用模型推理空间与端侧物理执行空间的交集上，端侧缺哪一块计算，就用一段清晰、可修订的小程序补哪一块。具体来说，我们将这段代码定位为冻结动作层身旁的 <strong>Runtime Reference</strong>。",
+        "刻意用 <code>Runtime Reference</code> 这个称呼，代表三层设计边界：",
       ],
       pillars: [
         {
-          kicker: "01 · DEFERRED DECISIONS",
-          title: "把判断留到未来证据出现时",
-          desc: "上层拥有工位规则与任务意图，端侧拥有 20–50 Hz 的实时本体与局部视觉。代码让上层一次性交出判断函数，等接近、抓稳或接触滑移的公开证据真正出现时，由端侧当场执行。",
+          kicker: "01 · 现场再决策",
+          title: "把判断留到证据出现时",
+          desc: "上层懂工位规则和任务意图，端侧握有 20–50 Hz 的实时本体与局部画面。代码让上层一次性交出判断函数，等接近、抓稳或接触滑移的公开信号真正出现时，由端侧当场执行。",
         },
         {
-          kicker: "02 · SILENT BY DEFAULT",
+          kicker: "02 · 默认保持沉默",
           title: "是参考，而非强行接管",
-          desc: "冻结动作生成层本身具备宝贵的连续运动先验。只要底层策略自己能顺利完成，运行时参考就应当保持沉默；只在公开证据显示需要协助时按条件介入，一旦引发振荡或接触异常立刻撤回。",
+          desc: "冻结动作层本身已经学到了丰富的连续运动先验。底层策略自己能顺利做完时，运行时参考应当完全沉默；只在公开证据表明需要协助时按条件介入，一旦引发振荡或碰撞苗头立刻撤回。",
         },
         {
-          kicker: "03 · PERSIST THE DECISION RULE",
-          title: "保存重新做决定的能力",
-          desc: "轨迹在换位后失效，固定参数在滞后变化时漂移，单次结论在意图翻转后归零。应当持久保存的不是某一次的答案，而是在新物理条件下重新作出判断的程序，以及提醒何时不该照做的反例。",
+          kicker: "03 · 存逻辑不存答案",
+          title: "保留重新做决定的能力",
+          desc: "轨迹换个位置就废，固定参数遇到滞后就漂，单次结论意图一翻就错。真正该存下来的不是上一次用过的答案，而是换个场景还能重新判断一遍的程序，以及标明何时不该照做的反例。",
         },
       ],
       afterPillars: [
-        "这与 Jiayi Weng 把条件反射理解为“智能的 cache”高度共鸣：通用推理慢且昂贵，不应把每一次高频重复的物理判断都留在云端在线完成；把它编译为端侧可独立运行的参考程序，相当于将秒级推理沉淀为亚毫秒、零 token 消耗、且下一代模型仍能直接读懂和修改的本地能力。",
+        "这与 Jiayi Weng 把条件反射比作“智能的 cache”很契合：慢且贵的通用推理不该在每个控制周期反复调用；把它编译成端侧可独立运行的参考程序，相当于将秒级推理沉淀为亚毫秒、零 token 开销，且下一代大模型依然能直接读懂和修改的本地逻辑。",
       ],
     },
     sec4: {
-      heading: "四、经验的动态价值与活的回归测试",
+      heading: "四、经验的动态价值与跨代留存的回归测试",
       beforeFig: [
-        "如果故事停在“让大模型写代码、不断往库里攒规则”，很快就会在真实物理环境里碰壁。我们在无特权仿真冷启动中观察到两条很清醒的负边界：第一，在开放几何接口上放任大模型自由重写整段 Python，哪怕提供反例，在零误伤门控下也很难稳定晋升；第二，把历史成功过的指令不带适用条件原样缓存到跨扰动场景，会引发大面积误伤。原因很简单：物理世界的接触后果不可逆，一条只管“救回当前失败”的单向修补，往往会把失败转移到另一种约束上。",
-        "真正打通安全演化的关键，是把反馈从粗粒度的成败标签升级为<strong>同起点配对反例</strong>：在同一个物理起点上同时对照关闭程序与启用程序的后果，把挽回与误伤成对交给模型修订适用边界。在受控验证中，用配对反例修订出的运行时代码不仅反超了每局直接重问同一模型的表现、把上层调用压缩了一个多数量级，而且把换用更强独立大脑时的物理升级收益明显放大。",
-        "但继续往跨模型代际走一步，我们遇到了整项研究中最关键的一条规律：<strong>经验的价值会随着使用它的智能系统而变化。</strong>",
+        "如果只停留在“让大模型不断写代码、往技能库里攒规则”，很快就会在物理世界里撞墙。我们在不暴露仿真真值的冷启动实验里踩过两个很实在的坑：第一，在开放几何接口上放任模型自由重写整段 Python，哪怕给了反例，在零误伤门控下也很难晋升；第二，把过去成功的指令原样缓存复用到跨扰动场景，会引发大面积误伤。原因很直接——物理接触不可逆，一条只管救回当前失败的单向补丁，常常会把问题转移到另一条约束上。",
+        "真正打通安全修订的信号，不是粗粒度的成败标签，而是<strong>同起点配对反例</strong>：从完全相同的物理起点出发，对照关闭程序与启用程序的后果，把救回与误伤成对交给模型收缩适用条件。在受控测试中，经配对反例修订的运行时代码反超了每局直接重问同一模型的表现、把上层调用压低了一个多数量级，并明显放大了换用更强独立大脑时的物理升级收益。",
+        "再往跨代演进走一步，我们碰到了整项研究里最核心的一条规律：<strong>同一条经验值不值钱，取决于用它的系统有多强。</strong>",
       ],
       fig2: {
         kicker: "FIGURE 2 · DYNAMIC VALUE OF EXPERIENCE",
-        title: "当上层大脑或底层动作层升级时，旧经验为何必须学会退让与退役",
-        tabA: "上层升级 (U₀ → U₁) 与自动退让",
-        tabB: "底层升级 (E₀ → E₁) 与选择性退役",
+        title: "上层大脑或底层动作层升级后，旧经验为何必须学会退让与退役",
+        tabA: "上层升级 (U₀ → U₁)",
+        tabB: "底层升级 (E₀ → E₁)",
         captionA:
-          "左：接口放大换脑红利取决于上层改对的场景与端侧可响应场景的对齐程度；右：为弱脑演化的激进规则若盲迁给强脑会产生过干预失配，而用同一套活反例回归测试逐条留一门控，可在不按模型名硬编码上限的前提下自动退让。",
+          "左：换脑收益取决于强脑改对的场景与接口杠杆是否对齐；右：弱脑规则盲迁给强脑会引发过干预，按回归测试逐条留一门控则可自动退让（悬浮查看细节）。",
         captionB:
-          "当同家族底座从无记忆 pi0.5 升级为原生记忆增强 MME-VLA 时，模块化运行时代码依托同一套活回归测试自动退役过时的记忆规则 C_mem、保留跨代有效的高频物理护栏 C_phys；而黑盒非代码分类器则陷入全开误伤或全关失护的两难。",
+          "底座从无记忆 pi0.5 升级为原生记忆 MME-VLA 后，模块化代码借回归测试自动退役 C_mem、保留物理护栏 C_phys；非代码黑盒则陷入全开误伤或全关失护的两难。",
       },
       afterFig: [
-        "这把“经验积累”的重点从单一的规则库转向了另一项更耐久的资产：<strong>反例回归测试可以活得比某一代具体代码更久。</strong>今天它挡住会破坏旧能力的莽撞改动；明天换上更强的大脑，它客观决定哪条激进接管规则应当保持沉默；后天底座本身学会了记忆或更稳的技能，同一套测试又会在零重训的情况下告诉系统哪一段外置代码可以安全退役，而把真正跨代有效的物理护栏留下来。",
-        "这也正面回答了为什么非得是模块化代码而不是直接拿同样特征训一个轻量分类器：在静态分布上，非代码黑盒未必输给代码；但一旦系统跨代演进，黑盒把不同职责耦合在同一组参数里，零重训迁移只能全开或全关，而模块化代码天然支持逐条审计、局部手术与选择性退役。",
+        "这件事改变了我们对“经验沉淀”的理解：<strong>具体哪段干预代码早晚会被替代，真正能跨代留下来的是那套反例回归测试集。</strong>今天它拦住会改坏旧能力的莽撞修改；明天换上更强的大脑，它客观决定哪条激进接管规则应该退让沉默；后天底座本身具备了记忆或更稳的运动技能，同一套测试又能在零重训的前提下标出哪段外置代码可以安全退场，只把跨代仍有效的物理护栏留下来。",
+        "这也直接回答了为什么非得是模块化代码，而不是拿同样特征训一个黑盒小分类器：在固定分布上，黑盒分类器完全可能追平代码；但一旦系统跨代升级，黑盒把过时的记忆逻辑和仍有用的物理护栏耦合在同一组参数里，不重采数据重训就只能全开或全关，而模块化代码天然支持逐条审计、局部修改与按需退役。",
       ],
     },
     sec5: {
       heading: "五、代码与神经网络的动态边界：对话纯代码学习与 RUA Code Mode",
       beforeFig: [
-        "放回 2026 年底社区正在发生的两场讨论，我们所处的位置其实非常清晰：",
-        "一端是以 Jiayi Weng《<em>Beating Neural Nets with Code</em>》为代表的<strong>纯代码启发式学习</strong>。它有力地证明了代码绝不只是玩具级的离散路由——借助仿真交互与无梯度搜索，编码模型可以直接把控制策略编译成极紧凑的原子代码。但拆解其前提同样能看清边界：它建立在白盒仿真与低维状态输入之上；一旦进入没有特权物体坐标的开放世界原始 RGB 场景，纯代码缺少大规模预训练神经网络带来的开放视觉-运动泛化能力。",
-        "另一端是以腾讯混元 <strong>Hypa</strong> 及其 <code>Code Mode</code> 为代表的<strong>极简无特权 RUA 脚手架</strong>。它复用成熟的 Coding Agent 框架，让模型在单轮内写代码批量组织观测与动作调用，显著压缩了交互轮次与成本。沿着这条路继续往前，自然会浮现出两个下一阶段的核心问题：单局临时写出的代码如何跨越多次执行沉淀为可回归校验的共享经验；以及在运动目标接口之下、面对高频接触卡阻与动态扰动时，端侧如何维持低延迟闭环。",
+        "放回 2026 年底社区的两股潮流里，我们所处的位置其实很清楚：",
+        "一端是以 Jiayi Weng《<em>Beating Neural Nets with Code</em>》为代表的<strong>纯代码启发式学习</strong>。它有力地证明了代码绝不只是高层胶水——配合仿真反馈和无梯度搜索，编码模型可以直接把控制逻辑蒸馏成极紧凑的原子代码。但拆开它的前提也能看到边界：它依赖白盒仿真和低维物理状态输入；进入不暴露物体真值坐标的开放世界原始 RGB 场景后，纯代码缺少预训练神经网络的开放视觉-运动先验。",
+        "另一端是以腾讯混元 <strong>Hypa</strong> 及其 <code>Code Mode</code> 为代表的<strong>极简无特权 RUA 脚手架</strong>。它直接复用 Coding Agent 框架，让模型在单轮里写代码批量组合观测与动作调用，大幅压低交互轮次与成本。顺着这条路再往前走，自然会浮现两个新问题：单局临时写出的代码如何沉淀为跨局可复用、可做回归校验的共享经验；以及在运动目标接口之下、面对高频接触卡阻与动态扰动时，端侧如何维持低延迟闭环。",
       ],
       fig3: {
         kicker: "FIGURE 3 · DYNAMIC CODE–NEURAL SPECTRUM",
-        title: "三级代码谱系与冻结神经动作层之间的动态边界",
+        title: "三级代码谱系与冻结神经动作层之间的流动边界",
         regimes: [
-          { id: "whitebox", label: "白盒低维状态 (Heuristic Learning)" },
-          { id: "hybrid", label: "无特权开放 RGB (CaSE Hybrid)" },
-          { id: "future", label: "更强未来底座 (E₁+ 演化)" },
+          { id: "whitebox", label: "白盒低维 (Heuristic Learning)" },
+          { id: "hybrid", label: "无特权开放 RGB (CaSE)" },
+          { id: "future", label: "更强未来底座 (E₁+)" },
         ],
         caption:
-          "切换三种系统设定，查看认知状态机 C_mem、高频物理护栏 C_phys、编译型原子基元 C_act 与神经动作层 E 之间的职责边界如何移动。核心主张不是非此即彼，而是让活的回归测试动态重划边界。",
+          "切换三种设定，看认知状态机 C_mem、高频物理护栏 C_phys、编译原子基元 C_act 与神经动作层 E 的职责占比如何移动。悬浮色块查看边界说明。",
       },
       afterFig: [
-        "因此，我们不把端侧代码预设为“替代神经网络”或“极薄标签路由”中的任何一端，而是将其展开为冻结动作层 <code>E</code> 身旁的三级连续谱系：<code>C_mem</code> 负责跨时间状态机与按需查图编排，<code>C_phys</code> 负责 20 Hz 高频滞后补偿、静摩擦突破与接触证伪回滚，<code>C_act</code> 允许在低维精确原子子段（如按键、复位、卡阻脱困）直接输出动作并随后交回神经动作层 <code>E</code>。",
-        "在合成机制上，为了避免大模型凭空硬猜物理阈值，我们采用清晰的两层分工：<strong>大模型负责编写可审计的算法拓扑与条件结构，连续阈值与控制参数交由验证集上的轻量无梯度校准去贴合真实物理</strong>，再按失败签名做单模块局部手术，彻底避开整库重写带来的逻辑遗忘。",
+        "因此，我们既不主张用纯代码取代神经网络，也不把代码压缩成薄薄一层离散路由，而是将冻结动作层 <code>E</code> 身旁的代码展开为三级连续谱系：<code>C_mem</code> 承担跨时间状态机与按需查图编排，<code>C_phys</code> 承担 20 Hz 滞后补偿、静摩擦突破与接触证伪回滚，<code>C_act</code> 允许在低维精确动作子段（如按键、复位、卡阻脱困）直接输出动作，完成后无缝交回神经动作层 <code>E</code> 处理开放视觉抓放。",
+        "在代码合成与修订上，我们发现一个很实际的痛点：让大模型自己写一段控制程序并不难，比如“自由空间里前进迟滞就加大增益，靠近接触且物体旋转突增就立刻撤回”——大模型非常擅长写出这种<strong>清晰、可审计的判断骨架和分支条件</strong>；它真正不擅长的是<strong>凭空猜准物理常数</strong>，比如迟滞阈值该设 0.42 还是 0.58、防抖窗口要连续几帧、增益上限拉到多少才不会把细长瓶碰倒。硬逼模型一次猜对这些数，往往就是冷启动反复撞墙的根源。",
+        "因此我们把演化拆成清晰的两层分工：<strong>大模型只负责写结构和参数化接口，具体的连续阈值与控制参数则交给验证集上的轻量无梯度校准去贴合真实物理</strong>——也就是在几十秒的本地仿真回放里微调这几个标量，完全不动神经网络权重、也不接触测试集，标定完再写回纯 Python 代码。随后，我们把失败轨迹按物理或记忆失效类型分桶，每次只对相关的那一个小模块做局部修订并通过反例回归门控，彻底避免整库推倒重写时修好一处、改坏旧能力的退化。",
       ],
     },
     sec6: {
-      heading: "六、当物理证据不会主动出现时：主动试探与 Harness, Not Handcuffs",
+      heading: "六、当被动观测分不清病因时：主动试探与 Harness, Not Handcuffs",
       beforeTrace: [
-        "把 <code>Runtime Reference</code> 从跨局经验拉回单次执行之内，还有一个纯机器人原生的难题：<strong>如果机械臂发出动作后物体没有按预期移动，而仅靠被动等待新画面永远分不清病因，怎么办？</strong>",
-        "同样的静止画面背后，可能藏着完全不同的隐藏状态：执行器滞后衰减（加大补偿即可救回）、接触几何卡阻（硬推只会破坏物体，必须卸载换位），或是已经落出底层动作策略的能力支撑边界（反复重推只是徒劳撞墙）。这时，端侧代码必须向前迈出一小步——用低风险的主动物理试探获取因果位移证据，在本地消化掉 20–50 Hz 的脏遥测；能本地脱困就安静完成，确认兜不住时才把浓缩后的最小因果诊断包上报给上层大脑。",
+        "前面讨论的三级代码谱系（<code>C_mem</code>、<code>C_phys</code>、<code>C_act</code>）以及与冻结动作层 <code>E</code> 的分工，其实都隐含了一个前提：<strong>只要端侧认真读取公开视觉和本体信号，就足以判断当前发生了什么。</strong>",
+        "但在真实物理交互里，这个前提常常并不成立。设想机械臂发出动作后物体没有按预期移动，此时摄像头拍到的画面在三种截然不同的病因下几乎一模一样：它可能是执行器滞后衰减（适当加大补偿就能救回），可能是物体被几何卡阻（继续硬推只会碰坏，必须卸载换位），也可能是目标已经落出底层动作策略的能力边界（反复重推只是徒劳撞墙）。只靠被动等待下一帧画面，无论把状态机或代码边界划得多细，都永远分不清这三种情况。",
+        "这就自然把 <code>Runtime Reference</code> 往前再推了一步：<strong>当决定下一步所需的物理证据不会主动出现时，端侧必须先迈出一小步主动试探，把隐藏的物理状态“问”出来。</strong>端侧用低风险的有界试探获取因果位移反馈，在本地把 20–50 Hz 的高频脏遥测消化掉；能本地脱困就安静完成，确认本地兜不住时，才把浓缩后的最小因果证据交给上层大脑做重规划。",
       ],
       trace: {
-        title: "单局解剖 · 当等待无法分辨病因时的端侧主动试探与最小因果上报",
-        tag: "基于 ManiSkill3 冻结 7B VLA 零混淆试探设计整理（净外力矩 ||F₁+F₂|| 消除夹爪内力）",
-        cols: ["阶段", "公开物理现场", "被动等待 / 粗故障码", "主动试探 + 最小因果上报"],
+        title: "单局解剖 · 被动观测失灵时的端侧主动试探与最小因果上报",
+        tag: "ManiSkill3 冻结 7B VLA 零混淆探针（净外力矩 ||F₁+F₂|| 消除夹爪对夹内力）",
+        cols: ["阶段", "物理现场", "被动等待 / 粗报错", "主动试探 + 最小因果上报"],
         rows: [
           {
             t: "t₀",
-            cue: "出发画面完全一致；动作发出后物体未产生预期位移",
-            ow: "无法区分滞后、卡阻或越界；继续按原策略盲目重试",
-            sys: "识别推进停滞，准备发起 2 步低风险有界试探",
+            cue: "初帧相同；发出动作后物体停滞",
+            ow: "分不清滞后、卡阻或越界，盲目重试",
+            sys: "检测到停滞，发起 2 步低风险有界试探",
           },
           {
             t: "t₀ + 1",
-            cue: "施加小幅受限试探激励；观测净外力矩 ||F₁+F₂|| 与位移增量",
-            ow: "缺少主动激励，重复把单帧画面或粗报错传给慢速云端",
-            sys: "高冲量 + 零位移指向几何卡阻；低冲量 + 小位移指向滞后",
+            cue: "施加小幅激励，读净外力矩与位移",
+            ow: "无主动激励，反复把单帧发给云端",
+            sys: "高力矩零位移→卡阻；低力矩小位移→滞后",
             alert: true,
           },
           {
             t: "t₀ + 2",
-            cue: "依据实时因果响应分流",
-            ow: "在接触卡阻下硬推引发碰撞违例，在越界工况下反复撞墙",
-            sys: "滞后则本地小步补偿；卡阻则立即卸载回滚；越界则提前止损",
+            cue: "按因果物理响应分流动作",
+            ow: "卡阻硬推违规，越界下反复撞墙",
+            sys: "滞后本地补偿；卡阻卸载回滚；越界早停",
             alert: true,
           },
           {
-            t: "受阻时",
-            cue: "确认本地恢复失败或落出动作支撑边界",
-            ow: "上传原始遥测堆或孤立单帧，上层难以判断物理变化率",
-            sys: "仅回传 4 字段纯客观最小因果包：前后对比帧、激励与响应增量、安全余量、结构化选项",
+            t: "受阻",
+            cue: "确认本地兜不住或落出动作支撑",
+            ow: "灌入原始遥测或孤立单帧，缺乏变化率",
+            sys: "仅上报 4 字段客观包：前后帧、激励/响应、余量、选项",
           },
         ],
         foot:
-          "设计原则：上层提供判断力，端侧参与决定什么问题值得问；避免把预设命名结论塞进上行包导致强模型盲从。",
+          "原则：上层提供判断力，端侧帮上层把问题问准；上行包只给客观物理增量，不预写结论避免强模型盲从。",
       },
       afterTrace: [
-        "沿着这条线再往前看，还会触及一个长期的工程与科学张力：物理冷启动迫使今天的系统使用紧凑、结构化的运行时接口，因为开放自由写 Python 极易撞上零退化回归门控。但我们很清楚，<strong>人为缩窄语法的手铐不是终极形态</strong>——基础编码模型越强，死板的手铐就越容易成为压死能力上限的瓶颈。",
-        "因此，长期上我们更相信的原则是 <strong>Harness, Not Handcuffs</strong>：把纪律从“限制代码怎么写”转移到三道外部硬边界上。",
+        "一旦端侧代码开始承担主动试探、安全回滚和结构化上报，另一个长期张力也跟着浮了出来：冷启动阶段，我们不得不把代码收紧在紧凑的结构化语法里，否则开放写 Python 很难过零误伤门控。但随着编码模型越来越强，<strong>靠缩窄语法防出错终究只是一副临时手铐</strong>，久而久之反而会卡死系统能长出的能力上限。",
+        "长远来看，我们更认可的原则是 <strong>Harness, Not Handcuffs</strong>——不靠语法手铐限制代码怎么写，而是把纪律全部建在三道外部硬边界上。",
       ],
       frameworkBadge: "DESIGN PRINCIPLE · HARNESS, NOT HANDCUFFS",
       boundaries: [
         {
           title: "01 · 物理安全沙箱",
-          desc: "只锁死硬件与物理红线（接触冲量、工作空间包络、急停与安全回滚兜底），保证任何探索不损毁设备，而不强行规定内部控制逻辑的写法。",
+          desc: "锁死接触冲量、工作空间包络与急停回滚底线，保证探索不损毁硬件，不干涉内部控制逻辑怎么写。",
         },
         {
           title: "02 · 盲视野反作弊契约",
-          desc: "彻底切断特权物体真值、任务词硬编码与早停时间泄漏，确保沉淀下来的经验是可迁移的物理与交互逻辑。",
+          desc: "彻底切断特权物体真值、任务词硬编码与早停时间泄漏，确保沉淀下来的是可迁移的物理交互逻辑。",
         },
         {
-          title: "03 · 活的回归测试与字典序可核验反馈",
-          desc: "以安全零破坏为最高硬否决、不可伪造的因果物理位移为过程燃料、配对反例回归测试集为总闸门；守住这三道门，代码结构可随更强模型自由演进。",
+          title: "03 · 反例回归与字典序反馈",
+          desc: "安全零破坏一票否决，不可伪造的因果物理位移作过程信号，配对反例回归集守总闸——守住三道门，代码结构随强模型自由演进。",
         },
       ],
       bridgeLabel: "Long-Term Horizon · Edge Action Agent",
@@ -235,18 +238,18 @@ export const ESSAY_CONTENT = {
     takeaways: {
       heading: "小结与开放问题",
       items: [
-        "<strong>从指导到改善：</strong>在底层动作策略冻结时，通用模型的价值不只在于每一步替机器人做决定，更在于把判断编译成端侧可复用的 <code>Runtime Reference</code>，改善机器人独立做决定的方式。",
-        "<strong>自下而上的接口观：</strong>扩尺与纯文本微调都绕不开物理执行与寻址断层；好的接口必须先贴合今天受限端侧的真实能力边界，再随两端演进扩展能力语言。",
-        "<strong>经验的价值随智能而变：</strong>单向修补会伤旧能力，弱脑规则会打断强脑规划；真正比某一代代码更持久的资产，是驱动自动退让与同底座退役的活反例回归测试集。",
-        "<strong>动态边界而非二选一：</strong>在无特权开放视觉世界里，代码谱系（<code>C_mem</code> / <code>C_phys</code> / <code>C_act</code>）与冻结神经动作层互补共生，边界随模型升级而流动。",
+        "<strong>从指导到改善：</strong>在底层动作策略冻结时，通用模型的价值不只是每步替机器人做决定，更在于把判断编译成端侧可复用的 <code>Runtime Reference</code>，改善机器人独立做决定的方式。",
+        "<strong>自下而上的接口观：</strong>扩尺与纯文本微调都绕不开物理执行与寻址断层；好的接口必须先贴合受限端侧今天的能力边界，再随两端演进扩展能力语言。",
+        "<strong>经验的价值随系统变强而变：</strong>单向修补会伤旧能力，弱脑规则会打断强脑规划；具体代码早晚会退场，跨代留存的资产是驱动自动退让与退役的反例回归测试集。",
+        "<strong>动态边界而非二选一：</strong>在开放视觉世界里，代码谱系（<code>C_mem</code> / <code>C_phys</code> / <code>C_act</code>）与冻结神经动作层互补共生，边界由回归测试动态重划。",
       ],
-      openHeading: "我们正在检验与仍在思考的三个开放问题",
+      openHeading: "仍在探索的三个开放问题",
       openIntro:
-        "目前这条主线已完成前期跨尺度诊断、真实延迟下的本地编译对比、受控配对反例演化与独立上层放大验证，以及 ManiSkill3 冻结 7B VLA 上的主动试探探针；当前正推进 RoboMME 同底座受控退役（<code>pi0.5 → MME-VLA</code>）与纯代码边界探针。比起阶段性分数，更期待和同行一起探讨三件事：",
+        "目前这条主线已完成跨尺度诊断、真实延迟下的本地编译对比、受控配对反例演化与独立上层放大验证，以及 ManiSkill3 冻结 7B VLA 上的主动试探探针；当前正推进 RoboMME 同底座受控退役（<code>pi0.5 → MME-VLA</code>）与纯代码边界探针。比起阶段性分数，更期待和同行讨论三件事：",
       openItems: [
-        "<strong>无手铐进化的临界点：</strong>随着编码基座与过程可核验奖励变强，何时可以安全撤除结构化语法约束，让代理仅凭外部物理护栏长出更通用的探索与交接程序？",
-        "<strong>无回档真机上的反例沉淀：</strong>真实物理世界没有仿真快照回档键，如何结合在线证伪回滚与低成本配对复位，在真机上积累干净可靠的回归测试集？",
-        "<strong>可教性（Teachability）：</strong>除了为现有冻结策略编写更好的外置接口，下一代端侧动作模型自身应当如何训练，才能天生更容易被代码和通用大脑指导、核验与编程？",
+        "<strong>无手铐进化的临界点：</strong>随着编码基座与过程可核验反馈变强，何时能安全撤除结构化语法限制，仅靠外部物理护栏让模型长出更通用的试探与交接程序？",
+        "<strong>真机无回档的反例沉淀：</strong>真实硬件没有仿真快照回档键，如何用在线证伪回滚叠加低成本配对复位，在真机上攒出足够干净的回归测试集？",
+        "<strong>可教性（Teachability）：</strong>除了给今天的冻结策略写更好的外置接口，下一代端侧动作模型自身该怎么训练，才能天生更容易被代码和通用大脑指导、核验与编程？",
       ],
     },
     refs: {
@@ -272,7 +275,7 @@ export const ESSAY_CONTENT = {
     scopeBadge: "Research Note · Edge Intelligence / CaSE",
     title: "Code as Runtime Reference: From Guiding Robots to Improving How They Act",
     lead:
-      "As general foundation models and coding agents begin operating physical robots directly, the gap between using a robot and improving a robot becomes sharp. This note lays out the core questions behind our Edge Intelligence / CaSE research: when an underlying action policy remains frozen, how can a smarter model move from making single-episode decisions for a robot to improving how the robot makes decisions on its own via executable runtime code — and why living regression tests outlive any single code patch.",
+      "As general foundation models and coding agents begin operating physical robots directly, the gap between using a robot and improving a robot becomes sharp. This note lays out the core questions behind our Edge Intelligence / CaSE research: when an underlying action policy remains frozen, how can a smarter model move from making single-episode decisions for a robot to improving how the robot makes decisions on its own via executable runtime code — and why counterexample regression suites endure longer than any individual patch.",
     tocHeading: "Contents",
     toc: [
       { id: "sec-problem", label: "1. Guiding to Improving" },
@@ -288,8 +291,8 @@ export const ESSAY_CONTENT = {
     glanceStats: [
       { val: "Runtime Ref", label: "Code as an on-device reference beside frozen policies, not a replacement", accent: true },
       { val: "Bottom-Up", label: "Start from what a bounded action layer lacks, not what a brain can say" },
-      { val: "Dynamic Value", label: "The value of experience changes as upper and lower intelligence improve", accent: true },
-      { val: "Living Tests", label: "Paired counterexample regression tests outlive individual patches" },
+      { val: "Dynamic Value", label: "The value of experience shifts as upper and lower intelligence improve", accent: true },
+      { val: "Test Suite", label: "Individual code patches retire; paired counterexample suites endure" },
     ],
     glanceJumpHeading: "Interactive Figures",
     glanceJumps: [
@@ -300,22 +303,22 @@ export const ESSAY_CONTENT = {
       { href: "#sec-probing", label: "Trace · Active Probing" },
     ],
     hero: {
-      kicker: "INTERACTIVE DIAGRAM · DELEGATING DECISIONS TO THE FUTURE",
+      kicker: "INTERACTIVE DIAGRAM · DEFERRED PHYSICAL DECISIONS",
       title: "Delegating Decisions to Future Evidence: Static vs. Cloud Polling vs. Runtime Reference",
       scenarios: [
         { id: "pickup", label: "Gentle Pickup (Loose Rack)" },
         { id: "place", label: "Gentle Placement (Fragile Tray)" },
-        { id: "lag", label: "Unknown Actuator Lag (+25 ticks)" },
-        { id: "contact", label: "Contact Oscillation / Tip Risk" },
+        { id: "lag", label: "Actuator Lag (+25 ticks)" },
+        { id: "contact", label: "Contact Oscillation / Tip" },
       ],
       modes: [
-        { id: "static", label: "Static Window / Fixed Param" },
-        { id: "cloud", label: "Cloud Polling (>1.3s RTT)" },
-        { id: "runtime", label: "Code as Runtime Reference (20 Hz)" },
+        { id: "static", label: "Static Window" },
+        { id: "cloud", label: "Cloud Polling (>1.3s)" },
+        { id: "runtime", label: "Runtime Reference (20 Hz)" },
       ],
       caption:
-        "Switch physical scenarios and execution locations to inspect why static schedules miss shifted phases, cloud polling misses contact windows during >1.3 s round trips, and a local Runtime Reference stays silent when unperturbed yet intervenes or backs off immediately on live evidence.",
-      hint: "Click scenarios & modes",
+        "Switch scenarios and execution modes: when decisive physical evidence arrives mid-run, a local Runtime Reference stays silent when unperturbed, intervenes on live signals, and rolls back immediately on risk.",
+      hint: "Click to switch",
     },
     sec1: {
       heading: "1. The Starting Question: If a Smarter Brain Arrives Tomorrow, How Much Better Does Yesterday's Robot Act?",
@@ -328,7 +331,7 @@ export const ESSAY_CONTENT = {
         "Second, <strong>a single rescue does not equal lasting autonomy.</strong> Even if an upper model coaches the robot through today's trial step by step, tomorrow's perturbation starts from scratch. Worse, blindly freezing an aggressive rule that rescued a weak upper model can actively break plans when a stronger upper model takes over.",
       ],
       callout:
-        "Our central thesis is simple: <strong>a stronger model can make better decisions for a robot; it can also improve how the robot makes decisions on its own</strong> by writing and revising executable runtime code. Yet because the value of experience changes as intelligence improves, that code must stay bound to same-start paired counterexamples and living regression tests.",
+        "Our central thesis is simple: <strong>a stronger model can make better decisions for a robot; it can also improve how the robot makes decisions on its own</strong> by writing and revising executable runtime code. Yet because the value of experience shifts as intelligence improves, that code must stay bound to same-start paired counterexamples and regression tests.",
     },
     sec2: {
       heading: "2. Why Start Bottom-Up: The Barrel Effect and Three Capability Gaps",
@@ -338,14 +341,14 @@ export const ESSAY_CONTENT = {
         "We treat the underlying neural policy abstractly as a frozen <code>Action Generation Layer</code> — whether instantiated as flow matching, diffusion, a world-action model, or deterministic regression — whose job is providing continuous visuomotor priors. Across 0.45B, 3B, and 7B open-weight action policies, zero-leakage diagnostics cleanly separated failures into three distinct gaps:",
       ],
       fig1: {
-        kicker: "FIGURE 1 · BOTTOM-UP DIAGNOSIS & PERSISTENCE",
+        kicker: "FIGURE 1 · BOTTOM-UP GAPS & PERSISTENCE",
         title: "Three Capability Gaps of a Frozen Action Layer, and What Should Persist",
-        tabA: "Three Capability Gaps (Bottom-Up)",
+        tabA: "Three Capability Gaps",
         tabB: "What Should Persist?",
         captionA:
-          "Diagnostic split across 0.45B / 3B / 7B frozen action layers: scaling parameters unlocks surface paraphrasing but does not automatically unlock physical manner control (slow / upright); multi-branch sampling headroom depends on flow-matching vs. deterministic decoding rather than size alone. Hover or click nodes to inspect.",
+          "Hover or click each stage for diagnostic details: scaling parameters unlocks surface paraphrasing without unlocking physical manner control; multi-branch headroom follows decoding architecture (flow vs. regression) rather than size alone.",
         captionB:
-          "Comparing five persistence candidates: trajectories, fixed scalars, language prompts, and single-shot answers break when poses, dynamics, or intents change. Runtime code preserves the ability to decide again under new physical conditions, while paired counterexamples guard its boundaries.",
+          "Solid dots indicate robustness across shifts; hollow rings indicate breakdown. Hover any row for the concrete failure mode.",
       },
       afterFig: [
         "Controlled weight fine-tuning experiments sharpened the <strong>Learn vs. Offload</strong> boundary. Updating the continuous action decoder on small rescue batches degraded motor fluency and hurt synergy with external logic; freezing the action decoder and tuning only the vision-language interface with contrastive normal-speed pairs did unlock conditional slow and upright control on seen tasks, yet stuffing physical modifiers into the natural-language channel still triggered target-addressing drift on unseen tasks. Separating physical modulation into a structured control channel or external runtime logic avoids that coupling altogether.",
@@ -363,18 +366,18 @@ export const ESSAY_CONTENT = {
       pillars: [
         {
           kicker: "01 · DEFERRED DECISIONS",
-          title: "Delegating Decisions to the Future",
-          desc: "The upper model holds task intent and station rules; the edge holds live 20–50 Hz proprioception and local vision. Code lets the upper model hand down a decision function once, evaluated locally the millisecond physical evidence arrives.",
+          title: "Decide When Evidence Arrives",
+          desc: "The upper model holds task intent and station rules; the edge holds live 20–50 Hz proprioception and local vision. Code ships a decision function once, evaluated locally the millisecond physical evidence appears.",
         },
         {
           kicker: "02 · SILENT BY DEFAULT",
           title: "A Reference, Not a Takeover",
-          desc: "A frozen action layer already carries rich continuous visuomotor priors. When the base policy succeeds on its own, the runtime reference stays silent — intervening only on public evidence of need and backing off immediately if oscillation or contact risk spikes.",
+          desc: "A frozen action layer already carries rich continuous visuomotor priors. When the base policy succeeds on its own, the runtime reference stays silent — intervening only on public evidence of need and backing off immediately if risk spikes.",
         },
         {
-          kicker: "03 · PERSIST THE DECISION RULE",
+          kicker: "03 · PERSIST THE RULE",
           title: "Keep the Ability to Decide Again",
-          desc: "Trajectories break on pose shifts; fixed scalars drift with lag; single-shot conclusions fail when intent flips. What should persist is not yesterday's answer, but the ability to make the decision again under new physical conditions — alongside counterexamples marking when not to act.",
+          desc: "Trajectories break on pose shifts; fixed scalars drift with lag; single-shot conclusions fail when intent flips. What should endure is the ability to make the decision again under new physical conditions, paired with counterexamples marking when not to act.",
         },
       ],
       afterPillars: [
@@ -382,7 +385,7 @@ export const ESSAY_CONTENT = {
       ],
     },
     sec4: {
-      heading: "4. The Dynamic Value of Experience and Living Regression Tests",
+      heading: "4. The Dynamic Value of Experience and Regression Suites That Endure",
       beforeFig: [
         "Stopping at \"have an LLM write code and accumulate a skill library\" collides quickly with physical reality. Two sobering cold-start boundaries showed up early in privilege-free simulation: unconstrained free-form Python rewriting failed to clear zero-regression gating across repeated rounds, and naively caching past winning commands caused widespread damage under perturbations. Physical contact is irreversible — a one-sided fix that rescues one failure routinely pushes the failure into another constraint.",
         "What unlocks safe revision is replacing coarse pass/fail labels with <strong>same-start paired counterexamples</strong>: comparing execution from the exact same physical state with the code off versus on, handing both rescued and damaged episodes back to revise applicability boundaries. In controlled tests on frozen policies, paired-counterexample revision outperformed per-episode re-querying of the same model while reducing LLM calls by more than an order of magnitude, and amplified physical gains when paired with stronger independent upper models.",
@@ -390,16 +393,16 @@ export const ESSAY_CONTENT = {
       ],
       fig2: {
         kicker: "FIGURE 2 · DYNAMIC VALUE OF EXPERIENCE",
-        title: "Why Old Experience Must Abstain or Retire as Upper Brains and Action Layers Improve",
-        tabA: "Upper Brain Upgrade (U₀ → U₁)",
-        tabB: "Action Layer Upgrade (E₀ → E₁)",
+        title: "Why Old Experience Must Abstain or Retire as Brains and Action Layers Improve",
+        tabA: "Upper Brain (U₀ → U₁)",
+        tabB: "Action Layer (E₀ → E₁)",
         captionA:
-          "Left: upgrade payoff depends on how well the tasks an improved brain newly solves align with the physical situations the interface can execute reliably. Right: aggressive rescue rules evolved for a weak brain can over-intervene on a strong brain; replaying living regression tests per rule enables automatic abstention without hardcoding caps by model name.",
+          "Left: upgrade returns depend on whether newly solved upper decisions align with executable edge leverage. Right: blind transfer of weak-brain rules disrupts strong plans, while leave-one-out regression gating abstains automatically.",
         captionB:
-          "When upgrading a same-family policy from memoryless pi0.5 to native-memory MME-VLA, modular runtime code paired with living tests selectively retires obsolete memory rules (C_mem) while retaining high-frequency physical guards (C_phys). A coupled non-code black box faces an all-on interference vs. all-off vulnerability trap.",
+          "Upgrading from memoryless pi0.5 to native-memory MME-VLA lets modular code retire obsolete memory rules (C_mem) while keeping physical guards (C_phys); a coupled black-box classifier faces an all-on vs. all-off trap.",
       },
       afterFig: [
-        "This shifts what the lasting asset actually is: <strong>the tests can outlive the intervention.</strong> Today, paired counterexample tests block unsafe edits; tomorrow, when a stronger upper model arrives, the same tests identify aggressive rules that should stand down; later, when the underlying action policy gains native memory or stronger skills, the same tests retire obsolete code modules without retraining while keeping cross-generation physical safety guards intact.",
+        "This shifts what the lasting asset actually is: <strong>individual code patches are temporary; the counterexample regression suite is what carries across generations.</strong> Today, paired counterexample tests block unsafe edits; tomorrow, when a stronger upper model arrives, the same tests identify aggressive rules that should stand down; later, when the underlying action policy gains native memory or stronger skills, the same tests retire obsolete code modules without retraining while keeping cross-generation physical safety guards intact.",
         "It also answers why modular code matters beyond fitting a small classifier on the same features. On a stationary distribution, a black-box classifier can be competitive; across model upgrades, its parameters entangle obsolete cognitive logic with still-essential physical guards, leaving zero-retrain transfer stuck between all-on interference and all-off fragility.",
       ],
     },
@@ -412,63 +415,65 @@ export const ESSAY_CONTENT = {
       ],
       fig3: {
         kicker: "FIGURE 3 · DYNAMIC CODE–NEURAL SPECTRUM",
-        title: "A Three-Tier Code Spectrum Beside a Frozen Neural Action Layer",
+        title: "A Moving Responsibility Boundary Between Code and Neural Policies",
         regimes: [
           { id: "whitebox", label: "White-Box Low-Dim (Heuristic Learning)" },
-          { id: "hybrid", label: "Privilege-Free Open RGB (CaSE Hybrid)" },
-          { id: "future", label: "Stronger Future Backbone (E₁+)" },
+          { id: "hybrid", label: "Privilege-Free Open RGB (CaSE)" },
+          { id: "future", label: "Stronger Backbone (E₁+)" },
         ],
         caption:
-          "Switch operating regimes to inspect how responsibilities shift across stateful memory (C_mem), high-frequency physical guards (C_phys), compiled atomic motion primitives (C_act), and the neural action layer (E). The boundary is redrawn dynamically by living tests rather than hardcoded.",
+          "Switch regimes to see how role share shifts across C_mem, C_phys, C_act, and frozen neural E. Hover any segment for details.",
       },
       afterFig: [
         "Rather than treating code as either replacing neural policies or acting as a trivial discrete router, we organize runtime code beside a frozen action layer <code>E</code> along a three-tier spectrum: <code>C_mem</code> handles stateful temporal memory and event-triggered orchestration; <code>C_phys</code> handles 20 Hz lag compensation, stiction breakaway, and contact rollback; and <code>C_act</code> compiles atomic motion primitives for precise low-dimensional subphases (pressing buttons, resets, unjamming) before seamlessly handing control back to <code>E</code> for open-world visual grasping.",
-        "To prevent LLMs from guessing fragile physical thresholds blindly, synthesis splits cleanly into two levels: <strong>the LLM writes auditable algorithmic structure, while lightweight gradient-free calibration on validation rollouts tunes continuous thresholds</strong>, followed by counterexample-localized single-module surgery so existing capabilities never regress.",
+        "When synthesizing such code, a very practical gap shows up immediately: an LLM excels at writing clean, auditable control structure — for instance, \"if free-space motion stalls, boost gain; if rotation spikes near contact, abort immediately.\" What an LLM is poor at is <strong>guessing raw physical constants from thin air</strong>: whether the stall threshold should be 0.42 or 0.58, how many hysteresis ticks filter out sensor jitter, or what gain cap avoids tipping a tall bottle. Forcing the LLM to guess those scalars blindly is a primary cause of cold-start failures.",
+        "We therefore separate synthesis into two layers: <strong>the LLM writes parameterized control logic and branching structure, while lightweight gradient-free search on validation rollouts calibrates the continuous thresholds</strong> — tuning a handful of scalars in seconds without touching neural weights or test scenes, then writing the calibrated values straight back into plain Python. Combined with failure-clustered single-module edits gated by paired counterexamples, this avoids the catastrophic regressions caused by rewriting an entire codebase at once.",
       ],
     },
     sec6: {
-      heading: "6. When Physical Evidence Does Not Arrive Passively: Active Probing and Harness, Not Handcuffs",
+      heading: "6. When Passive Observation Cannot Tell Causes Apart: Active Probing and Harness, Not Handcuffs",
       beforeTrace: [
-        "Pushing <code>Runtime Reference</code> inside a single episode raises a distinctly physical question: <strong>what if the robot has to act to obtain the evidence it needs to act correctly?</strong>",
-        "When the arm stalls with identical initial images, passive waiting cannot tell actuator lag (recoverable with bounded gain) apart from a geometric contact jam (pushing harder damages the object; must unload and re-approach) or a hard support limit (repeated retries waste budget and collide). Extending runtime code with low-risk active physical probing lets the edge digest noisy 20–50 Hz telemetry locally — recovering quietly when possible, and escalating only a compact, objective causal blocked pack upward when genuinely stuck.",
+        "Everything discussed so far — the three-tier code spectrum (<code>C_mem</code>, <code>C_phys</code>, <code>C_act</code>) and its division of labor with frozen layer <code>E</code> — still rests on one quiet assumption: <strong>that passively reading public vision and proprioception is already enough to tell what is going wrong.</strong>",
+        "In physical interaction, that assumption breaks down constantly. When the arm commands a motion and the object fails to move, the camera frame looks nearly identical across three completely different causes: actuator lag (recoverable with bounded gain), a geometric contact jam (pushing harder causes damage; must unload and re-approach), or a hard support limit (repeated retries only bang into obstacles). No matter how cleanly passive rules are partitioned, waiting for another passive frame cannot separate those three states.",
+        "That naturally pushes <code>Runtime Reference</code> one step further: <strong>when decisive evidence will not arrive passively, the edge must take a small, low-risk physical probe to elicit it.</strong> By digesting noisy 20–50 Hz feedback locally, the robot resolves what it can silently and escalates only a compact, objective causal blocked pack upward when genuinely stuck.",
       ],
       trace: {
         title: "Episode Anatomy · Active Physical Probing and Minimal Causal Escalation",
-        tag: "Grounded in zero-confound ManiSkill3 frozen 7B VLA probes (net external impulse ||F₁+F₂|| cancels internal pinch)",
-        cols: ["Phase", "Public Physical State", "Passive Wait / Coarse Code", "Active Probe + Minimal Escalation"],
+        tag: "Zero-confound ManiSkill3 frozen 7B VLA probe (net external impulse ||F₁+F₂|| cancels pinch)",
+        cols: ["Phase", "Physical State", "Passive Wait / Coarse Code", "Active Probe + Escalation"],
         rows: [
           {
             t: "t₀",
-            cue: "Identical initial RGB; commanded motion yields no expected object displacement",
-            ow: "Cannot separate lag, contact jam, or support limit; retries blindly",
-            sys: "Detects stall; prepares a bounded 2-step low-risk probe",
+            cue: "Same RGB; object stalls after action",
+            ow: "Cannot separate lag, jam, or limit; retries",
+            sys: "Detects stall; starts 2-step bounded probe",
           },
           {
             t: "t₀ + 1",
-            cue: "Applies small bounded excitation; reads net external impulse ||F₁+F₂|| and delta pose",
-            ow: "No active excitation; repeatedly sends single frames or coarse error strings to cloud",
-            sys: "High external impulse + zero motion isolates jam; low impulse + partial motion isolates lag",
+            cue: "Small excitation; read ||F₁+F₂|| & delta",
+            ow: "No probe; sends single frames to cloud",
+            sys: "High impulse + 0 motion → jam; low → lag",
             alert: true,
           },
           {
             t: "t₀ + 2",
-            cue: "Branches on live causal physical response",
-            ow: "Forces through contact jams (violations) or bangs walls under support limits",
-            sys: "Compensates lag locally; unloads & backs off on jam; halts early on support limit",
+            cue: "Branch on live causal response",
+            ow: "Forces jams or bangs walls repeatedly",
+            sys: "Boost lag; unload jam; halt early on limit",
             alert: true,
           },
           {
             t: "Blocked",
-            cue: "Local recovery exhausted or outside policy support",
-            ow: "Dumps raw telemetry or an isolated frame; upper VLM lacks motion-rate context",
-            sys: "Escalates a 4-field objective causal pack: before/after frames, excitation-response deltas, safety headroom, structured choices",
+            cue: "Local recovery exhausted / out of support",
+            ow: "Dumps raw telemetry or an isolated frame",
+            sys: "Sends 4-field objective pack: frames, deltas, margin, choices",
           },
         ],
         foot:
-          "Design principle: the upper model supplies judgment while the edge helps decide what question is worth asking — omitting pre-baked causal labels so strong VLMs reason over objective evidence.",
+          "Principle: the upper brain brings judgment while the edge helps ask the right question — sending objective physical deltas without pre-baked labels.",
       },
       afterTrace: [
-        "This points directly to a long-term tension we keep revisiting: physical cold start currently requires compact structured interfaces because open-ended Python struggles against zero-regression gates. Yet <strong>tight syntax handcuffs are a pragmatic starting compromise, not the end state</strong> — as coding foundation models improve, rigid handcuffs cap the ceiling.",
+        "Once edge code takes on active probing, rollback, and structured escalation, a deeper tension comes into view: physical cold start currently pushes us toward compact structured grammars so edits clear zero-regression gates. Yet <strong>tight syntax handcuffs are a temporary scaffold, not the end state</strong> — as coding foundation models improve, rigid syntax limits cap what the system can discover.",
         "Over the long run, the principle we trust is <strong>Harness, Not Handcuffs</strong>: shift discipline away from restricting how code is written and onto three external boundaries.",
       ],
       frameworkBadge: "DESIGN PRINCIPLE · HARNESS, NOT HANDCUFFS",
@@ -482,8 +487,8 @@ export const ESSAY_CONTENT = {
           desc: "Block privileged simulator object poses, task-name hardcoding, and early-termination leaks so evolved code captures transferable physical and interaction logic.",
         },
         {
-          title: "03 · Living Regression Tests & Lexicographic Feedback",
-          desc: "Rank zero physical damage first, unfakeable causal object displacement second, and paired counterexample regression tests as the final admission gate — leaving the ceiling open as coding models scale.",
+          title: "03 · Regression Suite & Lexicographic Feedback",
+          desc: "Rank zero physical damage first, unfakeable causal object displacement second, and paired counterexample tests as the final admission gate — leaving the ceiling open as coding models scale.",
         },
       ],
       bridgeLabel: "Long-Term Horizon · Edge Action Agent",
@@ -494,15 +499,15 @@ export const ESSAY_CONTENT = {
       items: [
         "<strong>From guiding to improving:</strong> When underlying action policies are frozen, foundation models do more than decide step by step — they can compile judgment into a reusable <code>Runtime Reference</code> that improves how the robot acts on its own.",
         "<strong>Bottom-up interface design:</strong> Neither scaling policy size nor stuffing constraints into text bypasses physical execution and addressing gaps; interfaces must speak the small model's language today while expanding it tomorrow.",
-        "<strong>Experience has dynamic value:</strong> One-sided patches hurt prior wins and weak-brain rules disrupt strong brains; the asset that endures across generations is the living paired-counterexample test suite driving abstention and retirement.",
-        "<strong>A moving code–neural boundary:</strong> In privilege-free RGB manipulation, a three-tier code spectrum (<code>C_mem</code> / <code>C_phys</code> / <code>C_act</code>) complements frozen neural policies, with living tests redrawing boundaries as models improve.",
+        "<strong>Experience has dynamic value:</strong> One-sided patches hurt prior wins and weak-brain rules disrupt strong brains; individual code patches retire while paired counterexample test suites endure across generations.",
+        "<strong>A moving code–neural boundary:</strong> In open-world RGB manipulation, a three-tier code spectrum (<code>C_mem</code> / <code>C_phys</code> / <code>C_act</code>) complements frozen neural policies, with regression tests redrawing boundaries as models improve.",
       ],
       openHeading: "Three Open Questions We Are Exploring",
       openIntro:
         "We have completed cross-scale capability diagnostics, real-latency local compilation comparisons, controlled counterexample revision and independent upper-model amplification, and zero-confound active probing on frozen 7B VLAs in ManiSkill3; ongoing work evaluates controlled same-backbone retirement (<code>pi0.5 → MME-VLA</code>) and pure-code boundary probes on RoboMME. More than interim scores, three open questions are what I am most excited to discuss:",
       openItems: [
         "<strong>The unhandcuffed tipping point:</strong> As coding models and verifiable process rewards improve, when can syntax constraints be lifted so agents evolve rich probing and handoff routines purely behind external physical harnesses?",
-        "<strong>Snapshot-free counterexamples on real robots:</strong> Physical hardware has no rewind button; how cleanly can online falsification rollbacks plus low-cost paired resets build living regression suites in the real world?",
+        "<strong>Snapshot-free counterexamples on real robots:</strong> Physical hardware has no rewind button; how cleanly can online falsification rollbacks plus low-cost paired resets build reliable regression suites in the real world?",
         "<strong>Teachability:</strong> Beyond writing better external interfaces for today's frozen policies, how should future edge action models themselves be trained so they are natively easier to guide, verify, and program with code?",
       ],
     },
