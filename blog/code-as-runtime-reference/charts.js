@@ -662,7 +662,7 @@ export function renderFig2DynamicValue(tips, { tab, lang }) {
     <!-- Left Panel: Minimalist Leverage Plot -->
     <g class="svg-hit" data-tip="${slopeTip}">
       <rect x="20" y="16" width="380" height="240" rx="8" fill="#ffffff" stroke="${C.grid}" />
-      <text x="38" y="42" font-size="12.5" font-weight="700" fill="${C.ink}">${esc(isZh ? "A · 接口放大换脑红利" : "A · Amplifying Brain Upgrades")}</text>
+      <text x="38" y="42" font-size="12.5" font-weight="700" fill="${C.ink}">${esc(isZh ? "A · 抬陡换脑回报斜率" : "A · Steeper Upgrade Slope")}</text>
 
       <line x1="60" y1="208" x2="366" y2="208" stroke="${C.axis}" stroke-width="1.2" />
       <line x1="60" y1="68" x2="60" y2="208" stroke="${C.axis}" stroke-width="1.2" />
@@ -677,8 +677,8 @@ export function renderFig2DynamicValue(tips, { tab, lang }) {
       <circle cx="88" cy="168" r="4.2" fill="${C.accent}" />
       <circle cx="342" cy="84" r="4.6" fill="${C.accent}" />
 
-      <text x="336" y="75" text-anchor="end" class="svg-mono" font-size="9.8" font-weight="700" fill="${C.accent}">${esc(isZh ? "修订接口 C₁" : "Revised C₁")}</text>
-      <text x="336" y="176" text-anchor="end" class="svg-mono" font-size="9.5" fill="${C.muted}">${esc(isZh ? "旧接口 C₀" : "Old C₀")}</text>
+      <text x="336" y="75" text-anchor="end" class="svg-mono" font-size="9.8" font-weight="700" fill="${C.accent}">${esc(isZh ? "修订接口 C₁（斜率更陡）" : "Revised C₁ (steeper)")}</text>
+      <text x="336" y="192" text-anchor="end" class="svg-mono" font-size="9.5" fill="${C.muted}">${esc(isZh ? "旧接口 C₀（仅抬截距）" : "Old C₀ (flat slope)")}</text>
     </g>
 
     <!-- Right Panel: Clean 2-Row Fate Comparison -->
@@ -726,8 +726,8 @@ export function renderFig3CodeNeuralBoundary(tips, { regime, lang }) {
     future: {
       shares: [6, 20, 12, 62],
       line: isZh
-        ? "更强未来底座（E₁+）：回归测试自动退役冗余的 C_mem，把更多控制交还给 E，同时保留物理护栏。"
-        : "Stronger future E₁+: tests retire obsolete C_mem and return control to E while keeping 20 Hz safety guards.",
+        ? "更强未来底座（E₁+）：代码库随回归测试自动变薄（退役 C_mem），同时保留 20 Hz 物理护栏。"
+        : "Stronger future E₁+: runtime library shrinks as tests retire C_mem while keeping 20 Hz safety guards.",
     },
   };
 
@@ -742,17 +742,17 @@ export function renderFig3CodeNeuralBoundary(tips, { regime, lang }) {
     },
     {
       key: "C_phys",
-      short: isZh ? "20 Hz 物理护栏" : "20 Hz physical guard",
+      short: isZh ? "20 Hz 物理护栏与试探" : "20 Hz guard & probing",
       color: C.accent,
       soft: C.accentSoft,
-      note: isZh ? "滞后补偿、静摩擦突破、主动试探与接触回滚；跨代常驻。" : "Lag, stiction, probing & contact rollback; persists across generations.",
+      note: isZh ? "滞后补偿、静摩擦突破、隐藏接触主动试探与证伪回滚；跨代常驻。" : "Lag, stiction, hidden-contact active probing & rollback; persists across generations.",
     },
     {
       key: "C_act",
       short: isZh ? "编译原子基元" : "Atomic primitives",
       color: C.ochre,
       soft: C.ochreSoft,
-      note: isZh ? "精确按键、复位、卡阻脱困等低维子段直接出动作，做完交回 E。" : "Fast pure-code subphases (buttons, resets, unjam), handing back to E.",
+      note: isZh ? "定时按键、周期摆动、复位与卡阻脱困等低维子段直接出动作，做完交回 E。" : "Fast pure-code subphases (timed presses, swings, resets, unjam), handing back to E.",
     },
     {
       key: "Neural E",

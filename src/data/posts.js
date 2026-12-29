@@ -69,12 +69,12 @@ export const BLOG_POSTS = [
       zh: "Code as Runtime Reference：从指导机器人到改善机器人自己做决定的方式",
     },
     summary: {
-      en: "As coding agents step into the physical world and compile compact control reflexes, how should a robot with a frozen action policy keep inheriting advances from stronger foundation models? This interactive note lays out the questions and ideas behind CaSE: Bottom-Up capability gaps, Code as Runtime Reference for deferred physical decisions, why the value of experience shifts as intelligence improves, and why counterexample regression suites outlast any single code patch.",
-      zh: "当 Coding Agent 走进物理世界、代码也能把推理蒸馏成局部条件反射时，一台底层动作策略冻结的机器人该如何持续承接更强基础模型的进步？这篇交互随笔梳理了 CaSE 背后的核心问题与想法：自下而上的三类能力缺口、将代码作为延迟决策的 Runtime Reference、为什么同一条经验的价值会随系统变强而变化，以及为什么具体代码终会淘汰，而反例回归测试能跨代留下来。",
+      en: "When foundation models advance every quarter while robot action policies stay frozen, how do we move from guiding robots online to improving how they act on their own? This interactive note lays out the core questions behind CaSE: slope vs. intercept upgrade returns, compact Runtime References, why the code library should shrink while the regression suite grows, and how an external Physical Authoring Harness turns hidden-contact rescues into persistent local experience.",
+      zh: "当通用基础模型按季度迭代、而机器人的底层动作策略一旦部署就很少重训，如何从“在线指导机器人”走向“改善机器人自己做决定的方式”？这篇交互随笔梳理了 CaSE 背后的核心问题：为什么升级回报要看斜率而不只看截距、代码如何作为短小可审计的 Runtime Reference、为什么跨代演进时代码库应变薄而回归测试集应变厚，以及隐藏接触下如何靠外部物理写作护栏把在线救场沉淀为常驻经验。",
     },
     readingTime: {
-      en: "8 min · Interactive EN/ZH",
-      zh: "约 8 分钟 · 交互双语",
+      en: "9 min · Interactive EN/ZH",
+      zh: "约 9 分钟 · 交互双语",
     },
     tags: {
       en: ["CaSE", "Runtime Reference", "Robot-Use Agents", "Coding Agents", "Interactive Essay"],

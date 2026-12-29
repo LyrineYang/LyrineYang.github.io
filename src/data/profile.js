@@ -98,9 +98,11 @@ export const PROFILE = {
             "CaSE: Code as Shared Experience — Turning Better Reasoning into Better Robot Autonomy",
           authors: [{ self: "Junqi Yang" }, " (Lead Student Researcher)"],
           summary: [
-            "Studies how general reasoning models move from guiding robots to improving how robots make decisions on their own while underlying action policies remain frozen. Introduces executable code as a ",
+            "Studies how general reasoning models move from guiding robots online to improving how robots make decisions on their own while underlying action policies remain frozen. Keeps deployed code as a compact, auditable ",
             { strong: "runtime reference" },
-            " that defers physical decisions until execution-time evidence arrives, revises itself through same-start paired counterexamples, and uses living regression tests to abstain or retire obsolete code as upper models and action layers improve.",
+            " revised via paired counterexamples, lets regression suites shrink obsolete code as models improve, and separates compact runtime ports from an external ",
+            { strong: "physical authoring harness" },
+            " for hidden-contact active probing.",
           ],
           links: [
             {
@@ -508,9 +510,11 @@ export const PROFILE = {
             "CaSE: Code as Shared Experience — 从指导机器人到改善机器人自主行动",
           authors: [{ self: "Junqi Yang" }, "（主研）"],
           summary: [
-            "研究在底层动作策略保持冻结的前提下，通用推理模型如何从“每步替机器人做决定”走向“改善机器人自己做决定的方式”。将可执行代码定位为冻结动作层身旁的 ",
+            "研究在底层动作策略保持冻结的前提下，通用推理模型如何从“在线指导机器人”走向“改善机器人自己做决定的方式”。将端侧代码保持为短小可审计的 ",
             { strong: "Runtime Reference" },
-            "，把判断留到现场物理证据出现时再做，用同起点配对反例修订介入边界，并借助持续更新的回归测试集让旧代码在上下层变强时自动退让或退役。",
+            "，用同起点配对反例修订边界并随上下层变强让代码库变薄、回归测试集变厚；在隐藏接触场景下，通过主动试探与外部",
+            { strong: "物理写作护栏" },
+            "把在线救场沉淀为常驻经验。",
           ],
           links: [
             {
