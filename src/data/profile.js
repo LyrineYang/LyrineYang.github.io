@@ -91,8 +91,29 @@ export const PROFILE = {
       preprintsHeading: "Preprints",
       featured: [
         {
+          visualKey: "case",
+          venue: "In Preparation",
+          badge: { text: "Targeting ICML 2027", kind: "status" },
+          title:
+            "CaSE: Code as Shared Experience — Turning Better Reasoning into Better Robot Autonomy",
+          authors: [{ self: "Junqi Yang" }, " (Lead Student Researcher)"],
+          summary: [
+            "Studies how general reasoning models move from guiding robots to improving how robots make decisions on their own while underlying action policies remain frozen. Introduces executable code as a ",
+            { strong: "runtime reference" },
+            " that defers physical decisions until execution-time evidence arrives, revises itself through same-start paired counterexamples, and uses living regression tests to abstain or retire obsolete code as upper models and action layers improve.",
+          ],
+          links: [
+            {
+              label: "Interactive Blog",
+              href: "blog/code-as-runtime-reference/",
+              internal: true,
+              accent: true,
+            },
+          ],
+        },
+        {
           visualKey: "sys05",
-          venue: "Manuscript",
+          venue: "arXiv Preprint",
           badge: { text: "Targeting RSS 2027", kind: "status" },
           title:
             "Sys0.5: Decoupling Action Generation from Physical Execution for Dexterous Manipulation",
@@ -108,9 +129,18 @@ export const PROFILE = {
           ],
           links: [
             {
+              label: "arXiv",
+              href: "https://arxiv.org/abs/2612.19876",
+              accent: true,
+            },
+            {
+              label: "Project Page",
+              href: "sys0.5/",
+              internal: true,
+            },
+            {
               label: "Paper (PDF)",
               href: "assets/papers/Sys0.5.pdf",
-              accent: true,
             },
             {
               label: "Interactive Blog",
@@ -471,8 +501,29 @@ export const PROFILE = {
       preprintsHeading: "预印本",
       featured: [
         {
+          visualKey: "case",
+          venue: "在研课题",
+          badge: { text: "拟投 ICML 2027", kind: "status" },
+          title:
+            "CaSE: Code as Shared Experience — 从指导机器人到改善机器人自主行动",
+          authors: [{ self: "Junqi Yang" }, "（主研）"],
+          summary: [
+            "研究在底层动作策略保持冻结的前提下，通用推理模型如何从“在线替机器人做决定”走向“改善机器人自己做决定的方式”。将可执行代码定位为冻结动作层身旁的 ",
+            { strong: "Runtime Reference" },
+            "，把物理判断留到执行期证据出现时再做，用同起点配对反例修订介入边界，并以活的回归测试驱动经验在上下层变强时自动退让与退役。",
+          ],
+          links: [
+            {
+              label: "交互研究随笔",
+              href: "blog/code-as-runtime-reference/",
+              internal: true,
+              accent: true,
+            },
+          ],
+        },
+        {
           visualKey: "sys05",
-          venue: "研究稿",
+          venue: "arXiv 预印本",
           badge: { text: "拟投 RSS 2027", kind: "status" },
           title:
             "Sys0.5: Decoupling Action Generation from Physical Execution for Dexterous Manipulation",
@@ -488,9 +539,18 @@ export const PROFILE = {
           ],
           links: [
             {
+              label: "arXiv",
+              href: "https://arxiv.org/abs/2612.19876",
+              accent: true,
+            },
+            {
+              label: "项目主页",
+              href: "sys0.5/",
+              internal: true,
+            },
+            {
               label: "论文 PDF",
               href: "assets/papers/Sys0.5.pdf",
-              accent: true,
             },
             {
               label: "交互研究随笔",

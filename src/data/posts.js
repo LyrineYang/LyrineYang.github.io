@@ -54,6 +54,36 @@ export const BLOG_UI = {
 
 export const BLOG_POSTS = [
   {
+    slug: "code-as-runtime-reference",
+    kind: "essay",
+    featured: true,
+    pinned: false,
+    date: "2026-12-29",
+    categoryKey: "research",
+    category: {
+      en: "Research Essay",
+      zh: "研究随笔",
+    },
+    title: {
+      en: "Code as Runtime Reference: From Guiding Robots to Improving How They Act",
+      zh: "Code as Runtime Reference：从指导机器人到改善机器人自己做决定的方式",
+    },
+    summary: {
+      en: "As coding agents step into the physical world and compile compact control reflexes, how should a robot with a frozen action policy keep inheriting advances from stronger foundation models? This interactive note lays out the problem and ideas behind CaSE: Bottom-Up capability gaps, executable code as a runtime reference that defers decisions to future physical evidence, why the value of experience changes as intelligence improves, and why living regression tests outlive any single intervention.",
+      zh: "当 Coding Agent 走进物理世界、代码也能把推理蒸馏成局部条件反射时，一台底层动作策略冻结的机器人该如何持续承接更强基础模型的进步？这篇交互随笔梳理了 CaSE 背后的核心问题与思考：自下而上的三类能力缺口、将代码作为延迟决策的 Runtime Reference、为什么经验的价值会随系统智能而变，以及为什么活的回归测试比某一代干预代码活得更久。",
+    },
+    readingTime: {
+      en: "8 min · Interactive EN/ZH",
+      zh: "约 8 分钟 · 交互双语",
+    },
+    tags: {
+      en: ["CaSE", "Runtime Reference", "Robot-Use Agents", "Coding Agents", "Interactive Essay"],
+      zh: ["CaSE", "Runtime Reference", "Robot-Use Agent", "代码经验", "交互随笔"],
+    },
+    essayUrl: "code-as-runtime-reference/",
+    essayUrlFromRoot: "blog/code-as-runtime-reference/",
+  },
+  {
     slug: "sys05-execution-gap",
     kind: "essay",
     featured: true,

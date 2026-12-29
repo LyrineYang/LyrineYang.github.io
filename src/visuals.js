@@ -5,6 +5,55 @@
  */
 
 export function renderPaperVisual(key, isZh = false) {
+  if (key === "case") {
+    const caption = isZh ? "CASE · 运行时参考与动态边界" : "CASE · RUNTIME REFERENCE";
+    const uLbl = isZh ? "上层通用模型 U" : "Upper Model U";
+    const cLbl = isZh ? "运行时参考代码 C" : "Runtime Ref C";
+    const tLbl = isZh ? "配对反例与回归测试" : "Paired tests T_reg";
+    const eLbl = isZh ? "冻结动作层 E" : "Frozen Action Layer E";
+    const pLbl = isZh ? "20 Hz 物理证据" : "20 Hz physical evidence";
+
+    return `
+      <figure class="paper-plate paper-plate--sage" aria-hidden="true">
+        <div class="paper-plate-kicker">${caption}</div>
+        <svg viewBox="0 0 280 156" fill="none" xmlns="http://www.w3.org/2000/svg" class="paper-svg">
+          <!-- Upper reasoning model U -->
+          <rect x="20" y="20" width="96" height="34" rx="7" fill="#faf9f5" stroke="#141413" stroke-opacity="0.24"/>
+          <text x="68" y="35" text-anchor="middle" fill="#141413" font-family="Plus Jakarta Sans, sans-serif" font-size="8.2" font-weight="600">${uLbl}</text>
+          <text x="68" y="47" text-anchor="middle" fill="#6b6760" font-family="ui-monospace, monospace" font-size="7">U0 → U1</text>
+
+          <!-- Arrow U -> C -->
+          <line x1="116" y1="37" x2="148" y2="37" stroke="#b85a3a" stroke-width="1.4"/>
+          <path d="M144 33.5 L149 37 L144 40.5" stroke="#b85a3a" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- Runtime Reference Code C -->
+          <rect x="152" y="18" width="108" height="44" rx="8" fill="#b85a3a" fill-opacity="0.10" stroke="#b85a3a" stroke-width="1.5"/>
+          <text x="206" y="36" text-anchor="middle" fill="#141413" font-family="Plus Jakarta Sans, sans-serif" font-size="8.3" font-weight="700">${cLbl}</text>
+          <text x="206" y="49" text-anchor="middle" fill="#944428" font-family="ui-monospace, monospace" font-size="7">C_mem · C_phys · C_act</text>
+
+          <!-- Living regression test loop T_reg on left bottom -->
+          <rect x="20" y="76" width="104" height="54" rx="7" fill="#586954" fill-opacity="0.10" stroke="#4f5f4c" stroke-width="1.2"/>
+          <text x="72" y="94" text-anchor="middle" fill="#141413" font-family="Plus Jakarta Sans, sans-serif" font-size="7.9" font-weight="600">${tLbl}</text>
+          <text x="72" y="108" text-anchor="middle" fill="#475645" font-family="ui-monospace, monospace" font-size="7">rescued vs. damaged</text>
+          <text x="72" y="121" text-anchor="middle" fill="#475645" font-family="ui-monospace, monospace" font-size="6.9">abstain · retire</text>
+
+          <!-- Feedback arrow T_reg -> C -->
+          <path d="M124 94 C138 94 140 52 150 48" stroke="#4f5f4c" stroke-width="1.2" stroke-dasharray="3 2"/>
+          <path d="M146 45.5 L151 48 L146.5 51.5" stroke="#4f5f4c" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- C <-> E conditional reference -->
+          <line x1="206" y1="62" x2="206" y2="86" stroke="#141413" stroke-width="1.3"/>
+          <path d="M202.5 82 L206 87 L209.5 82" stroke="#141413" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- Frozen Action Generation Layer E -->
+          <rect x="152" y="88" width="108" height="42" rx="7" fill="#faf9f5" stroke="#141413" stroke-opacity="0.24"/>
+          <text x="206" y="106" text-anchor="middle" fill="#141413" font-family="Plus Jakarta Sans, sans-serif" font-size="8.1" font-weight="600">${eLbl}</text>
+          <text x="206" y="119" text-anchor="middle" fill="#6b6760" font-family="ui-monospace, monospace" font-size="7">${pLbl}</text>
+        </svg>
+      </figure>
+    `;
+  }
+
   if (key === "abstention") {
     const caption = isZh ? "Logit Lens · OLMo 3 逐层分析" : "LOGIT-LENS · OLMO 3";
     const leftLbl = isZh ? "输入层" : "Input";
@@ -154,6 +203,39 @@ export function renderPaperVisual(key, isZh = false) {
 }
 
 export function renderPostCover(slug) {
+  if (slug === "code-as-runtime-reference") {
+    return `
+      <div class="writing-cover writing-cover--sage" aria-hidden="true">
+        <svg viewBox="0 0 420 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="writing-cover-svg">
+          <!-- Soft vertical bands for execution phases -->
+          <rect x="148" y="14" width="66" height="92" rx="4" fill="#b85a3a" fill-opacity="0.08"/>
+          <rect x="284" y="14" width="52" height="92" rx="4" fill="#586954" fill-opacity="0.10"/>
+          <!-- Frozen action layer baseline wave -->
+          <path d="M24 84 C74 84 102 82 148 82 C194 82 222 84 284 84 C324 84 358 82 396 82" stroke="#141413" stroke-opacity="0.28" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- Upper model reasoning node -->
+          <rect x="24" y="22" width="74" height="24" rx="5" fill="#faf9f5" stroke="#141413" stroke-opacity="0.52" stroke-width="1.2"/>
+          <line x1="36" y1="34" x2="84" y2="34" stroke="#141413" stroke-opacity="0.4" stroke-width="1.5" stroke-linecap="round"/>
+          <!-- Compile arrow into Runtime Reference -->
+          <path d="M98 34 C122 34 128 52 152 52" stroke="#b85a3a" stroke-width="1.4" stroke-dasharray="3 3"/>
+          <!-- Runtime Reference modules along timeline (silent -> intervene -> abstain/retire) -->
+          <rect x="152" y="40" width="58" height="24" rx="5" fill="#faf9f5" stroke="#b85a3a" stroke-width="1.4"/>
+          <line x1="164" y1="52" x2="198" y2="52" stroke="#b85a3a" stroke-width="1.6" stroke-linecap="round"/>
+          <!-- Silent bridge -->
+          <line x1="210" y1="52" x2="286" y2="52" stroke="#141413" stroke-opacity="0.2" stroke-dasharray="3 4" stroke-width="1.2"/>
+          <!-- Regression test gate & retire/keep split -->
+          <rect x="286" y="40" width="48" height="24" rx="5" fill="#faf9f5" stroke="#4f5f4c" stroke-width="1.4"/>
+          <path d="M302 52 L308 57 L320 46" stroke="#4f5f4c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Conditional downward drop onto physical loop -->
+          <line x1="181" y1="64" x2="181" y2="82" stroke="#b85a3a" stroke-width="1.4"/>
+          <circle cx="181" cy="82" r="3.5" fill="#b85a3a"/>
+          <!-- Retire / abstain dashed ghost node -->
+          <rect x="352" y="40" width="44" height="24" rx="5" fill="#faf9f5" fill-opacity="0.55" stroke="#4f5f4c" stroke-opacity="0.38" stroke-dasharray="3 2" stroke-width="1.1"/>
+          <circle cx="310" cy="84" r="3.2" fill="#4f5f4c"/>
+        </svg>
+      </div>
+    `;
+  }
+
   if (slug === "sys05-execution-gap") {
     return `
       <div class="writing-cover writing-cover--clay" aria-hidden="true">

@@ -1,0 +1,1156 @@
+/*
+ * Scoped editorial styles for the Sys0.5 interactive research essay.
+ * Inherits warm alabaster / obsidian / terracotta / sage tokens from ../../styles/tokens.css.
+ */
+
+:root {
+  --font-data: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --essay-shell-max: 1260px;
+  --essay-main-max: 744px;
+  --poster-bg: #ffffff;
+  --poster-grid: rgba(20, 20, 19, 0.08);
+  --poster-axis: rgba(20, 20, 19, 0.24);
+  --regrip-tint: rgba(184, 90, 58, 0.085);
+}
+
+/* ---------------- 3-Column Editorial Shell ---------------- */
+.essay-shell {
+  width: 100%;
+  max-width: var(--essay-shell-max);
+  margin: 0 auto;
+  padding: clamp(1.75rem, 3.6vw, 2.85rem) var(--page-pad) 3.5rem;
+  display: grid;
+  grid-template-columns: 188px minmax(0, var(--essay-main-max)) 212px;
+  gap: 0 clamp(1.5rem, 3vw, 2.6rem);
+  align-items: start;
+}
+
+/* ---------------- Left Sticky TOC ---------------- */
+.essay-toc-rail {
+  position: sticky;
+  top: 86px;
+  padding-top: 0.4rem;
+}
+
+.toc-heading {
+  margin: 0 0 0.72rem;
+  font-family: var(--font-data);
+  font-size: 0.69rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.toc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-left: 1px solid var(--rule);
+}
+
+.toc-link {
+  display: block;
+  position: relative;
+  padding: 0.36rem 0 0.36rem 0.92rem;
+  margin-left: -1px;
+  border-left: 2px solid transparent;
+  font-family: var(--font-sans);
+  font-size: 0.81rem;
+  line-height: 1.38;
+  color: var(--ink-muted);
+  transition: color 150ms var(--ease), border-color 150ms var(--ease);
+}
+
+.toc-link:hover {
+  color: var(--ink);
+}
+
+.toc-link.is-active {
+  color: var(--ink);
+  font-weight: 600;
+  border-left-color: var(--accent);
+}
+
+/* Mobile horizontal TOC strip (hidden on desktop) */
+.essay-toc-mobile {
+  display: none;
+}
+
+/* ---------------- Center Editorial Column ---------------- */
+.essay-main {
+  min-width: 0;
+}
+
+.essay-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  margin-bottom: 1.2rem;
+}
+
+.essay-breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-family: var(--font-data);
+  font-size: 0.74rem;
+  letter-spacing: 0.03em;
+  color: var(--ink-muted);
+}
+
+.essay-breadcrumb a {
+  color: var(--ink-muted);
+}
+
+.essay-breadcrumb a:hover {
+  color: var(--accent);
+}
+
+.essay-lang-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--pill-border);
+  background: var(--surface-card);
+}
+
+.essay-lang-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0.24rem 0.64rem;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-data);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: background-color 150ms var(--ease), color 150ms var(--ease);
+}
+
+.essay-lang-btn[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.essay-header {
+  padding-bottom: 1.55rem;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 1.75rem;
+}
+
+.essay-title {
+  margin: 0 0 0.85rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.9rem, 3.4vw, 2.58rem);
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -0.022em;
+  color: var(--ink);
+}
+
+.essay-lead {
+  margin: 0 0 1.15rem;
+  font-size: 1.04rem;
+  line-height: 1.66;
+  color: var(--ink-body);
+}
+
+.essay-byline-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.85rem;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+.essay-author {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.essay-scope-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.58rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface-warm);
+  border: 1px solid var(--rule);
+  font-family: var(--font-data);
+  font-size: 0.71rem;
+  color: var(--ink-muted);
+}
+
+/* ---------------- Prose & Section Rhythm ---------------- */
+.essay-section {
+  padding-top: 2.35rem;
+  scroll-margin-top: 84px;
+}
+
+.essay-section:first-of-type {
+  padding-top: 1.85rem;
+}
+
+.essay-section h2 {
+  margin: 0 0 0.95rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.38rem, 2.2vw, 1.68rem);
+  font-weight: 500;
+  line-height: 1.26;
+  letter-spacing: -0.016em;
+  color: var(--ink);
+}
+
+.essay-section h3 {
+  margin: 1.75rem 0 0.55rem;
+  font-family: var(--font-sans);
+  font-size: 1.03rem;
+  font-weight: 600;
+  line-height: 1.38;
+  color: var(--ink);
+}
+
+.essay-section p {
+  margin: 0 0 0.98rem;
+  font-size: 0.98rem;
+  line-height: 1.74;
+  color: var(--ink-body);
+}
+
+.essay-section strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.essay-section a {
+  text-decoration: underline;
+  text-decoration-color: var(--accent-border);
+  text-underline-offset: 3px;
+}
+
+.essay-section a:hover {
+  text-decoration-color: var(--accent);
+}
+
+.essay-section code {
+  font-family: var(--font-data);
+  font-size: 0.84em;
+  padding: 0.08rem 0.34rem;
+  border-radius: 5px;
+  background: var(--surface-warm);
+  color: var(--ink);
+}
+
+.essay-lead-point {
+  padding: 0.88rem 1.08rem;
+  margin: 1.15rem 0 1.25rem;
+  border-left: 2.5px solid var(--accent);
+  background: var(--surface-card);
+  border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+  font-size: 0.95rem;
+  line-height: 1.68;
+  color: var(--ink);
+}
+
+.essay-lead-point p {
+  margin: 0;
+  color: var(--ink);
+}
+
+/* Contribution & Takeaway Lists */
+.contrib-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.78rem;
+  margin: 1.2rem 0 1.55rem;
+}
+
+.contrib-card {
+  background: var(--poster-bg);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  padding: 0.88rem 0.95rem;
+}
+
+.contrib-kicker {
+  font-family: var(--font-data);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 0.35rem;
+}
+
+.contrib-title {
+  margin: 0 0 0.32rem;
+  font-family: var(--font-sans);
+  font-size: 0.89rem;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.35;
+}
+
+.contrib-desc {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.52;
+  color: var(--ink-muted);
+}
+
+.essay-bullets {
+  margin: 0.65rem 0 1.2rem;
+  padding-left: 1.2rem;
+}
+
+.essay-bullets li {
+  margin: 0.5rem 0;
+  line-height: 1.68;
+  color: var(--ink-body);
+}
+
+.takeaway-list {
+  list-style: none;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.68rem;
+}
+
+.takeaway-item {
+  padding: 0.82rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--poster-bg);
+  border: 1px solid var(--rule);
+  font-size: 0.94rem;
+  line-height: 1.65;
+  color: var(--ink-body);
+}
+
+/* ---------------- Right Quiet Rail (At a Glance) ---------------- */
+.essay-aside {
+  position: sticky;
+  top: 86px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.glance-card {
+  background: var(--poster-bg);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  padding: 0.95rem 1rem;
+}
+
+.glance-heading {
+  margin: 0 0 0.72rem;
+  font-family: var(--font-data);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.glance-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 0.62rem;
+}
+
+.glance-stat {
+  padding-bottom: 0.58rem;
+  border-bottom: 1px solid var(--rule-faint);
+}
+
+.glance-stat:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.glance-val {
+  font-family: var(--font-data);
+  font-size: 0.96rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.glance-val--accent {
+  color: var(--accent);
+}
+
+.glance-label {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--ink-muted);
+  margin-top: 0.14rem;
+}
+
+.glance-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.34rem;
+}
+
+.glance-link {
+  font-family: var(--font-data);
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.2rem 0;
+}
+
+.glance-link:hover {
+  color: var(--accent);
+}
+
+/* Mobile inline At-a-Glance strip */
+.glance-mobile {
+  display: none;
+}
+
+/* ---------------- Interactive Poster Cards (Hero + 5 Figures) ---------------- */
+.poster-card {
+  margin: 1.5rem 0 1.65rem;
+  background: var(--poster-bg);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  padding: 1.05rem 1.15rem 1rem;
+  box-shadow: 0 1px 2px rgba(20, 20, 19, 0.03);
+}
+
+.poster-card--hero {
+  margin-top: 0;
+  margin-bottom: 1.6rem;
+  padding: 1.15rem 1.2rem 1.05rem;
+}
+
+.poster-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  margin-bottom: 0.82rem;
+}
+
+.poster-kicker {
+  margin: 0 0 0.22rem;
+  font-family: var(--font-data);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.poster-title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.99rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.poster-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.36rem;
+}
+
+.poster-pill-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.poster-pill {
+  appearance: none;
+  border: 1px solid var(--pill-border);
+  background: var(--surface-card);
+  color: var(--ink-body);
+  font-family: var(--font-data);
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 0.24rem 0.62rem;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: all 140ms var(--ease);
+}
+
+.poster-pill:hover {
+  border-color: rgba(20, 20, 19, 0.25);
+  color: var(--ink);
+}
+
+.poster-pill.is-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.poster-pill--accent.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--paper);
+}
+
+.poster-stage {
+  width: 100%;
+  overflow: hidden;
+}
+
+.poster-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  user-select: none;
+}
+
+.poster-svg text {
+  font-family: var(--font-sans);
+}
+
+.poster-svg .svg-mono {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+}
+
+.svg-hit {
+  cursor: pointer;
+  transition: opacity 120ms var(--ease);
+}
+
+.svg-hit:hover {
+  opacity: 0.88;
+}
+
+.hero-readout {
+  margin-top: 0.75rem;
+  padding: 0.68rem 0.85rem;
+  border-radius: var(--radius-xs);
+  background: var(--surface-card);
+  border: 1px solid var(--rule-faint);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem 1rem;
+  font-family: var(--font-data);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-body);
+}
+
+.hero-readout-badge {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.poster-caption {
+  margin: 0.72rem 0 0;
+  padding-top: 0.62rem;
+  border-top: 1px solid var(--rule-faint);
+  font-size: 0.8rem;
+  line-height: 1.56;
+  color: var(--ink-muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.3rem 0.8rem;
+}
+
+.poster-hint {
+  font-family: var(--font-data);
+  font-size: 0.69rem;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+
+/* ---------------- Floating / Pinned Tooltip (.nt-tip) ---------------- */
+.nt-tip {
+  position: fixed;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  max-width: 310px;
+  padding: 0.68rem 0.82rem;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid rgba(20, 20, 19, 0.16);
+  box-shadow: 0 10px 28px -10px rgba(20, 20, 19, 0.22), 0 2px 6px rgba(20, 20, 19, 0.06);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  line-height: 1.48;
+  transition: opacity 110ms var(--ease);
+}
+
+.nt-tip.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.nt-tip.is-pinned {
+  pointer-events: auto;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-border), 0 12px 30px -10px rgba(20, 20, 19, 0.25);
+}
+
+.nt-tip-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.34rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--rule-faint);
+}
+
+.nt-tip-title {
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 0.81rem;
+}
+
+.nt-tip-pin {
+  font-family: var(--font-data);
+  font-size: 0.64rem;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  flex-shrink: 0;
+}
+
+.nt-tip-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.nt-tip-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.nt-tip-k {
+  color: var(--ink-muted);
+}
+
+.nt-tip-v {
+  font-family: var(--font-data);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  text-align: right;
+}
+
+.nt-tip-v--accent {
+  color: var(--accent);
+}
+
+.nt-tip-note {
+  margin-top: 0.38rem;
+  padding-top: 0.34rem;
+  border-top: 1px dashed var(--rule);
+  font-size: 0.73rem;
+  color: var(--ink-muted);
+}
+
+/* ---------------- Trace Box (Episode Anatomy) ---------------- */
+.trace-box {
+  margin: 1.35rem 0 1.55rem;
+  background: var(--surface-card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.trace-box-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  padding: 0.62rem 1rem;
+  background: var(--surface-warm);
+  border-bottom: 1px solid var(--rule-faint);
+}
+
+.trace-box-title {
+  font-family: var(--font-data);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.trace-box-tag {
+  font-family: var(--font-data);
+  font-size: 0.69rem;
+  color: var(--ink-muted);
+}
+
+.trace-rows {
+  padding: 0.45rem 0;
+}
+
+.trace-row {
+  display: grid;
+  grid-template-columns: 62px 142px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.55rem 0.85rem;
+  padding: 0.56rem 1rem;
+  border-bottom: 1px solid var(--rule-faint);
+  font-size: 0.81rem;
+  line-height: 1.48;
+  align-items: start;
+}
+
+.trace-row:last-child {
+  border-bottom: 0;
+}
+
+.trace-row--head {
+  font-family: var(--font-data);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-faint);
+  padding-block: 0.42rem;
+}
+
+.trace-row--alert {
+  background: rgba(184, 90, 58, 0.055);
+}
+
+.trace-time {
+  font-family: var(--font-data);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.trace-cue {
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+}
+
+.trace-ow {
+  color: var(--ink-body);
+}
+
+.trace-sys {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.trace-box-foot {
+  padding: 0.52rem 1rem;
+  border-top: 1px solid var(--rule-faint);
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  background: rgba(255, 255, 255, 0.5);
+}
+
+/* ---------------- Framework Diagram Card (Section 4) ---------------- */
+.framework-card {
+  margin: 1.25rem 0 1.45rem;
+  background: var(--poster-bg);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  padding: 1.05rem 1.15rem;
+}
+
+.framework-badge {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+  font-family: var(--font-data);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sage);
+  background: var(--sage-soft);
+  padding: 0.16rem 0.55rem;
+  border-radius: var(--radius-pill);
+}
+
+.framework-axes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.framework-axis {
+  background: var(--surface-card);
+  border: 1px solid var(--rule-faint);
+  border-radius: var(--radius-xs);
+  padding: 0.85rem 0.95rem;
+}
+
+.framework-axis--motor {
+  border-color: var(--accent-border);
+  background: rgba(184, 90, 58, 0.045);
+}
+
+.framework-axis-title {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-data);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.framework-axis--motor .framework-axis-title {
+  color: var(--accent);
+}
+
+.framework-axis p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.54;
+  color: var(--ink-body);
+}
+
+.framework-bridge {
+  margin-top: 0.78rem;
+  padding: 0.74rem 0.95rem;
+  border-radius: var(--radius-xs);
+  border: 1px dashed var(--rule);
+  background: var(--paper);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+}
+
+.framework-bridge-label {
+  font-family: var(--font-data);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.framework-bridge-desc {
+  font-size: 0.83rem;
+  color: var(--ink-muted);
+}
+
+/* ---------------- Tables & Collapsible Appendix ---------------- */
+.ar-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 1rem 0 1.25rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  background: var(--poster-bg);
+}
+
+.ar-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.77rem;
+  line-height: 1.44;
+}
+
+.ar-table th,
+.ar-table td {
+  padding: 0.48rem 0.52rem;
+  border-bottom: 1px solid var(--rule-faint);
+  text-align: left;
+  vertical-align: top;
+}
+
+.ar-table thead th {
+  font-family: var(--font-data);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  background: var(--surface-card);
+  border-bottom: 1px solid var(--rule);
+  white-space: nowrap;
+}
+
+.ar-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.ar-table .num {
+  text-align: right;
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ar-table tr.is-ours td {
+  background: rgba(184, 90, 58, 0.065);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.ar-table tr.is-ours td:first-child {
+  color: var(--accent);
+}
+
+.appendix-details {
+  margin: 0.72rem 0;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  background: var(--poster-bg);
+  overflow: hidden;
+}
+
+.appendix-summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.82rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--surface-card);
+  transition: background-color 140ms var(--ease);
+}
+
+.appendix-summary::-webkit-details-marker {
+  display: none;
+}
+
+.appendix-summary:hover {
+  background: var(--surface-warm);
+}
+
+.appendix-chevron {
+  font-family: var(--font-data);
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  transition: transform 160ms var(--ease);
+}
+
+.appendix-details[open] .appendix-chevron {
+  transform: rotate(90deg);
+}
+
+.appendix-body {
+  padding: 0.85rem 1rem 0.95rem;
+  border-top: 1px solid var(--rule-faint);
+}
+
+.appendix-body .ar-table-wrap {
+  margin: 0.4rem 0 0.6rem;
+}
+
+.appendix-note {
+  margin: 0.45rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.56;
+  color: var(--ink-muted);
+}
+
+/* ---------------- References & BibTeX ---------------- */
+.ref-list {
+  margin: 0.75rem 0 1.4rem;
+  padding-left: 1.3rem;
+  font-size: 0.86rem;
+  line-height: 1.65;
+  color: var(--ink-body);
+}
+
+.ref-list li {
+  margin: 0.38rem 0;
+}
+
+.bibtex-wrap {
+  position: relative;
+  margin-top: 1rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  background: var(--surface-card);
+  overflow: hidden;
+}
+
+.bibtex-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.45rem 0.88rem;
+  border-bottom: 1px solid var(--rule-faint);
+  background: var(--surface-warm);
+  font-family: var(--font-data);
+  font-size: 0.71rem;
+  color: var(--ink-muted);
+}
+
+.bibtex-copy {
+  appearance: none;
+  border: 1px solid var(--pill-border);
+  background: var(--poster-bg);
+  color: var(--ink);
+  font-family: var(--font-data);
+  font-size: 0.7rem;
+  padding: 0.18rem 0.56rem;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.bibtex-copy:hover {
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.bibtex-pre {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  overflow-x: auto;
+  font-family: var(--font-data);
+  font-size: 0.78rem;
+  line-height: 1.58;
+  color: var(--ink);
+}
+
+/* ---------------- Responsive Breakpoints ---------------- */
+@media (max-width: 1180px) {
+  .essay-shell {
+    grid-template-columns: 180px minmax(0, 1fr);
+    max-width: 1020px;
+  }
+
+  .essay-aside {
+    display: none;
+  }
+
+  .glance-mobile {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.55rem;
+    margin: 0 0 1.45rem;
+  }
+
+  .glance-mobile-item {
+    background: var(--poster-bg);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-xs);
+    padding: 0.62rem 0.7rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .essay-shell {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 1.35rem;
+  }
+
+  .essay-toc-rail {
+    display: none;
+  }
+
+  .essay-toc-mobile {
+    display: block;
+    position: relative;
+    margin: 0 0 1.25rem;
+    padding: 0.48rem 0;
+    border-bottom: 1px solid var(--rule-faint);
+  }
+
+  .toc-mobile-strip {
+    display: flex;
+    gap: 0.4rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 88%, transparent 100%);
+    padding-right: 1.4rem;
+  }
+
+  .toc-mobile-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .toc-mobile-pill {
+    flex: 0 0 auto;
+    padding: 0.26rem 0.68rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--pill-border);
+    background: var(--poster-bg);
+    color: var(--ink-muted);
+    font-size: 0.76rem;
+    white-space: nowrap;
+  }
+
+  .toc-mobile-pill.is-active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+
+  .contrib-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .glance-mobile {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .framework-axes {
+    grid-template-columns: 1fr;
+  }
+
+  .trace-row {
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 0.3rem 0.6rem;
+  }
+
+  .trace-row--head {
+    display: none;
+  }
+
+  .trace-cue {
+    grid-column: 2;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .trace-ow,
+  .trace-sys {
+    grid-column: 1 / -1;
+    padding-left: 0.65rem;
+    border-left: 2px solid var(--rule);
+  }
+
+  .trace-sys {
+    border-left-color: var(--accent);
+  }
+
+  .poster-card {
+    padding: 0.88rem 0.82rem 0.85rem;
+  }
+
+  .poster-hint {
+    white-space: normal;
+  }
+}
