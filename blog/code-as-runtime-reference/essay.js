@@ -9,9 +9,12 @@ import { escapeHtml, renderSharedFooter, renderSharedHeader } from "../../src/la
 import { ESSAY_CONTENT } from "./content.js";
 import {
   createTooltipController,
+  renderEvidenceChart,
   renderFig1BottomUp,
   renderFig2DynamicValue,
   renderFig3CodeNeuralBoundary,
+  renderFig4ActiveProbing,
+  renderFig5AuthoringLoop,
   renderHeroDeferredDecision,
 } from "./charts.js";
 
@@ -26,6 +29,8 @@ const state = {
   fig1Tab: "gaps", // 'gaps' | 'persist'
   fig2Tab: "upper", // 'upper' | 'backbone'
   fig3Regime: "hybrid", // 'whitebox' | 'hybrid' | 'future'
+  fig4Fault: "jam", // 'stiff' | 'jam' | 'blocked'
+  evidenceOpen: false,
   activeSection: "sec-problem",
 };
 
@@ -74,7 +79,7 @@ function renderAll() {
   document.documentElement.lang = isZh ? "zh-CN" : "en";
   document.title = c.pageTitle;
 
-  const heroOut = renderHeroDeferredDecision({
+  const heroOut = renderHeroDeferredDecision(tips, {
     scenario: state.heroScenario,
     mode: state.heroMode,
     lang,
@@ -82,6 +87,8 @@ function renderAll() {
   const fig1Svg = renderFig1BottomUp(tips, { tab: state.fig1Tab, lang });
   const fig2Svg = renderFig2DynamicValue(tips, { tab: state.fig2Tab, lang });
   const fig3Svg = renderFig3CodeNeuralBoundary(tips, { regime: state.fig3Regime, lang });
+  const fig4Svg = renderFig4ActiveProbing(tips, { fault: state.fig4Fault, lang });
+  const fig5Svg = renderFig5AuthoringLoop(tips, { lang });
 
   const tocDesktop = c.toc
     .map(
@@ -147,6 +154,15 @@ function renderAll() {
         `<button type="button" class="poster-pill${
           state.fig3Regime === r.id ? " is-active" : ""
         }" data-fig3-regime="${r.id}">${escapeHtml(r.label)}</button>`
+    )
+    .join("");
+
+  const faultBtns = c.sec6.fig4.faults
+    .map(
+      (f) =>
+        `<button type="button" class="poster-pill${
+          state.fig4Fault === f.id ? " is-active" : ""
+        }" data-fig4-fault="${f.id}">${escapeHtml(f.label)}</button>`
     )
     .join("");
 
@@ -270,7 +286,6 @@ function renderAll() {
               .map(
                 (p) => `
               <div class="contrib-card">
-                <p class="contrib-kicker">${escapeHtml(p.kicker)}</p>
                 <h3 class="contrib-title">${escapeHtml(p.title)}</h3>
                 <p class="contrib-desc">${escapeHtml(p.desc)}</p>
               </div>`
@@ -345,41 +360,49 @@ function renderAll() {
           <h2>${escapeHtml(c.sec6.heading)}</h2>
           ${renderParagraphs(c.sec6.beforeTrace)}
 
-          <!-- Episode Anatomy Trace Box -->
-          <div class="trace-box">
-            <div class="trace-box-head">
-              <span class="trace-box-title">${escapeHtml(c.sec6.trace.title)}</span>
-              <span class="trace-box-tag">${escapeHtml(c.sec6.trace.tag)}</span>
-            </div>
-            <div class="trace-rows">
-              <div class="trace-row trace-row--head">
-                ${c.sec6.trace.cols.map((col) => `<span>${escapeHtml(col)}</span>`).join("")}
+          <!-- Interactive Figure 4: Hidden-Contact Active Probing Diagram -->
+          <figure class="poster-card" id="fig-4">
+            <div class="poster-head">
+              <div>
+                <p class="poster-kicker">${escapeHtml(c.sec6.fig4.kicker)}</p>
+                <h3 class="poster-title" style="margin:0;">${escapeHtml(c.sec6.fig4.title)}</h3>
               </div>
-              ${c.sec6.trace.rows
+            </div>
+            <div class="poster-controls" style="margin-bottom: 0.72rem;">
+              <div class="poster-pill-group">${faultBtns}</div>
+            </div>
+            <div class="poster-stage">${fig4Svg}</div>
+            <figcaption class="poster-caption">
+              <span>${escapeHtml(c.sec6.fig4.caption)}</span>
+              <span class="poster-hint">${escapeHtml(hintLabel)}</span>
+            </figcaption>
+          </figure>
+
+          ${renderParagraphs(c.sec6.afterTrace)}
+
+          <!-- HYPA-Inspired 5-Tool Physical Authoring Harness Pipeline & Tool Reference -->
+          <div class="framework-card" id="fig-5">
+            <span class="framework-badge">${escapeHtml(c.sec6.frameworkBadge)}</span>
+            <div class="poster-stage" style="margin-bottom: 0.35rem;">${fig5Svg}</div>
+            <p class="framework-pipe-caption">${escapeHtml(c.sec6.pipelineCaption)}</p>
+            <p class="framework-row-label">${escapeHtml(c.sec6.baseToolsLabel)}</p>
+            <div class="framework-axes">
+              ${c.sec6.baseTools
                 .map(
-                  (r) => `
-                <div class="trace-row${r.alert ? " trace-row--alert" : ""}">
-                  <span class="trace-time">${escapeHtml(r.t)}</span>
-                  <span class="trace-cue">${escapeHtml(r.cue)}</span>
-                  <span class="trace-ow">${escapeHtml(r.ow)}</span>
-                  <span class="trace-sys">${escapeHtml(r.sys)}</span>
+                  (t) => `
+                <div class="framework-axis">
+                  <p class="framework-axis-title">${escapeHtml(t.title)}</p>
+                  <p>${escapeHtml(t.desc)}</p>
                 </div>`
                 )
                 .join("")}
             </div>
-            <div class="trace-box-foot">${escapeHtml(c.sec6.trace.foot)}</div>
-          </div>
-
-          ${renderParagraphs(c.sec6.afterTrace)}
-
-          <!-- Harness, Not Handcuffs Framework Card -->
-          <div class="framework-card">
-            <span class="framework-badge">${escapeHtml(c.sec6.frameworkBadge)}</span>
+            <p class="framework-row-label" style="margin-top: 0.78rem;">${escapeHtml(c.sec6.toolsLabel)}</p>
             <div class="contrib-grid" style="margin: 0;">
               ${c.sec6.boundaries
                 .map(
-                  (b, i) => `
-                <div class="framework-axis${i === 2 ? " framework-axis--motor" : ""}">
+                  (b) => `
+                <div class="framework-axis framework-axis--motor">
                   <p class="framework-axis-title">${escapeHtml(b.title)}</p>
                   <p>${escapeHtml(b.desc)}</p>
                 </div>`
@@ -407,6 +430,65 @@ function renderAll() {
           </ul>
         </section>
 
+        <!-- Collapsible Plain-Language Experimental Evidence & Roadmap Appendix -->
+        <section class="essay-section essay-section--evidence" id="sec-evidence">
+          <details class="appendix-details" id="evidence-drawer"${state.evidenceOpen ? " open" : ""}>
+            <summary class="appendix-summary">
+              <span class="appendix-summary-main">
+                <span>${escapeHtml(c.evidence.summaryTitle)}</span>
+                <span class="appendix-summary-meta">${escapeHtml(c.evidence.summaryMeta)}</span>
+              </span>
+              <span class="appendix-chevron" aria-hidden="true">▸</span>
+            </summary>
+            <div class="appendix-body">
+              <p class="evidence-subhead">${escapeHtml(c.evidence.resultsHeading)}</p>
+              <p class="evidence-intro">${escapeHtml(c.evidence.resultsIntro)}</p>
+
+              <div class="ev-card-list">
+                ${c.evidence.cards
+                  .map(
+                    (card) => `
+                  <div class="ev-card">
+                    <span class="ev-card-tag">${escapeHtml(card.tag)}</span>
+                    <h3 class="ev-card-title">${escapeHtml(card.title)}</h3>
+                    <p class="ev-card-body">${escapeHtml(card.body)}</p>
+                    <div class="ev-chart-wrap">${renderEvidenceChart(card.id, lang)}</div>
+                  </div>`
+                  )
+                  .join("")}
+              </div>
+
+              <p class="evidence-subhead" style="margin-top: 1.5rem;">${escapeHtml(c.evidence.roadmapHeading)}</p>
+              <p class="evidence-intro">${escapeHtml(c.evidence.roadmapIntro)}</p>
+
+              <div class="roadmap-list">
+                ${c.evidence.tracks
+                  .map(
+                    (tr) => `
+                  <div class="roadmap-track">
+                    <h4 class="roadmap-track-title">${escapeHtml(tr.name)}</h4>
+                    <p class="roadmap-track-summary">${escapeHtml(tr.summary)}</p>
+                    <ul class="roadmap-items">
+                      ${tr.items
+                        .map(
+                          (it) => `
+                        <li class="roadmap-item">
+                          <span class="status-pill status-pill--${escapeHtml(it.status)}">${escapeHtml(it.statusLabel)}</span>
+                          <span class="roadmap-item-text">${escapeHtml(it.text)}</span>
+                        </li>`
+                        )
+                        .join("")}
+                    </ul>
+                  </div>`
+                  )
+                  .join("")}
+              </div>
+
+              <p class="appendix-note">${escapeHtml(c.evidence.note)}</p>
+            </div>
+          </details>
+        </section>
+
         <!-- References -->
         <section class="essay-section" id="sec-refs">
           <h2>${escapeHtml(c.refs.heading)}</h2>
@@ -428,7 +510,9 @@ function renderAll() {
             ${c.glanceJumps
               .map(
                 (j) =>
-                  `<a class="glance-link" href="${j.href}"><span>${escapeHtml(j.label)}</span><span>→</span></a>`
+                  `<a class="glance-link" href="${j.href}"${
+                    j.openEvidence ? ' data-open-evidence="1"' : ""
+                  }><span>${escapeHtml(j.label)}</span><span>→</span></a>`
               )
               .join("")}
           </div>
@@ -487,6 +571,26 @@ function bindEvents() {
     btn.addEventListener("click", () => {
       state.fig3Regime = btn.getAttribute("data-fig3-regime");
       renderAll();
+    });
+  });
+
+  document.querySelectorAll("[data-fig4-fault]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.fig4Fault = btn.getAttribute("data-fig4-fault");
+      renderAll();
+    });
+  });
+
+  const evidenceDrawer = document.getElementById("evidence-drawer");
+  evidenceDrawer?.addEventListener("toggle", () => {
+    state.evidenceOpen = Boolean(evidenceDrawer.open);
+  });
+
+  document.querySelectorAll("[data-open-evidence]").forEach((link) => {
+    link.addEventListener("click", () => {
+      state.evidenceOpen = true;
+      const drawer = document.getElementById("evidence-drawer");
+      if (drawer) drawer.open = true;
     });
   });
 }
