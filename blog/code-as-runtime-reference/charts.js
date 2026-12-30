@@ -1227,174 +1227,283 @@ export function renderFig4ActiveProbing(tips, { fault, lang }) {
 }
 
 /* ============================================================================
- * 5C. Paper-Prototype Pipeline SVG: 5-Tool Authoring Harness Loop (820 x 258)
+ * 5C. Paper-Prototype Architecture SVG: OpenHands-Style 3-Column Event-Stream
+ *     Physical Authoring Harness (820 x 356, shows every component's role)
  * ============================================================================ */
 export function renderFig5AuthoringLoop(tips, { lang }) {
   const isZh = lang === "zh";
   const W = 820;
-  const H = 258;
+  const H = 356;
+
+  // Color accents harmonizing OpenHands Action (slate/blue) & Observation (amber/terracotta) with warm paper
+  const actFill = "rgba(92, 110, 120, 0.13)";
+  const actStroke = "#4b6270";
+  const obsFill = "rgba(217, 119, 87, 0.13)";
+  const obsStroke = "#b85a3a";
+  const histFill = "rgba(181, 137, 66, 0.18)";
+  const histStroke = "#996f2e";
 
   const agentTip = tips.register({
-    title: isZh ? "编码代理 · 参考 Hypa 自主调用工具" : "Coding Agent · Autonomous Tool Loop",
+    title: isZh ? "编码代理与抽象循环（Agent）" : "Coding Agent & Loop Abstraction",
     pinLabel: isZh ? "已锁定" : "PINNED",
     rows: [
-      { k: isZh ? "设计理念" : "Design Principle", v: "Harness, Not Handcuffs", accent: true },
-      { k: isZh ? "起手工具" : "Entry Tool", v: "brief() (0 rollouts)" },
+      { k: isZh ? "决策输入" : "Input", v: isZh ? "Event History（历史调用与观测）" : "Event History (past calls & obs)" },
+      { k: isZh ? "决策输出" : "Output", v: isZh ? "下一步盲视野工具调用 (Action)" : "Next blind tool call (Action)", accent: true },
     ],
     note: isZh
-      ? "不靠死板提示词手铐或静态摘要盲写，先读 brief() 对齐传感器标尺与分位数，再自主决定调哪个工具。"
-      : "Replaces blind prompt editing with an autonomous agent loop grounded in brief() sensor scales and quantiles.",
+      ? "把传统“只给静态摘要盲改代码”升级为类似 OpenHands / Hypa 的事件流代理循环：先读历史观测，再自主决定调用哪个工具。"
+      : "Replaces blind static-summary edits with an OpenHands/Hypa-style event-stream loop: read past observations, then choose the next tool call.",
   });
 
-  const toolsTip = tips.register({
-    title: isZh ? "三项可消融诊断与试错工具（严格同预算）" : "Three Ablated Tools (Matched Rollout Budget)",
+  const streamTip = tips.register({
+    title: isZh ? "写作事件流（Event Stream）· 五工具分工示例" : "Authoring Event Stream · 5 Tools in Action",
     pinLabel: isZh ? "已锁定" : "PINNED",
     rows: [
-      { k: "trace()", v: isZh ? "按需看力/位移波形 (0 局)" : "On-demand traces (0 rollouts)" },
-      { k: "test()", v: isZh ? "盲视野局部试测 (按局扣预算)" : "Blind probe (charged to budget)", accent: true },
-      { k: "rescue()", v: isZh ? "脱敏在线救场示范 (0 局)" : "Sanitized rescues (0 rollouts)" },
+      { k: "brief / rescue", v: isZh ? "对齐物理标尺 + 借鉴脱敏在线救场" : "Sensor scales + scrubbed rescues" },
+      { k: "trace / test", v: isZh ? "定位真实病因 + 交卷前沙箱防误伤" : "Pinpoint jam + pre-submit probe", accent: true },
+      { k: "submit", v: isZh ? "通过安全与活回归门控晋升至端侧" : "Promote via safety & regression gate" },
     ],
     note: isZh
-      ? "所有试验臂共享同一总验证仿真预算池，每一次 test() 如实扣减预算，确保消融公平对比。"
-      : "Every test() call deducts from the shared rollout budget pool so ablations remain strictly budget-matched.",
-  });
-
-  const gateTip = tips.register({
-    title: isZh ? "submit() 三道外部硬门控" : "submit() Three Invariant Gates",
-    pinLabel: isZh ? "已锁定" : "PINNED",
-    rows: [
-      { k: isZh ? "预检不扣费" : "Pre-Check", v: isZh ? "语法 / AST 沙箱失败 0 扣费" : "0 rollouts on syntax/AST fail" },
-      { k: isZh ? "晋升条件" : "Promotion", v: isZh ? "物理安全 + 活回归零退化" : "Safety + zero regression", accent: true },
-    ],
-    note: isZh
-      ? "未通过时只回传脱敏配对反例继续迭代；通过后晋升为常驻端侧 Runtime Reference。"
-      : "Rejections loop blind counterexamples back to the agent; passes promote directly to on-device runtime.",
+      ? "蓝色卡片为代理发出的工具调用（Action），暖色卡片为运行时返回的盲视野物理观测（Observation），所有步骤按序追踪可审计。"
+      : "Slate cards are agent tool calls (Actions); warm cards are blind physical responses (Observations), tracked sequentially for full auditability.",
   });
 
   const runtimeTip = tips.register({
-    title: isZh ? "端侧 20 Hz 窄运行时端口（不变）" : "Compact 20 Hz Edge Runtime Port (Invariant)",
+    title: isZh ? "物理写作运行时（Authoring Runtime）" : "Physical Authoring Runtime",
     pinLabel: isZh ? "已锁定" : "PINNED",
     rows: [
-      { k: isZh ? "执行代价" : "Runtime Cost", v: "< 1 ms · 0 tokens", accent: true },
-      { k: isZh ? "跨局回流" : "Macro Loop", v: isZh ? "受阻救场 → 脱敏 → rescue()" : "Blocked rescue → scrubbed → rescue()" },
+      { k: isZh ? "预算对齐" : "Matched Budget", v: isZh ? "test() 与 submit() 共用仿真预算池" : "test() & submit() share rollout pool" },
+      { k: isZh ? "零泄漏硬约束" : "Zero Leakage", v: isZh ? "零特权位姿 · 零命名病因剧透" : "No privileged pose or fault labels", accent: true },
     ],
     note: isZh
-      ? "写作侧引入 Hypa 式五工具护栏，但部署到端侧的端口始终短小可审计，支持随模型变强自动退役。"
-      : "Authoring uses a rich 5-tool harness while deployed edge code stays narrow, auditable, and retirable.",
+      ? "所有工具均在盲视野物理沙箱内执行，并返回统一脱敏观测；语法或 AST 安全检查失败不扣仿真预算。"
+      : "Every tool executes inside the blind physics sandbox and returns sanitized observations; syntax/AST pre-check failures charge zero rollouts.",
   });
 
-  return `<svg class="poster-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="5-Tool Physical Authoring Harness Pipeline">
-    <!-- Left Container: External Authoring Harness (Matched Rollout Budget) -->
-    <rect x="12" y="12" width="576" height="184" rx="8" fill="${C.paper}" stroke="${C.accent}" stroke-opacity="0.42" stroke-dasharray="5 3" stroke-width="1.3" />
-    <text x="26" y="30" class="svg-mono" font-size="8.8" font-weight="700" fill="${C.accent}">${esc(
-      isZh ? "外部物理写作护栏 · 同预算五工具循环（异步 / 离线）" : "EXTERNAL AUTHORING HARNESS · MATCHED-BUDGET 5-TOOL LOOP"
-    )}</text>
+  const edgeTip = tips.register({
+    title: isZh ? "端侧 20 Hz 运行时端口（不变）" : "Compact 20 Hz Edge Runtime Port",
+    pinLabel: isZh ? "已锁定" : "PINNED",
+    rows: [
+      { k: isZh ? "部署产物" : "Deployed Output", v: "< 1 ms · 0 tokens · auditable", accent: true },
+      { k: isZh ? "双向衔接" : "Two-Way Bridge", v: isZh ? "受阻救场入库 ⇄ 晋升代码下发" : "Rescues seed ⇄ Promoted C ships" },
+    ],
+    note: isZh
+      ? "外部写作侧拥有完整的五工具事件流，但最终部署到机械臂上的端口始终短小可审计，支持随模型变强自动退让与退役。"
+      : "While authoring runs a rich event-stream harness, the deployed robot port stays compact, auditable, and safely retirable.",
+  });
 
-    <!-- brief() pill into Coding Agent -->
+  const streamCards = [
+    {
+      x: 208,
+      y: 60,
+      kind: "act",
+      head: "[1] brief() & rescue()",
+      lines: isZh
+        ? ["读取盲视野契约、传感器标尺", "与失败分位数；调取脱敏在线", "救场补丁作为演化起点。"]
+        : ["Read blind contract, sensor", "scales, failing quantiles &", "scrubbed online rescue seeds."],
+    },
+    {
+      x: 208,
+      y: 152,
+      kind: "obs",
+      head: isZh ? "[2] trace(ep_07) → 物理观测" : "[2] trace(ep_07) → Obs",
+      lines: isZh
+        ? ["调阅受阻局接触窗口波形：", "||F|| 突增且 Δz≈0 → 精准定位", "盲区孔缘卡阻，打破盲写墙。"]
+        : ["Pull contact-window trace:", "||F|| spikes & Δz≈0 → reveals", "rim jam missed by summaries."],
+    },
+    {
+      x: 208,
+      y: 244,
+      kind: "act",
+      head: "[3] test(patch, [07, 12])",
+      lines: isZh
+        ? ["编写顺应寻孔补丁，从同预算", "池扣 2 局在盲视野沙箱里", "低成本局部验证物理假设。"]
+        : ["Draft compliant search patch;", "spend 2 budget rollouts in", "blind sandbox to test quickly."],
+    },
+    {
+      x: 406,
+      y: 60,
+      kind: "obs",
+      head: isZh ? "[4] TestObs · 沙箱反馈" : "[4] TestObservation",
+      lines: isZh
+        ? ["ep_07 成功解卡，但 ep_12", "出现滞后误触发 → 交卷前", "提前暴露问题，收紧条件。"]
+        : ["ep_07 unjammed, yet ep_12", "regressed on lag → caught", "early; agent tightens guard."],
+    },
+    {
+      x: 406,
+      y: 152,
+      kind: "act",
+      head: "[5] submit(revised_patch)",
+      lines: isZh
+        ? ["语法/AST 预检（失败 0 扣费）", "→ 提交全量验证集与活反例", "回归测试集做严格门控。"]
+        : ["Syntax/AST pre-check (0 cost)", "→ evaluate full dev suite &", "living regression test gate."],
+    },
+    {
+      x: 406,
+      y: 244,
+      kind: "pass",
+      head: isZh ? "[6] GateObs · 晋升部署" : "[6] GateObs · PROMOTED",
+      lines: isZh
+        ? ["安全通过且零退化（damage=0）", "→ 晋升为 <1 ms 端侧 C；", "未通过则盲反例回流迭代。"]
+        : ["Safety OK & zero regression", "→ promotes <1 ms Edge C", "(else counterexamples loop)."],
+    },
+  ];
+
+  const streamCardsSvg = streamCards
+    .map((c) => {
+      const fill = c.kind === "act" ? actFill : c.kind === "pass" ? C.sageSoft : obsFill;
+      const stroke = c.kind === "act" ? actStroke : c.kind === "pass" ? C.sage : obsStroke;
+      const headCol = c.kind === "act" ? actStroke : c.kind === "pass" ? C.sage : obsStroke;
+      return `
+        <rect x="${c.x}" y="${c.y}" width="186" height="82" rx="6" fill="${fill}" stroke="${stroke}" stroke-width="1.15" />
+        <text x="${c.x + 10}" y="${c.y + 18}" class="svg-mono" font-size="8.7" font-weight="700" fill="${headCol}">${esc(c.head)}</text>
+        <text x="${c.x + 10}" y="${c.y + 36}" font-size="8.8" fill="${C.ink}">${esc(c.lines[0])}</text>
+        <text x="${c.x + 10}" y="${c.y + 52}" font-size="8.8" fill="${C.ink}">${esc(c.lines[1])}</text>
+        <text x="${c.x + 10}" y="${c.y + 68}" font-size="8.8" fill="${C.body}">${esc(c.lines[2])}</text>
+      `;
+    })
+    .join("");
+
+  const runtimeApis = [
+    {
+      y: 112,
+      title: isZh ? "Brief & Trace 接口" : "Brief & Trace API",
+      sub: isZh ? "公开力/位移 · 零特权位姿" : "Public traces · 0 privilege",
+    },
+    {
+      y: 158,
+      title: isZh ? "盲视野沙箱执行器" : "Blind Sandbox",
+      sub: isZh ? "test() 局部试测 · 同预算" : "test() probe · budget cap",
+    },
+    {
+      y: 204,
+      title: isZh ? "脱敏救场样本库" : "Rescue Store",
+      sub: isZh ? "rescue() 清洗在线救场" : "rescue() scrubbed seeds",
+    },
+    {
+      y: 250,
+      title: isZh ? "活反例回归门控" : "Regression Gate",
+      sub: isZh ? "submit() 安全 + 零退化" : "submit() safety + 0 harm",
+    },
+  ];
+
+  const runtimeApisSvg = runtimeApis
+    .map(
+      (api) => `
+      <rect x="644" y="${api.y}" width="148" height="38" rx="5" fill="#ffffff" stroke="${C.grid}" />
+      <text x="718" y="${api.y + 16}" text-anchor="middle" class="svg-mono" font-size="8.6" font-weight="700" fill="${C.ink}">${esc(api.title)}</text>
+      <text x="718" y="${api.y + 30}" text-anchor="middle" font-size="8.3" fill="${C.muted}">${esc(api.sub)}</text>
+    `
+    )
+    .join("");
+
+  return `<svg class="poster-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="3-Column Event-Stream Physical Authoring Harness Architecture">
+    <!-- ==================== LEFT COLUMN: Edge Interface + Agent + Abstraction ==================== -->
+    <!-- Top: Deployed 20 Hz Edge Port (analogous to User Interface) -->
+    <g class="svg-hit" data-tip="${edgeTip}">
+      <rect x="10" y="12" width="166" height="72" rx="7" fill="#ffffff" stroke="${C.sage}" stroke-width="1.3" />
+      <text x="22" y="30" class="svg-mono" font-size="9" font-weight="700" fill="${C.sage}">${esc(
+        isZh ? "端侧 20 Hz 窄端口" : "20 Hz Edge Port"
+      )}</text>
+      <text x="22" y="47" font-size="8.6" fill="${C.ink}">· Runtime Ref C (&lt;1 ms)</text>
+      <text x="22" y="61" font-size="8.6" fill="${C.body}">· ${esc(isZh ? "冻结动作层 E (RGB)" : "Frozen Policy E (RGB)")}</text>
+      <text x="22" y="75" class="svg-mono" font-size="8" fill="${C.sage}">${esc(isZh ? "在线救场 ⇄ 晋升部署" : "Rescues ⇄ Promoted C")}</text>
+    </g>
+
+    <!-- Dashed sync connector between Edge Port and Event Stream -->
+    <path d="M 176 48 L 192 48" fill="none" stroke="${C.sage}" stroke-width="1.5" stroke-dasharray="3 2" />
+    <polygon points="195,48 189,44.5 189,51.5" fill="${C.sage}" />
+
+    <!-- Event History -> Coding Agent -> Action -->
     <g class="svg-hit" data-tip="${agentTip}">
-      <rect x="28" y="42" width="120" height="110" fill="transparent" />
-      <rect x="28" y="42" width="120" height="22" rx="11" fill="#ffffff" stroke="${C.axis}" />
-      <text x="88" y="56.5" text-anchor="middle" class="svg-mono" font-size="8.8" font-weight="600" fill="${C.ink}">brief() · ${esc(isZh ? "标尺与预算" : "scales")}</text>
-      <line x1="88" y1="64" x2="88" y2="79" stroke="${C.muted}" stroke-width="1.4" />
-      <polygon points="88,83 84.5,76 91.5,76" fill="${C.muted}" />
+      <rect x="10" y="96" width="166" height="148" fill="transparent" />
 
-      <!-- Coding Agent Box -->
-      <rect x="28" y="84" width="120" height="68" rx="7" fill="#ffffff" stroke="${C.ink}" stroke-width="1.4" />
-      <text x="88" y="109" text-anchor="middle" font-size="11.5" font-weight="700" fill="${C.ink}">${esc(isZh ? "编码代理" : "Coding Agent")}</text>
-      <text x="88" y="127" text-anchor="middle" font-size="9.2" fill="${C.muted}">${esc(isZh ? "自主诊断与改写" : "Autonomous loop")}</text>
-      <text x="88" y="142" text-anchor="middle" class="svg-mono" font-size="8" fill="${C.faint}">Hypa-style tools</text>
+      <!-- Arrow from Event Stream left edge into Event History -->
+      <line x1="196" y1="112" x2="177" y2="112" stroke="${histStroke}" stroke-width="1.5" />
+      <polygon points="174,112 180,108.5 180,115.5" fill="${histStroke}" />
+
+      <!-- Event History Pill -->
+      <rect x="12" y="97" width="162" height="31" rx="6" fill="${histFill}" stroke="${histStroke}" stroke-width="1.2" />
+      <text x="93" y="110.5" text-anchor="middle" class="svg-mono" font-size="9.2" font-weight="700" fill="${histStroke}">Event History</text>
+      <text x="93" y="123" text-anchor="middle" font-size="8.1" fill="${C.body}">${esc(
+        isZh ? "历史工具调用与物理观测" : "Past tool calls & obs"
+      )}</text>
+
+      <!-- Down arrow to Agent -->
+      <line x1="93" y1="128" x2="93" y2="144" stroke="${histStroke}" stroke-width="1.5" />
+      <polygon points="93,148 89.5,141.5 96.5,141.5" fill="${histStroke}" />
+
+      <!-- Coding Agent Card -->
+      <rect x="10" y="149" width="166" height="54" rx="7" fill="#ffffff" stroke="${C.ink}" stroke-width="1.5" />
+      <text x="93" y="172" text-anchor="middle" font-size="12" font-weight="700" fill="${C.ink}">${esc(
+        isZh ? "编码代理 Agent" : "Coding Agent"
+      )}</text>
+      <text x="93" y="190" text-anchor="middle" font-size="8.8" fill="${C.muted}">${esc(
+        isZh ? "自主决定下一步工具调用" : "Produce next tool call"
+      )}</text>
+
+      <!-- Down + Right Action arrow into Center Stream (stops cleanly at pill edges) -->
+      <line x1="93" y1="203" x2="93" y2="219" stroke="${actStroke}" stroke-width="1.6" />
+      <rect x="52" y="219" width="82" height="20" rx="5" fill="#edf2f5" stroke="${actStroke}" stroke-width="1.15" />
+      <text x="93" y="232.5" text-anchor="middle" class="svg-mono" font-size="8.8" font-weight="700" fill="${actStroke}">Action</text>
+      <line x1="134" y1="229" x2="191" y2="229" stroke="${actStroke}" stroke-width="1.6" />
+      <polygon points="195,229 188.5,225.5 188.5,232.5" fill="${actStroke}" />
     </g>
 
-    <!-- Arrows between Coding Agent and 3 Tools -->
-    <line x1="148" y1="100" x2="195" y2="61" stroke="${C.accent}" stroke-width="1.3" />
-    <polygon points="198,58.5 190.5,60.5 195,66" fill="${C.accent}" />
-    <line x1="148" y1="112" x2="195" y2="101" stroke="${C.accent}" stroke-width="1.3" />
-    <polygon points="198,100 190.5,98.5 192,105.5" fill="${C.accent}" />
-    <line x1="148" y1="126" x2="195" y2="141" stroke="${C.accent}" stroke-width="1.3" />
-    <polygon points="198,142 192,136.5 190,143.5" fill="${C.accent}" />
+    <!-- Bottom Left: Abstraction Summary Box -->
+    <rect x="10" y="258" width="166" height="86" rx="7" fill="${C.card}" stroke="${C.grid}" />
+    <text x="93" y="275" text-anchor="middle" class="svg-mono" font-size="9.2" font-weight="700" fill="${C.ink}">Abstraction</text>
+    <line x1="22" y1="282" x2="164" y2="282" stroke="${C.grid}" />
+    <text x="20" y="297" class="svg-mono" font-size="8.1" fill="${C.body}">Stream: [Call₁, Obs₁, ...]</text>
+    <text x="20" y="314" class="svg-mono" font-size="8.1" fill="${C.body}">Agent: History → Call</text>
+    <text x="20" y="331" class="svg-mono" font-size="8.1" fill="${C.body}">Runtime: Call → Obs</text>
 
-    <!-- Center 3 Interactive Authoring Tools -->
-    <g class="svg-hit" data-tip="${toolsTip}">
-      <rect x="200" y="44" width="180" height="30" rx="6" fill="#ffffff" stroke="${C.accent}" stroke-width="1.2" />
-      <text x="212" y="63" class="svg-mono" font-size="9.6" font-weight="700" fill="${C.accent}">trace()</text>
-      <text x="266" y="62.5" font-size="9.3" fill="${C.body}">${esc(isZh ? "调阅接触波形" : "Contact traces")}</text>
+    <!-- ==================== CENTER COLUMN: Authoring Event Stream ==================== -->
+    <g class="svg-hit" data-tip="${streamTip}">
+      <rect x="196" y="12" width="408" height="332" rx="8" fill="#ffffff" stroke="${C.axis}" stroke-width="1.1" />
+      <text x="400" y="32" text-anchor="middle" font-size="12.2" font-weight="700" fill="${C.ink}">${esc(
+        isZh ? "写作事件流 · Authoring Event Stream" : "Authoring Event Stream"
+      )}</text>
+      <text x="400" y="48" text-anchor="middle" class="svg-mono" font-size="8.3" fill="${C.muted}">${esc(
+        isZh ? "按序追踪五工具调用（蓝）与盲视野观测（暖色），一目了然各组件作用" : "Tracks 5-tool calls (slate) & blind physical observations (warm)"
+      )}</text>
 
-      <rect x="200" y="86" width="180" height="30" rx="6" fill="${C.accentSoft}" stroke="${C.accent}" stroke-width="1.4" />
-      <text x="212" y="105" class="svg-mono" font-size="9.6" font-weight="700" fill="${C.accent}">test()</text>
-      <text x="266" y="104.5" font-size="9.3" font-weight="600" fill="${C.ink}">${esc(isZh ? "盲视野沙箱试测" : "Blind sandbox")}</text>
-
-      <rect x="200" y="128" width="180" height="30" rx="6" fill="#ffffff" stroke="${C.accent}" stroke-width="1.2" />
-      <text x="212" y="147" class="svg-mono" font-size="9.6" font-weight="700" fill="${C.accent}">rescue()</text>
-      <text x="272" y="146.5" font-size="9.3" fill="${C.body}">${esc(isZh ? "脱敏救场示范" : "Rescue seeds")}</text>
+      ${streamCardsSvg}
     </g>
 
-    <!-- Forward arrow to submit() Gate -->
-    <line x1="380" y1="101" x2="424" y2="101" stroke="${C.ink}" stroke-width="1.5" />
-    <polygon points="428,101 421,97 421,105" fill="${C.ink}" />
-    <text x="403" y="93" text-anchor="middle" class="svg-mono" font-size="8.2" fill="${C.muted}">${esc(isZh ? "提交" : "patch")}</text>
-
-    <!-- submit() Gate Box -->
-    <g class="svg-hit" data-tip="${gateTip}">
-      <rect x="430" y="56" width="142" height="96" rx="7" fill="#ffffff" stroke="${C.ink}" stroke-width="1.5" />
-      <text x="501" y="76" text-anchor="middle" class="svg-mono" font-size="10.2" font-weight="700" fill="${C.ink}">submit() ${esc(isZh ? "门控" : "Gate")}</text>
-      <line x1="444" y1="84" x2="558" y2="84" stroke="${C.grid}" />
-      <text x="444" y="102" font-size="9.2" fill="${C.body}">· ${esc(isZh ? "物理安全沙箱" : "Physics safety")}</text>
-      <text x="444" y="119" font-size="9.2" fill="${C.body}">· ${esc(isZh ? "盲视野反作弊" : "Blind anti-cheat")}</text>
-      <text x="444" y="136" font-size="9.2" font-weight="600" fill="${C.sage}">· ${esc(isZh ? "活反例回归测试" : "Living regression")}</text>
-    </g>
-
-    <!-- Reject feedback arrow along bottom of Harness -->
-    <path d="M 501 152 L 501 178 L 88 178 L 88 156" fill="none" stroke="${C.muted}" stroke-width="1.3" stroke-dasharray="3 2" />
-    <polygon points="88,153 84.5,160 91.5,160" fill="${C.muted}" />
-    <rect x="188" y="168" width="212" height="18" rx="9" fill="${C.paper}" />
-    <text x="294" y="180.5" text-anchor="middle" class="svg-mono" font-size="8.2" fill="${C.muted}">${esc(
-      isZh ? "未通过 · 盲反例回流继续迭代" : "Rejected · blind counterexamples back"
-    )}</text>
-
-    <!-- Promote arrow crossing to Edge Runtime -->
-    <line x1="572" y1="104" x2="612" y2="104" stroke="${C.sage}" stroke-width="2" />
-    <polygon points="616,104 608.5,99.5 608.5,108.5" fill="${C.sage}" />
-    <text x="593" y="95" text-anchor="middle" class="svg-mono" font-size="8.4" font-weight="700" fill="${C.sage}">${esc(isZh ? "晋升" : "Pass")}</text>
-
-    <!-- Right Container: Deployed 20 Hz Edge Runtime -->
+    <!-- ==================== RIGHT COLUMN: Physical Authoring Runtime ==================== -->
     <g class="svg-hit" data-tip="${runtimeTip}">
-      <rect x="618" y="12" width="190" height="232" rx="8" fill="#ffffff" stroke="${C.sage}" stroke-width="1.5" />
-      <text x="632" y="32" class="svg-mono" font-size="8.8" font-weight="700" fill="${C.sage}">${esc(
-        isZh ? "端侧 20 Hz 运行时（窄端口）" : "20 HZ EDGE RUNTIME"
+      <rect x="626" y="12" width="184" height="332" rx="8" fill="#ffffff" stroke="${C.axis}" stroke-width="1.1" />
+      <text x="718" y="32" text-anchor="middle" font-size="11.5" font-weight="700" fill="${C.ink}">${esc(
+        isZh ? "物理写作运行时" : "Authoring Runtime"
+      )}</text>
+      <text x="718" y="47" text-anchor="middle" font-size="8.3" fill="${C.muted}">${esc(
+        isZh ? "执行工具调用 → 返回盲视野观测" : "Executes call → blind obs"
       )}</text>
 
-      <!-- Runtime Reference C -->
-      <rect x="632" y="48" width="162" height="76" rx="7" fill="${C.accentSoft}" stroke="${C.accent}" stroke-width="1.4" />
-      <text x="713" y="70" text-anchor="middle" class="svg-mono" font-size="10.2" font-weight="700" fill="${C.accent}">Runtime Ref C</text>
-      <text x="713" y="89" text-anchor="middle" class="svg-mono" font-size="8.6" font-weight="600" fill="${C.ink}">${esc(
-        isZh ? "< 1 ms · 零 token · 可审计" : "< 1 ms · 0 token · auditable"
-      )}</text>
-      <text x="713" y="108" text-anchor="middle" font-size="8.8" fill="${C.muted}">${esc(
-        isZh ? "主动试探 + 接触护栏" : "Probing + contact guard"
-      )}</text>
+      <!-- Action -> into Sandbox -->
+      <line x1="604" y1="71" x2="640" y2="71" stroke="${actStroke}" stroke-width="1.6" />
+      <polygon points="644,71 637.5,67.5 637.5,74.5" fill="${actStroke}" />
+      <rect x="646" y="61" width="60" height="20" rx="5" fill="#edf2f5" stroke="${actStroke}" stroke-width="1.15" />
+      <text x="676" y="74.5" text-anchor="middle" class="svg-mono" font-size="8.6" font-weight="700" fill="${actStroke}">Action</text>
+      <line x1="676" y1="81" x2="676" y2="87" stroke="${actStroke}" stroke-width="1.4" />
+      <polygon points="676,90 673,85 679,85" fill="${actStroke}" />
+      <text x="714" y="74.5" class="svg-mono" font-size="7.9" fill="${C.muted}">${esc(isZh ? "盲视野执行" : "blind exec")}</text>
 
-      <!-- 20 Hz connection to Frozen Policy E -->
-      <line x1="713" y1="124" x2="713" y2="152" stroke="${C.sage}" stroke-width="1.6" />
-      <polygon points="713,156 709,149 717,149" fill="${C.sage}" />
-      <text x="723" y="143" class="svg-mono" font-size="8.4" font-weight="600" fill="${C.sage}">20 Hz</text>
+      <!-- Dashed Blind Physics Sandbox Container -->
+      <rect x="636" y="90" width="164" height="206" rx="7" fill="${C.paper}" stroke="${C.accent}" stroke-opacity="0.45" stroke-dasharray="4 3" stroke-width="1.2" />
+      <text x="718" y="105" text-anchor="middle" class="svg-mono" font-size="8.3" font-weight="700" fill="${C.accent}">Blind Physics Sandbox</text>
 
-      <!-- Frozen Policy E -->
-      <rect x="632" y="158" width="162" height="68" rx="7" fill="${C.sageSoft}" stroke="${C.sage}" stroke-width="1.3" />
-      <text x="713" y="184" text-anchor="middle" font-size="11.2" font-weight="700" fill="${C.ink}">${esc(
-        isZh ? "冻结动作层 E" : "Frozen Policy E"
-      )}</text>
-      <text x="713" y="204" text-anchor="middle" font-size="9" fill="${C.muted}">${esc(
-        isZh ? "开放 RGB 连续运动先验" : "Open RGB motor prior"
-      )}</text>
+      ${runtimeApisSvg}
+
+      <!-- <- Observation returning to Event Stream -->
+      <line x1="697" y1="296" x2="697" y2="305" stroke="${obsStroke}" stroke-width="1.4" />
+      <polygon points="697,308 694,303 700,303" fill="${obsStroke}" />
+      <rect x="648" y="308" width="98" height="21" rx="5" fill="#f9ece6" stroke="${obsStroke}" stroke-width="1.15" />
+      <text x="697" y="322" text-anchor="middle" class="svg-mono" font-size="8.6" font-weight="700" fill="${obsStroke}">Observation</text>
+      <line x1="648" y1="318.5" x2="609" y2="318.5" stroke="${obsStroke}" stroke-width="1.6" />
+      <polygon points="605,318.5 611.5,315 611.5,322" fill="${obsStroke}" />
     </g>
-
-    <!-- Macro Loop: Online Blocked Rescues -> AST-Scrubbed -> rescue() -->
-    <path d="M 618 228 L 290 228 L 290 200" fill="none" stroke="${C.accent}" stroke-width="1.4" stroke-dasharray="4 3" />
-    <polygon points="290,196 286.5,203 293.5,203" fill="${C.accent}" />
-    <rect x="330" y="218" width="248" height="19" rx="9.5" fill="${C.paper}" />
-    <text x="454" y="230.5" text-anchor="middle" class="svg-mono" font-size="8.4" font-weight="600" fill="${C.accent}">${esc(
-      isZh ? "受阻在线救场 → 脱敏清洗 → 汇入 rescue()" : "Online rescues → scrubbed → rescue() seeds"
-    )}</text>
   </svg>`;
 }
 
